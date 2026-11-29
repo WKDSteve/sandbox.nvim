@@ -1,4 +1,5 @@
 ---@module 'sandbox.core.usecases.wsl.start_distro'
+--- Use case: Start a WSL distro
 
 ---@param engine WslEngine
 ---@param name string

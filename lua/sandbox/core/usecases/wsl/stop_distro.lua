@@ -1,4 +1,5 @@
 ---@module 'sandbox.core.usecases.wsl.stop_distro'
+--- Use case: Stop (terminate) a running WSL distro
 
 ---@param engine WslEngine
 ---@param name string

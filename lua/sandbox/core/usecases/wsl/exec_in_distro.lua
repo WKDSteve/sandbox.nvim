@@ -1,4 +1,5 @@
 ---@module 'sandbox.core.usecases.wsl.exec_in_distro'
+--- Use case: Open a shell or run a command inside a WSL distro
 
 ---@param engine WslEngine
 ---@param name string

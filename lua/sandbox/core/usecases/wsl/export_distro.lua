@@ -1,4 +1,5 @@
 ---@module 'sandbox.core.usecases.wsl.export_distro'
+--- Use case: Export a WSL distro to a tar file
 
 ---@param engine WslEngine
 ---@param name string

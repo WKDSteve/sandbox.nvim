@@ -1,4 +1,5 @@
 ---@module 'sandbox.core.usecases.wsl.set_version_distro'
+--- Use case: Convert a WSL distro to WSL version 1 or 2
 
 ---@param engine WslEngine
 ---@param name string

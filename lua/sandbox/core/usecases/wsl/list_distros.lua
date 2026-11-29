@@ -1,4 +1,5 @@
 ---@module 'sandbox.core.usecases.wsl.list_distros'
+--- Use case: List the installed WSL distros
 
 ---@param engine WslEngine
 ---@param on_done? fun(...) Passed straight through: when given, the adapter

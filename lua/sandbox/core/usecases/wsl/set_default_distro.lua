@@ -1,4 +1,5 @@
 ---@module 'sandbox.core.usecases.wsl.set_default_distro'
+--- Use case: Make a WSL distro the default one
 
 ---@param engine WslEngine
 ---@param name string

@@ -1,4 +1,5 @@
 ---@module 'sandbox.core.usecases.wsl.import_distro'
+--- Use case: Import a WSL distro from a tar file into an install folder
 
 ---@param engine WslEngine
 ---@param name string
