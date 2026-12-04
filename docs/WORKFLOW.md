@@ -1,9 +1,8 @@
 # Workflow — getting real use out of sandbox.nvim day to day
 
 Every feature here is documented on its own elsewhere (`docs/FEATURES/`,
-`docs/BINDINGS.md`). This is the different question: once several features
-exist, *how do they actually combine* into something worth reaching for
-regularly, instead of typing raw `docker`/`podman` in a terminal split.
+`docs/BINDINGS.md`). This page shows how they are used together in daily
+work, in place of typing `docker`/`podman` in a terminal split.
 
 ## Pick a list view over remembering ids
 
