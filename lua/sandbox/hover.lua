@@ -24,7 +24,7 @@
 --- miss there cost 13 ms. Anything in the range above, on a trigger that
 --- fires after every keystroke followed by quiet, would be a stutter rather
 --- than a feature -- so until hover.nvim grew `on_request` this could not be
---- built honestly.
+--- built.
 ---
 --- The 286 ms line is also why the container listing is a second, conditional
 --- call rather than part of one lookup: "not pulled" is the complete answer
