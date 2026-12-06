@@ -82,7 +82,7 @@ Precedence: session override > `.sandboxrc` > configured/detected default.
 
 ## nerdctl / containerd support
 
-nerdctl is a first-class third adapter alongside Docker and Podman, and it is
+nerdctl is a full third adapter alongside Docker and Podman, and it is
 also the answer to "where is the containerd adapter".
 
 There is none, deliberately. containerd is a low-level daemon with no stable
