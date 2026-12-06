@@ -181,7 +181,7 @@ describe("sandbox.config", function()
       assert.is_not_nil(config.issues[1]:find("'menu' must be a table", 1, true), config.issues[1])
     end)
 
-    -- The whole point of hand-authoring KNOWN from @types/init.lua instead of
+    -- The point of hand-authoring KNOWN from @types/init.lua instead of
     -- deriving it from `pairs(DEFAULTS)`: these four keys all default to
     -- `nil` in DEFAULTS.lua, so a Lua table literal never creates a key for
     -- them there, and `pairs(DEFAULTS)` never sees them. A validator built
