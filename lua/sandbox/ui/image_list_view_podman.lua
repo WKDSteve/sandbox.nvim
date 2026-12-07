@@ -5,6 +5,8 @@
 local list_actions = require("sandbox.ui.list_actions")
 --- @param images table[]
 return function(images)
+  images = require("sandbox.util.podman_image_rows")(images)
+
   local format_bytes = require("lib.lua.strings.format").format_bytes
   local lines = {}
 

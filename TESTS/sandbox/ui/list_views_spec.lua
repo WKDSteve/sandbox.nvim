@@ -357,6 +357,23 @@ describe("ui list views", function()
     assert.is_truthy(rendered:find("1.5 KB", 1, true), rendered)
   end)
 
+  -- One image with two tags is one entry of `podman images --format json` with two Names; `podman images` itself
+  -- shows a row per name. Showing only the first hid a tag made with `t` (manual checklist, section 4).
+  it("the podman image view shows one row per name, and a row's keys act on that name", function()
+    require("sandbox.ui.image_list_view_podman")({
+      { Id = "abcdef123456789", Names = { "localhost/app:latest", "localhost/app:second" }, Size = 1536 },
+    })
+
+    local bufnr = vim.api.nvim_get_current_buf()
+    assert.are.equal(4, #lines_of(bufnr))
+    assert.is_truthy(lines_of(bufnr)[3]:find("latest", 1, true), lines_of(bufnr)[3])
+    assert.is_truthy(lines_of(bufnr)[4]:find("second", 1, true), lines_of(bufnr)[4])
+
+    vim.api.nvim_win_set_cursor(0, { 4, 0 })
+    press("i")
+    assert.are.equal("localhost/app:second", log[#log].args[1])
+  end)
+
   it("the podman image view survives an image with no Names at all", function()
     require("sandbox.ui.image_list_view_podman")({ { Id = "abc", Size = 0 } })
 

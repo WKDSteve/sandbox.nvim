@@ -23,6 +23,9 @@ return function()
   -- Match the same engine get_engine() actually resolved to (session
   -- override/.sandboxrc/config), not just the static config value.
   local is_podman = sandbox.resolve_engine_name() == "podman"
+  if is_podman then
+    images = require("sandbox.util.podman_image_rows")(images)
+  end
 
   ---@param img table
   ---@return string display, string ref

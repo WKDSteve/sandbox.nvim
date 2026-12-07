@@ -467,6 +467,22 @@ describe("sandbox.telescope.images", function()
     assert.are.equal("registry.example.com:5000/team/app:1.0", historied)
   end)
 
+  it("offers each name of a podman image with two tags as its own entry", function()
+    local run = load({
+      is_podman = true,
+      images = { { Id = "0123456789abcdef", Names = { "localhost/app:latest", "localhost/app:second" } } },
+    })
+    run()
+
+    assert.are.equal(2, #captured.items)
+    local historied
+    package.loaded["sandbox.bindings.usrcmds.image_commands"].history = function(ref)
+      historied = ref
+    end
+    captured.keys[2].fn(captured.items[2])
+    assert.are.equal("localhost/app:second", historied)
+  end)
+
   it("refs a podman image with no name by its Id", function()
     local run = load({
       is_podman = true,
