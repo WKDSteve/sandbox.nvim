@@ -239,6 +239,20 @@ describe("adapters: list_networks and list_volumes", function()
     }, networks)
   end)
 
+  -- `podman network ls --format '{{json .}}'` writes its own lower-case keys, not docker's; read with docker's keys
+  -- alone every row was `<no name>` and its keys acted on nothing (podman 5.8).
+  it("list_networks reads podman's lower-case keys", function()
+    local E = engine_with("podman", {
+      ok = true,
+      output = ndjson('{"name":"sbx-net","id":"c822545ae2a7","driver":"bridge","network_interface":"podman1"}'),
+    })
+
+    local networks, err = E.list_networks()
+
+    assert.is_nil(err)
+    assert.are.same({ { id = "c822545ae2a7", name = "sbx-net", driver = "bridge", scope = "" } }, networks)
+  end)
+
   it("list_volumes normalizes name/driver/mountpoint", function()
     local E = engine_with("docker", {
       ok = true,

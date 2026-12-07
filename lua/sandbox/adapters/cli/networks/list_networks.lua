@@ -30,11 +30,12 @@ function Shared.new(bin)
       for _, line in ipairs(vim.split(output, "\n", { trimempty = true })) do
         local decode_ok, network = pcall(vim.fn.json_decode, line)
         if decode_ok and type(network) == "table" then
+          -- docker and nerdctl write `ID`/`Name`/..., podman its own lower-case keys.
           table.insert(networks, {
-            id = network.ID or "<no id>",
-            name = network.Name or "<no name>",
-            driver = network.Driver or "<no driver>",
-            scope = network.Scope or "",
+            id = network.ID or network.id or "<no id>",
+            name = network.Name or network.name or "<no name>",
+            driver = network.Driver or network.driver or "<no driver>",
+            scope = network.Scope or network.scope or "",
           })
         else
           table.insert(decode_errors, tostring(line))
