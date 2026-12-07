@@ -1,8 +1,9 @@
 -- Against a real Podman engine, section 4 (task sandbox.nvim/manual-checklist-run;
 -- ALL/manual-test-checklists/sandbox.md): build streams into a terminal and makes a real image, t in the image
 -- list adds a second tag, history shows the real layers, save/remove/load make the image really go and come back,
--- and remove asks nothing with confirm_destructive = false (TESTS/sheets/_real.lua). Prune is sandbox.live-prune.
--- TESTS/sheets/_live.lua: no pull, everything sbx-test* is removed. No `feature`: it runs only where Podman runs.
+-- and remove asks nothing with confirm_destructive = false (TESTS/sheets/_real.lua). Prune has no sheet: it acts
+-- on the whole engine. TESTS/sheets/_live.lua: no pull, everything sbx-test* is removed. No `feature`: it runs only
+-- where Podman runs.
 return {
   id = "sandbox.live-images",
   title = "sandbox.nvim (real podman): build, tag from the list, history, save, remove and load a real image",

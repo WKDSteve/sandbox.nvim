@@ -1,8 +1,8 @@
 -- Against a real Podman engine, section 5 (task sandbox.nvim/manual-checklist-run;
 -- ALL/manual-test-checklists/sandbox.md): volume and network create, both list views show the real resource, i
 -- inspects it with the engine's metadata, connect and disconnect really attach and detach the network, D removes
--- it. Prune is sandbox.live-prune. TESTS/sheets/_live.lua: no pull, everything sbx-test* is removed. No `feature`:
--- it runs only where Podman runs.
+-- it. Prune has no sheet: it acts on the whole engine. TESTS/sheets/_live.lua: no pull, everything sbx-test* is
+-- removed. No `feature`: it runs only where Podman runs.
 return {
   id = "sandbox.live-resources",
   title = "sandbox.nvim (real podman): volumes and networks, their lists, inspect, connect, disconnect, remove",
