@@ -2,10 +2,8 @@
 -- attached; cancel() stops the container, not only the CLI: `kill`, then `rm -f`, and `rm -f` again when the CLI
 -- has ended (the cancelled CLI is killed before its stand-in writes its log). The CLI is the recording stand-in of
 -- `fakes` (TESTS/sheets/_real.lua); the caller is a `lua` step, as the API has no command.
--- `kill` and the `rm -f` of the ended CLI overlap: on Windows two `.cmd` stand-ins appending to one log at once lose
--- or interleave their records (testing.nvim task fake-programs-gleichzeitige-aufrufe-unter-windows-verlieren). So the
--- run that ends by itself goes first, and the log of the cancel is read on Linux and macOS only; on Windows the
--- cancelled result is the proof (the starts are traced all the same).
+-- `kill` and the `rm -f` of the ended CLI overlap; since testing.nvim 195c0d2 two stand-ins appending to one log at
+-- once keep all their records on Windows too, so the log of the cancel is read on every system.
 return {
   id = "sandbox.real-run-once",
   feature = "sandbox.run-once",
@@ -37,11 +35,11 @@ return {
     },
     { wait = [[_G.result ~= nil and _G.result.cancelled == true]], note = "the exit is reported once, cancelled" },
     {
-      wait = [[vim.fn.has("win32") == 1 or (_G.ran("docker", "kill sbx-once") and _G.ran("docker", "rm -f sbx-once"))]],
+      wait = [[_G.ran("docker", "kill sbx-once") and _G.ran("docker", "rm -f sbx-once")]],
       -- two stand-in processes have to start and append to the log; on a loaded hosted macOS runner the default
       -- 2000 ms ran out once (2026-11-21, run 44893594424), the next attempt was green
       timeout = 10000,
-      note = "cancel kills and removes the container (the stand-in log is not read on Windows)",
+      note = "cancel kills and removes the container",
     },
   },
   manual = { "against a real engine: the output arrives line by line and no sandbox-once container is left" },
