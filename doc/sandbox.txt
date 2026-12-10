@@ -213,6 +213,9 @@ useful on a machine where different projects need different engines.
 ==============================================================================
 Commands                                                     *sandbox-commands*
 
+                                                              *:Sandbox* *:Sbx*
+:Sandbox {namespace} {subcommand} [args...] [flags]
+
 Every capability hangs off one user command, `:Sandbox`, with a short alias
 `:Sbx` (identical behavior, same routes). Sub-namespaces below are typed as
 `:Sandbox <namespace> <subcommand> [args...] [flags]`; both the namespace
