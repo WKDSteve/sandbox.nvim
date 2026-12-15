@@ -21,7 +21,12 @@ return {
         end)]],
       note = "a run that ends by itself",
     },
-    { wait = [[_G.result ~= nil and _G.result.code == 0 and not _G.result.cancelled]] },
+    {
+      wait = [[_G.result ~= nil and _G.result.code == 0 and not _G.result.cancelled]],
+      -- the stand-in process of `docker run` has to start, append to the log and exit; with other CI runs loading
+      -- the machine the default 2000 ms ran out once on Windows (2026-12-09, landing 3ba0162; median 741 ms)
+      timeout = 10000,
+    },
     { expect = [[_G.must("docker", "run --rm --name sbx-once2")]], note = "attached, removed afterwards" },
     {
       lua = [[_G.result = nil
