@@ -27,6 +27,7 @@
 --- it is the reason to raise the TTL rather than lower it if the component ever
 --- feels sticky.
 
+---@class Sandbox.Statusline : Lib.Statusline.Provider
 local M = {}
 
 ---How long a statusline reading stays fresh, in ms.
