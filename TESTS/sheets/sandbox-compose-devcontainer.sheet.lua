@@ -54,6 +54,9 @@ return {
     { lua = "_G.fresh()" },
     { keys = ":Sandbox compose logs<CR>" },
     { wait = [[_G.composed("logs") and _G.bufname() == "sandbox.nvim://logs/compose-logs"]] },
+    { lua = "_G.fresh()" },
+    { keys = ":Sandbox compose logs-follow<CR>" },
+    { wait = [[_G.composed("logs -f") and _G.bufname() == "sandbox.nvim://logs/compose-logs"]] },
 
     { lua = [[_G.fresh(); vim.cmd.cd("sub/deeper")]], note = "deeper inside the project tree" },
     { keys = ":Sandbox compose up<CR>" },

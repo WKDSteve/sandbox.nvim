@@ -5,7 +5,7 @@
 -- `feature`: it runs only where Podman and `podman compose` run.
 return {
   id = "sandbox.live-compose",
-  title = "sandbox.nvim (real podman): compose up runs the service, the statusline counts it, down removes it",
+  title = "sandbox.nvim (real podman): compose up, statusline count, logs with their lines, down",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 160 } },
   requires = {
@@ -33,7 +33,7 @@ return {
         "    image: docker.io/library/ubuntu:24.04",
         "    pull_policy: never",
         "    stop_signal: SIGKILL",
-        "    command: sleep 600",
+        "    command: sh -c 'echo sbx-line-one; sleep 4; echo sbx-line-two; sleep 600'",
       }, _G.work .. "/compose.yml")
       vim.cmd.cd(_G.work)
       _G.project = function()
@@ -69,6 +69,21 @@ return {
       timeout = 30000,
       note = "the statusline counts the engine's real containers (running/total)",
     },
+    { keys = ":Sandbox compose logs<CR>" },
+    {
+      wait = [[_G.text():find("sbx-line-one", 1, true) and _G.text():find("-- end of logs --", 1, true)]],
+      timeout = 60000,
+      note = "logs: the service's lines, then the end is said",
+    },
+    { lua = "_G.fresh()" },
+    { keys = ":Sandbox compose logs-follow<CR>" },
+    {
+      wait = [[_G.text():find("sbx-line-two", 1, true) and not _G.text():find("process exited", 1, true)]],
+      timeout = 60000,
+      note = "logs-follow: the lines are there while the process still runs",
+    },
+    { keys = "q", note = "q stops it and closes the buffer" },
+    { wait = [[vim.fn.bufnr("sandbox.nvim://logs/compose-logs") == -1]] },
     { keys = ":Sandbox compose down<CR>" },
     { wait = [[_G.noted("Compose project stopped")]], timeout = 300000 },
     { expect = [[#_G.project() == 0]], note = "stopped and removed, not just stopped" },

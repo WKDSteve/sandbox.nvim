@@ -10,6 +10,7 @@ sandbox.nvim: container, image, volume, network, compose, and WSL distro operati
 | --- | --- |
 | `:Sandbox compose down` | Stop and remove the compose project detected in cwd |
 | `:Sandbox compose logs` | Show logs for the compose project detected in cwd |
+| `:Sandbox compose logs-follow` | Stream the compose project's logs live (press q in the buffer to stop) |
 | `:Sandbox compose ps` | List services in the compose project detected in cwd |
 | `:Sandbox compose restart` | Restart the compose project detected in cwd |
 | `:Sandbox compose services` | List services declared in the compose file (static, no engine call) |
@@ -83,6 +84,7 @@ sandbox.nvim: container, image, volume, network, compose, and WSL distro operati
 | --- | --- |
 | `:Sbx compose down` | Stop and remove the compose project detected in cwd |
 | `:Sbx compose logs` | Show logs for the compose project detected in cwd |
+| `:Sbx compose logs-follow` | Stream the compose project's logs live (press q in the buffer to stop) |
 | `:Sbx compose ps` | List services in the compose project detected in cwd |
 | `:Sbx compose restart` | Restart the compose project detected in cwd |
 | `:Sbx compose services` | List services declared in the compose file (static, no engine call) |

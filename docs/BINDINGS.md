@@ -102,7 +102,8 @@ id/name argument — there is exactly one project per detected file.
 | `down` | — | Stop and remove the compose project |
 | `restart` | — | Restart the compose project |
 | `ps` | — | List services in the compose project |
-| `logs` | — | Show logs for the compose project |
+| `logs` | — | Show logs for the compose project, line by line as they are read; `q` in the buffer stops it |
+| `logs-follow` | — | Stream the compose project's logs live (`logs -f`); `q` in the buffer stops following |
 | `services` | — | List the services declared in the compose file, read from the file itself (no engine call, works with the engine down) |
 
 ## `:Sandbox engine <subcommand>` (alias: `:Sbx engine ...`)
@@ -327,9 +328,9 @@ than persisting globally:
   timer (see [configuration.md](configuration.md)) when
   its buffer is wiped, so auto-refresh doesn't keep a `luv` timer running
   against a buffer that no longer exists.
-- `ui/log_follow_view.lua`: stops the `logs -f` job when a
-  `container logs-follow` buffer is wiped, so following doesn't keep a
-  background job running after the buffer is gone.
+- `ui/log_stream_view.lua`: stops the log process when a `container
+  logs-follow`, `compose logs` or `compose logs-follow` buffer is unloaded or
+  wiped, so no background job runs on after the buffer is gone.
 
 Neither registers a `nvim_create_augroup` or listens outside its own
 buffer; both are `once = true` and self-remove after firing.

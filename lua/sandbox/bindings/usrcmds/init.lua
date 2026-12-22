@@ -748,6 +748,14 @@ local function compose_routes()
         compose_cmds.logs()
       end,
     },
+
+    {
+      path = { "compose", "logs-follow" },
+      desc = "Stream the compose project's logs live (press q in the buffer to stop)",
+      run = function(_ctx)
+        compose_cmds.logs_follow()
+      end,
+    },
   }
 end
 

@@ -141,7 +141,7 @@ describe("usrcmds compose_commands", function()
     return require("sandbox.bindings.usrcmds.compose_commands")
   end
 
-  local VERBS = { "up", "down", "restart", "ps", "services", "logs" }
+  local VERBS = { "up", "down", "restart", "ps", "services", "logs", "logs_follow" }
 
   for _, verb in ipairs(VERBS) do
     it(verb .. " says which filenames it looked for when there is no compose file", function()
@@ -189,15 +189,13 @@ describe("usrcmds compose_commands", function()
     end
   end)
 
-  it("renders ps and logs into their own log-view buffers", function()
-    local H = harness({ results = { ps = { { "svc  running" }, nil }, logs = { { "app | started" }, nil } } })
+  it("renders ps into its own log-view buffer", function()
+    local H = harness({ results = { ps = { { "svc  running" }, nil } } })
     local compose = with_file("/proj/compose.yml")
 
     compose.ps()
-    compose.logs()
 
     assert.are.equal("compose-ps", H.views[1].args[2])
-    assert.are.equal("compose-logs", H.views[2].args[2])
   end)
 
   it("reads the declared services statically, without asking the engine", function()

@@ -368,15 +368,6 @@ describe("user commands do not wait for the engine", function()
         require("sandbox.bindings.usrcmds.compose_commands").ps()
       end,
     },
-    {
-      name = "compose logs",
-      argv = "docker compose -f /proj/compose.yml logs",
-      view = "log_view",
-      title = "compose-logs",
-      run = function()
-        require("sandbox.bindings.usrcmds.compose_commands").logs()
-      end,
-    },
   }
 
   for _, case in ipairs(VIEWS) do

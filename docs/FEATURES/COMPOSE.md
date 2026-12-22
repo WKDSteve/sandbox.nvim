@@ -11,10 +11,14 @@ exactly one project exists per detected file.
 - **Module:** `sandbox/core/usecases/compose/{up,down,restart,ps,logs}.lua`
 - **Usercmds:** `:Sandbox compose up` (start, detached), `:Sandbox compose
   down` (stop and remove), `:Sandbox compose restart`, `:Sandbox compose ps`
-  (list services), `:Sandbox compose logs`
+  (list services), `:Sandbox compose logs`, `:Sandbox compose logs-follow`
 
 `up` starts the compose project detached; `down` stops and removes it;
-`restart` restarts it; `ps` lists its services; `logs` shows its logs.
+`restart` restarts it; `ps` lists its services; `logs` shows its logs, line by
+line while the command reads them, and ends with `-- end of logs --`.
+`logs-follow` keeps running and shows new lines as they come (`logs -f`).
+`q`, `:bdelete` and `:bwipeout` stop the process. The cursor follows the last
+line as long as it is there; scroll up and the view stays where you read.
 Progress for `up` uses `opts.progress_style` when `lib.nvim` is present.
 - **Config:** `opts.progress_style` (default `"auto"`; one of
   `"auto"|"notify"|"statusline"|"fidget"|"float"|"kit"`, no-op without

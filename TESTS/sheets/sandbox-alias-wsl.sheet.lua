@@ -53,6 +53,7 @@ local SAME = {
   "wsl stop sbx-wsl",
   "wsl shutdown-all",
   "container logs-follow sbx-web",
+  "compose logs-follow",
   "container start sbx-db",
   "container stop sbx-web",
   "container restart sbx-web",

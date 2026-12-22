@@ -242,7 +242,9 @@ vim.system = function(argv, opts, on_exit)
     if type(opts.stderr) == "function" and result.stderr ~= "" then
       opts.stderr(nil, result.stderr)
     end
-    if on_exit and not done then
+    -- `logs -f <id>` and `compose ... logs -f` run until they are killed
+    local follows = (argv[2] == "logs" and argv[3] == "-f") or argv[#argv] == "-f"
+    if on_exit and not done and not follows then
       on_exit(result)
     end
   end)

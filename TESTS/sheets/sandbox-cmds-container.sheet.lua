@@ -72,7 +72,7 @@ local tail = {
   { keys = ":Sandbox container logs-follow sbx-web<CR>" },
   { wait = [[_G.bufname() == "sandbox.nvim://logs/sbx-web"]] },
   { keys = ":bwipeout<CR>", note = "wiping the buffer instead of q" },
-  { wait = [[_G.kills > 0]], note = "the BufWipeout safety net stops the stream too" },
+  { wait = [[_G.kills > 0]], note = "unloading the buffer stops the stream too" },
 
   { lua = "_G.fresh()" },
   { input = ":Sandbox container run<CR>", note = "the run wizard (input: keys would end its insert mode)" },

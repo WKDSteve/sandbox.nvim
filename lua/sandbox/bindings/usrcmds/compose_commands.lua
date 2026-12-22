@@ -134,8 +134,9 @@ function M.services()
   view(names, "compose-services")
 end
 
---- Show logs for the detected compose project
-function M.logs()
+--- Show the logs of the detected compose project, line by line as they come
+---@param follow? boolean # keep following new lines until the buffer is closed
+function M.logs(follow)
   local file = require_file()
   if not file then
     return
@@ -145,16 +146,17 @@ function M.logs()
     return
   end
 
-  local usecase = require("sandbox.core.usecases.compose.logs")
-  usecase(engine, file, function(lines, err)
-    if not lines then
+  require("sandbox.ui.compose_logs_view")(engine, file, {
+    follow = follow,
+    on_error = function(err)
       notify.error("Failed to get compose logs: " .. friendly_error(err), { file = file, err = err })
-      return
-    end
+    end,
+  })
+end
 
-    local view = require("sandbox.ui.log_view")
-    view(lines, "compose-logs")
-  end)
+--- Follow the logs of the detected compose project live (`compose logs -f`)
+function M.logs_follow()
+  M.logs(true)
 end
 
 return M

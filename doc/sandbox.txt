@@ -362,7 +362,10 @@ file, re-resolved on every call.
     ps                                       List services in the compose
                                              project.
     logs                                     Show logs for the compose
-                                             project.
+                                             project, line by line as they
+                                             are read; `q` stops it.
+    logs-follow                              Stream the project's logs
+                                             live; `q` stops following.
 
 ------------------------------------------------------------------------------
 :Sandbox engine                                       *sandbox-commands-engine*

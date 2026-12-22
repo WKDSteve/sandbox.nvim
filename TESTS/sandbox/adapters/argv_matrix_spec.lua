@@ -577,6 +577,27 @@ local CASES = {
     end,
   },
 
+  {
+    name = "compose logs, streamed",
+    seam = "system",
+    call = function(api)
+      api.compose.logs_stream("C:/my project/compose.yml", {}, noop, noop)
+    end,
+    argv = function(e)
+      return { e, "compose", "-f", "C:/my project/compose.yml", "logs" }
+    end,
+  },
+  {
+    name = "compose logs, followed",
+    seam = "system",
+    call = function(api)
+      api.compose.logs_stream("C:/my project/compose.yml", { follow = true }, noop, noop)
+    end,
+    argv = function(e)
+      return { e, "compose", "-f", "C:/my project/compose.yml", "logs", "-f" }
+    end,
+  },
+
   -- ── follow_logs: vim.system, not run_argv ─────────────────────────────
   {
     name = "follow_logs",

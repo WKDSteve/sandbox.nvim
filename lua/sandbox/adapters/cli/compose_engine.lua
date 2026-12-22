@@ -26,6 +26,7 @@ function Shared.new(name)
     restart = restart.restart,
     ps = ps.ps,
     logs = logs.logs,
+    logs_stream = logs.logs_stream,
   }
 end
 

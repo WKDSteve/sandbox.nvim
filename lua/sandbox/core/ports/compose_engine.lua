@@ -34,4 +34,12 @@ return {
   logs = function(file, _on_done)
     error(file .. ": logs not implemented.")
   end,
+  --- @param file string
+  --- @param _opts { follow?: boolean }
+  --- @param _on_lines fun(lines: string[]) stdout, while the command runs
+  --- @param _on_exit fun(code: integer|nil, err: string|nil)
+  --- @return Sandbox.StreamHandle
+  logs_stream = function(file, _opts, _on_lines, _on_exit)
+    error(file .. ": logs_stream not implemented.")
+  end,
 }

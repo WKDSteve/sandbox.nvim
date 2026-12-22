@@ -27,6 +27,30 @@ function Shared.new(bin)
     end, on_done, { stdout_only = true })
   end
 
+  --- Hand the logs over while the command runs, instead of all at once at its end.
+  --- @param file string path to the compose file
+  --- @param opts { follow?: boolean } `follow`: keep running and wait for new lines (`logs -f`)
+  --- @param on_lines fun(lines: string[]) what the command wrote to stdout, as it comes
+  --- @param on_exit fun(code: integer|nil, err: string|nil) `err` is what it wrote to stderr (a daemon
+  ---        warning is there on success too), or why it did not start (`code` is nil then)
+  --- @return Sandbox.StreamHandle
+  function M.logs_stream(file, opts, on_lines, on_exit)
+    local argv = { bin, "compose", "-f", file, "logs" }
+    if opts.follow then
+      argv[#argv + 1] = "-f"
+    end
+    local err_lines = {} ---@type string[]
+    return require("sandbox.util.stream_lines")(argv, function(lines, stream)
+      if stream == "stdout" then
+        on_lines(lines)
+      else
+        vim.list_extend(err_lines, lines)
+      end
+    end, function(code, spawn_error)
+      on_exit(code, spawn_error or table.concat(err_lines, "\n"))
+    end)
+  end
+
   return M
 end
 
