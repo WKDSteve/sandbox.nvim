@@ -61,13 +61,18 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
 
   local function run(image)
     local ports = {}
-    for _, p in ipairs(config.forwardPorts or {}) do
-      ports[#ports + 1] = tostring(p) .. ":" .. tostring(p)
+    for _, p in ipairs(type(config.forwardPorts) == "table" and config.forwardPorts or {}) do
+      -- "db:5432" is a port of another container: nothing this one could publish.
+      if tostring(p):find("^%d+$") then
+        ports[#ports + 1] = tostring(p) .. ":" .. tostring(p)
+      end
     end
 
     local env = {}
-    for k, v in pairs(config.containerEnv or {}) do
-      env[#env + 1] = k .. "=" .. tostring(v)
+    for k, v in pairs(type(config.containerEnv) == "table" and config.containerEnv or {}) do
+      if v ~= vim.NIL then
+        env[#env + 1] = k .. "=" .. tostring(v)
+      end
     end
 
     engine.run_container({
