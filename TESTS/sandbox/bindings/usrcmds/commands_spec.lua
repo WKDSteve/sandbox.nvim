@@ -514,6 +514,16 @@ describe("usrcmds command layer: what the user is told", function()
     assert.is_truthy(notice_of(H, "error").msg:find("Is it stopped?", 1, true))
   end)
 
+  it("names the container next to its id in the question of a removal", function()
+    local H = harness({})
+
+    load("container_commands").remove("abc123", "web")
+    load("container_commands").remove("web", "web")
+
+    assert.are.equal("Remove container web (abc123)?", H.confirms[1])
+    assert.are.equal("Remove container web?", H.confirms[2])
+  end)
+
   it("names both sides when a copy fails", function()
     local H = harness({ results = { cp_container = { false, "no such file" } } })
 

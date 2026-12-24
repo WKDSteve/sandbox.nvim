@@ -41,7 +41,7 @@ local steps = {
 
   { lua = [[_G.go("db"); _G.clear()]] },
   { keys = "D", note = "remove a running container: the engine refuses" },
-  { wait = [[_G.asked() and _G.on_screen("Remove container " .. _G.id("db"))]] },
+  { wait = [[_G.asked() and _G.on_screen("Remove container db (" .. _G.id("db") .. ")?")]] },
   { keys = "y" },
   { wait = [[_G.noted("Is it stopped?")]] },
   { expect = [[_G.is("docker", "db") == "running"]] },
@@ -54,7 +54,7 @@ end
 for i = 1, #YES_NO do
   add({ lua = [[_G.go("cache"); _G.clear()]] })
   add({ keys = "D" })
-  add({ wait = [[_G.asked() and _G.on_screen("Remove container " .. _G.id("cache"))]] })
+  add({ wait = [[_G.asked() and _G.on_screen("Remove container cache (" .. _G.id("cache") .. ")?")]] })
   add({ keys = YES_NO[i].answer, note = YES_NO[i].note })
   add({ wait = [[not _G.asked()]] })
   add({ lua = "vim.wait(200)" })

@@ -169,7 +169,7 @@ return function(containers, all)
         lhs = "D",
         desc = "remove",
         fn = function(c)
-          container_cmds.remove(ref(c))
+          container_cmds.remove(ref(c), c.name)
         end,
       },
       {

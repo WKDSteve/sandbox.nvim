@@ -477,7 +477,8 @@ end
 
 --- Remove a container (must be stopped first)
 ---@param id string
-function M.remove(id)
+---@param name? string  shown in the question next to the id; the container is always removed by `id`
+function M.remove(id, name)
   local engine = require("sandbox").get_engine()
   if not engine then
     return
@@ -488,7 +489,8 @@ function M.remove(id)
     return
   end
 
-  confirm.destructive("Remove container " .. id .. "?", function()
+  local shown = name and name ~= "" and name ~= id and ("%s (%s)"):format(name, id) or id
+  confirm.destructive("Remove container " .. shown .. "?", function()
     local usecase = require("sandbox.core.usecases.containers.remove_container")
     usecase(engine, id, function(ok, err)
       if ok then
