@@ -128,6 +128,44 @@ describe("adapters.docker: jobstart mutations report exit codes", function()
       assert.are.equal("exit code 137", err)
     end)
 
+    it(case.name .. " passes on what the CLI said about a failure", function()
+      vim.fn.jobstart = function(_, opts)
+        if opts.on_stderr then
+          opts.on_stderr(1, { "Error response from daemon: it is in use", "" })
+        end
+        opts.on_exit(1, 1, "exit")
+        return 1
+      end
+      local ok, err
+      run_and_settle(function()
+        case.call(require("sandbox.adapters.docker.engine"), function(o, e)
+          ok, err = o, e
+        end)
+      end, function()
+        return ok ~= nil
+      end)
+
+      assert.is_false(ok)
+      assert.are.equal("Error response from daemon: it is in use", err)
+    end)
+
+    it(case.name .. " reports a job that did not start", function()
+      vim.fn.jobstart = function()
+        return -1
+      end
+      local ok, err
+      run_and_settle(function()
+        case.call(require("sandbox.adapters.docker.engine"), function(o, e)
+          ok, err = o, e
+        end)
+      end, function()
+        return ok ~= nil
+      end)
+
+      assert.is_false(ok)
+      assert.are.equal("failed to start docker", err)
+    end)
+
     it(case.name .. " tolerates no callback at all", function()
       exit_code = 137
       local E = require("sandbox.adapters.docker.engine")

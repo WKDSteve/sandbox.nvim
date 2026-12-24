@@ -16,21 +16,7 @@ function Shared.new(bin)
   --- @param name string
   --- @param on_done? fun(ok: boolean, err: string|nil)
   function M.remove_network(name, on_done)
-    local cmd = { bin, "network", "rm", name }
-
-    vim.fn.jobstart(cmd, {
-      on_exit = function(_, code, _)
-        vim.schedule(function()
-          if on_done then
-            if code == 0 then
-              on_done(true, nil)
-            else
-              on_done(false, "exit code " .. code)
-            end
-          end
-        end)
-      end,
-    })
+    require("sandbox.util.job_action")({ bin, "network", "rm", name }, on_done)
   end
 
   return M
