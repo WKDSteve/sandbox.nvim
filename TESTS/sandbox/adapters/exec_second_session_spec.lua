@@ -36,6 +36,15 @@ describe("adapters.*.containers.exec_in_container, a second session", function()
     ui_reset.restore()
   end)
 
+  it("wsl: a second session in a distro gets the next free name too", function()
+    local M = require("sandbox.adapters.wsl.exec_in_distro")
+    M.exec_in_distro("Debian")
+    M.exec_in_distro("Debian", { "ls" })
+
+    local name = require("TESTS.sandbox.helpers.buf_name").of(vim.api.nvim_get_current_buf())
+    assert.are.equal("sandbox.nvim://wsl/Debian (2)", name)
+  end)
+
   for _, engine in ipairs({ "docker", "podman", "nerdctl" }) do
     it(engine .. ": opens beside the first one under the next free name", function()
       local M = require("sandbox.adapters." .. engine .. ".containers.exec_in_container")

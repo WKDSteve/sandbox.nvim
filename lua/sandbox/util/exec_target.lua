@@ -12,19 +12,25 @@ local M = {}
 
 local warned = false
 
---- The name of a new exec session's split buffer: `sandbox.nvim://exec/<id>`, or `... (2)`, `... (3)` while a session
---- on the same container is still open. Every session had the same name, so a second `exec` on a container raised
---- E95 and reported a failed exec although its shell had started.
----@param container_id string
+--- `base`, or `base (2)`, `base (3)` while a buffer of that name is still open.
+---@param base string
 ---@return string
-function M.buffer_name(container_id)
-  local base = "sandbox.nvim://exec/" .. container_id
+function M.free_name(base)
   local name, n = base, 1
   while vim.fn.bufexists(name) == 1 do
     n = n + 1
     name = ("%s (%d)"):format(base, n)
   end
   return name
+end
+
+--- The name of a new exec session's split buffer: `sandbox.nvim://exec/<id>`, or `... (2)`, `... (3)` while a session
+--- on the same container is still open. Every session had the same name, so a second `exec` on a container raised
+--- E95 and reported a failed exec although its shell had started.
+---@param container_id string
+---@return string
+function M.buffer_name(container_id)
+  return M.free_name("sandbox.nvim://exec/" .. container_id)
 end
 
 --- Hand `args` to terminal.nvim when the option asks for it.

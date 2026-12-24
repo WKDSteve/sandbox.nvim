@@ -38,11 +38,6 @@ function M.list()
       return
     end
 
-    -- Reuse the existing list_view pattern with a compatible shape
-    vim.cmd("vnew")
-    local buf = vim.api.nvim_get_current_buf()
-    vim.api.nvim_buf_set_name(buf, "sandbox.nvim://wsl-list")
-
     local lines = { "NAME                    STATE       DEFAULT" }
     lines[#lines + 1] = string.rep("-", 50)
 
@@ -50,11 +45,12 @@ function M.list()
       lines[#lines + 1] = string.format("%-23s %-11s %s", d.name, d.state, d.default and "*" or "")
     end
 
-    vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-    vim.bo[buf].modifiable = false
-    vim.bo[buf].buftype = "nofile"
-    vim.bo[buf].bufhidden = "wipe"
-    vim.bo[buf].filetype = "log"
+    -- Finds the buffer of an earlier call: a second one of the same name is E95.
+    require("lib.nvim.window").open_named_scratch(
+      "sandbox.nvim://wsl-list",
+      lines,
+      { filetype = "log", split = "left", modifiable = false }
+    )
   end)
 end
 

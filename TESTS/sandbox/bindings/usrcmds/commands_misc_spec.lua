@@ -708,6 +708,20 @@ describe("usrcmds wsl_commands", function()
     assert.is_false(vim.bo[buf].modifiable)
   end)
 
+  it("shows the list again while it is still open, in the same window", function()
+    local result = { { { name = "Debian", state = "Stopped", default = false } }, nil }
+    local H = load_wsl({ results = { list_distros = result } })
+
+    H.mod.list()
+    local windows = #vim.api.nvim_list_wins()
+    result[1] = { { name = "Debian", state = "Running", default = false } }
+    H.mod.list()
+
+    local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    assert.is_truthy(lines[3]:find("Debian%s+Running"), lines[3])
+    assert.are.equal(windows, #vim.api.nvim_list_wins())
+  end)
+
   it("reports a failed listing instead of opening an empty buffer", function()
     local H = load_wsl({ results = { list_distros = { nil, "no distributions" } } })
 
