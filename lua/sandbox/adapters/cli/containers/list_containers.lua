@@ -72,12 +72,12 @@ function Shared.new(bin)
     end
 
     if on_done then
-      -- `opts` is forwarded verbatim; its only current use is
+      -- `stdout_only`: a warning on stderr is no JSON. The rest of `opts` is forwarded; its only current use is
       -- `{ progress = false }` from the ambient statusline refresh, which must
       -- not paint an indicator every few seconds.
       run_argv.run_async_captured(argv, function(ok, output)
         on_done(parse(ok, output))
-      end, opts)
+      end, vim.tbl_extend("force", opts or {}, { stdout_only = true }))
       return
     end
 
