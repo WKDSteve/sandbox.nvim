@@ -10,39 +10,7 @@
 --- support yet.
 
 local run_argv = require("sandbox.util.run_argv")
-
----@internal
---- devcontainer.json is external input (a checked-out repository's file,
---- not just the user's own typo), and JSONC `null` decodes to `vim.NIL`
---- (truthy userdata) rather than Lua `nil` -- an `or` default does not catch
---- it. Reject anything that is not a genuine string before it is
---- concatenated into a path or shell argument.
---- @param v any
---- @return string|nil
-local function safe_string(v)
-  if v == vim.NIL or type(v) ~= "string" then
-    return nil
-  end
-  return v
-end
-
----@internal
---- Fill in the variables a devcontainer.json may use: `${localWorkspaceFolder}`, `${containerWorkspaceFolder}`, their
---- `...Basename` forms and `${localEnv:NAME}` / `${localEnv:NAME:default}`. Any other one is left as written.
---- @param text string
---- @param vars table<string, string>
---- @return string
-local function substitute(text, vars)
-  return (
-    text:gsub("%${([^}]*)}", function(var)
-      local env, default = var:match("^localEnv:([^:]+):?(.*)$")
-      if env then
-        return vim.env[env] or default
-      end
-      return vars[var] -- nil keeps the text
-    end)
-  )
-end
+local devcontainer_vars = require("sandbox.util.devcontainer_vars")
 
 ---@internal
 --- A path of the devcontainer.json, relative to the directory of that file. `${localWorkspaceFolder}/docker` is
@@ -83,15 +51,11 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
 
   config_dir = config_dir or (workspace_dir .. "/.devcontainer")
 
-  local vars = {
-    localWorkspaceFolder = workspace_dir,
-    localWorkspaceFolderBasename = vim.fs.basename(workspace_dir),
-  }
+  local vars, workspace_folder = devcontainer_vars.of(config, workspace_dir)
   --- @param v any
   --- @return string|nil
   local function text_of(v)
-    local text = safe_string(v)
-    return text and substitute(text, vars)
+    return devcontainer_vars.text_of(v, vars)
   end
 
   if config.dockerComposeFile then
@@ -108,10 +72,6 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
     return
   end
 
-  local workspace_folder = text_of(config.workspaceFolder) or ("/workspaces/" .. vim.fs.basename(workspace_dir))
-  vars.containerWorkspaceFolder = workspace_folder
-  vars.containerWorkspaceFolderBasename = vim.fs.basename(workspace_folder)
-
   local function run(image)
     local ports = {}
     for _, p in ipairs(type(config.forwardPorts) == "table" and config.forwardPorts or {}) do
@@ -124,7 +84,7 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
     local env = {}
     for k, v in pairs(type(config.containerEnv) == "table" and config.containerEnv or {}) do
       if v ~= vim.NIL then
-        env[#env + 1] = k .. "=" .. substitute(tostring(v), vars)
+        env[#env + 1] = k .. "=" .. devcontainer_vars.substitute(tostring(v), vars)
       end
     end
 
