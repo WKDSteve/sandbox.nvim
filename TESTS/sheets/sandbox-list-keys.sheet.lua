@@ -86,7 +86,7 @@ return {
     { wait = [[vim.fn.mode() == "n"]] },
     { keys = "D", note = "remove asks first" },
     {
-      wait = [[_G.float_has("Remove container " .. _G.id("sbx-paused"))]],
+      wait = [[_G.float_has("Remove container sbx-paused (" .. _G.id("sbx-paused"))]],
     },
     { expect = [[_G.called("docker rm " .. _G.id("sbx-paused")) == 0]], note = "nothing removed before the answer" },
     { keys = "y" },
