@@ -279,7 +279,10 @@ function M.set_keymaps(bufnr, keys, items, header_offset, opts)
       desc = "cycle container engine",
       opts = { nowait = true, silent = true },
       rhs = function()
-        require("sandbox.bindings.usrcmds.engine_commands").cycle()
+        local _, changed = require("sandbox.bindings.usrcmds.engine_commands").cycle()
+        if changed == false then
+          return
+        end
         -- Re-render if the view told us how; otherwise the switch is applied
         -- and the next open shows it.
         if type(opts.refresh) == "function" then

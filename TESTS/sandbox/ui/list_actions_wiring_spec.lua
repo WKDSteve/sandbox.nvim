@@ -371,6 +371,25 @@ describe("ui.list_actions.set_keymaps", function()
     assert.are.equal(1, refreshed)
   end)
 
+  it("`E` leaves the list alone when there was no engine to switch to", function()
+    local list_actions = configure(nil)
+    package.loaded["sandbox.bindings.usrcmds.engine_commands"].cycle = function()
+      return "docker", false
+    end
+    local refreshed = 0
+    local bufnr = buffer_with({ "one", "two" })
+    bind_two_actions(list_actions, bufnr, {}, {
+      surface = "containers",
+      refresh = function()
+        refreshed = refreshed + 1
+      end,
+    })
+
+    press("E")
+
+    assert.are.equal(0, refreshed)
+  end)
+
   it("`E` still switches when the view cannot re-render itself", function()
     local list_actions = configure(nil)
     local bufnr = buffer_with({ "one", "two" })
