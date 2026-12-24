@@ -522,3 +522,57 @@ describe("adapters.wsl.list_distros", function()
     assert.are.equal("No such distribution.", err)
   end)
 end)
+
+describe("adapters: null fields in a list", function()
+  after_each(function()
+    fake_run_argv.reset()
+    fake_run_argv.reload_prefix("sandbox.adapters.")
+  end)
+
+  --- @param engine string
+  --- @param method string
+  --- @param output string
+  --- @return table[]|nil rows, string|nil err
+  local function list(engine, method, output)
+    fake_run_argv.install({ output = output })
+    fake_run_argv.reload_prefix("sandbox.adapters.")
+    return require("sandbox.adapters." .. engine .. ".engine")[method]()
+  end
+
+  it("docker lists the containers although one has no name", function()
+    local rows = list(
+      "docker",
+      "list_containers",
+      '{"ID":"a","Names":null,"State":"running"}\n{"ID":"b","Names":"web","State":"running"}\n'
+    )
+    assert.are.equal(2, #rows)
+    assert.are.equal("<no name>", rows[1].name)
+  end)
+
+  it("podman lists the containers although one has no name", function()
+    local rows = list(
+      "podman",
+      "list_containers",
+      '[{"Id":"a","Names":null,"State":"running"},{"Id":"b","Names":["web"],"State":"running"}]'
+    )
+    assert.are.equal(2, #rows)
+    assert.are.equal("<no name>", rows[1].name)
+  end)
+
+  it("podman's null for a whole list is an empty one", function()
+    assert.are.same({}, (list("podman", "list_containers", "null\n")))
+    assert.are.same({}, (list("podman", "list_images", "null\n")))
+  end)
+
+  it("networks, volumes and images fill the placeholder in", function()
+    assert.are.equal("<no name>", list("docker", "list_networks", '{"ID":"a","Name":null}\n')[1].name)
+    assert.are.equal("", list("docker", "list_volumes", '{"Name":"data","Mountpoint":null}\n')[1].mountpoint)
+    assert.are.equal("<no size>", list("docker", "list_images", '{"ID":"a","Size":null}\n')[1].size)
+  end)
+
+  it("a line that is no object is reported, not indexed", function()
+    local rows, err = list("docker", "list_images", '1\n{"ID":"a"}\n')
+    assert.are.equal(1, #rows)
+    assert.is_truthy(err:find("JSON decode error", 1, true))
+  end)
+end)

@@ -2,6 +2,7 @@
 --- Podman Adapter: List images
 
 local run_argv = require("sandbox.util.run_argv")
+local decode = require("sandbox.util.json")
 
 local M = {}
 
@@ -15,8 +16,8 @@ function M.list_images(on_done)
       return nil, output
     end
 
-    local decode_ok, result = pcall(vim.fn.json_decode, output)
-    if not decode_ok then
+    local decode_ok, result = decode(output)
+    if not decode_ok or type(result) ~= "table" then
       return nil, "invalid image JSON output"
     end
 

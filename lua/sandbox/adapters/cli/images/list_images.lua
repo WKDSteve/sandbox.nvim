@@ -11,6 +11,7 @@ local Shared = {}
 --- @return table the functions of this module
 function Shared.new(bin)
   local run_argv = require("sandbox.util.run_argv")
+  local decode = require("sandbox.util.json")
 
   local M = {}
 
@@ -28,8 +29,8 @@ function Shared.new(bin)
       local images = {}
       local decode_errors = {}
       for _, line in ipairs(vim.split(output, "\n", { trimempty = true })) do
-        local decode_ok, image = pcall(vim.fn.json_decode, line)
-        if decode_ok and image then
+        local decode_ok, image = decode(line)
+        if decode_ok and type(image) == "table" then
           table.insert(images, {
             id = image.ID or "<no id>",
             repository = image.Repository or "<no repository>",

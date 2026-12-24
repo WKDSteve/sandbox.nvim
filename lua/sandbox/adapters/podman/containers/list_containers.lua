@@ -2,6 +2,7 @@
 --- Podman Adapter: Function to list all containers
 
 local run_argv = require("sandbox.util.run_argv")
+local decode = require("sandbox.util.json")
 
 local M = {}
 
@@ -26,16 +27,16 @@ function M.list_containers(on_done, opts)
       return nil, output
     end
 
-    local decode_ok, result = pcall(vim.fn.json_decode, output)
-    if not decode_ok then
-      return nil, result
+    local decode_ok, result = decode(output)
+    if not decode_ok or type(result) ~= "table" then
+      return nil, decode_ok and "invalid container JSON output" or result
     end
 
     local containers = {}
     for _, container in ipairs(result) do
       table.insert(containers, {
         id = container.Id,
-        name = container.Names and container.Names[1] or "<no name>",
+        name = type(container.Names) == "table" and container.Names[1] or "<no name>",
         status = container.State,
         image = container.Image,
       })
