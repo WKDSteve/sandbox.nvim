@@ -83,14 +83,22 @@ local function decode_jsonc(text)
       end
       i = i + 2
     else
+      if c == "}" or c == "]" then
+        -- Drop a trailing comma here, where it is known to be no part of a string value.
+        local last = #out
+        while last > 0 and out[last]:find("%s") do
+          last = last - 1
+        end
+        if out[last] == "," then
+          out[last] = ""
+        end
+      end
       out[#out + 1] = c
       i = i + 1
     end
   end
 
-  local cleaned = table.concat(out):gsub(",(%s*[%}%]])", "%1")
-
-  local ok, result = pcall(vim.fn.json_decode, cleaned)
+  local ok, result = pcall(vim.fn.json_decode, table.concat(out))
   if not ok or type(result) ~= "table" then
     return nil, "invalid devcontainer.json: " .. tostring(result)
   end
