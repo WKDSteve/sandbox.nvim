@@ -129,6 +129,28 @@ local tail = {
   { input = "<CR>" },
   { wait = [[_G.is("docker", "batch") == "running"]] },
   { expect = [[_G.did({ { "docker", "unpause", _G.id("batch") } })]] },
+
+  -- a reload that is answered while the question is open: the question stays, and a yes takes the container it named
+  { lua = "_G.fresh()" },
+  {
+    lua = [[for _, n in ipairs({ "k1", "k2", "k3" }) do _G.container("docker", n, "exited") end]],
+    note = "three stopped containers",
+  },
+  { keys = ":Sandbox container list<CR>" },
+  { wait = [[_G.on_screen("k3 (")]] },
+  {
+    lua = [[_G.go("k2"); _G.set("docker", "slow", "1"); _G.container("docker", "a1", "exited")]],
+    note = "a slow engine; one container more, above the others",
+  },
+  { keys = "RD", note = "reload, and remove k2 at once" },
+  { wait = [[_G.asked() and _G.on_screen("Remove container k2 (" .. _G.id("k2") .. ")?")]] },
+  { wait = [[_G.on_screen("a1 (")]], note = "the answer is on screen" },
+  { lua = "vim.wait(200)" },
+  { expect = [[_G.asked() and _G.on_screen("Remove container k2 (")]], note = "the question is still there" },
+  { lua = [[_G.set("docker", "slow", nil)]] },
+  { keys = "y" },
+  { wait = [[_G.is("docker", "k2") == ""]] },
+  { expect = [[_G.did({ { "docker", "rm", _G.id("k2") } })]] },
 }
 for i = 1, #tail do
   add(tail[i])

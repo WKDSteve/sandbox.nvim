@@ -627,12 +627,35 @@ local function keep_rows(fn)
   end
 end
 
+---@internal
+--- The window to render a list from while a float has the focus: the one the user came from, else any ordinary one.
+---@return integer|nil # nil: no float has the focus
+local function window_behind_float()
+  local function is_float(win)
+    return vim.api.nvim_win_get_config(win).relative ~= ""
+  end
+  if not is_float(vim.api.nvim_get_current_win()) then
+    return nil
+  end
+  local previous = vim.fn.win_getid(vim.fn.winnr("#"))
+  if previous ~= 0 and not is_float(previous) then
+    return previous
+  end
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if not is_float(win) then
+      return win
+    end
+  end
+end
+
 --- Wrap the callback of a list command: `fn` renders the answer of the engine.
 ---
 --- * An answer that a later question of the same list has overtaken is dropped (two quick `R`, or `E` on a slow
 ---   engine): the older rows would replace the newer ones.
 --- * The answer to a timed refresh (`setup_autorefresh`) is rendered from inside the list's own window, so the
 ---   focus stays where the user works -- and not at all once that window is closed, which it would reopen.
+--- * An answer that arrives while a float has the focus (a question, an input, a menu) is rendered from the window
+---   behind it: a float is dismissed when it loses the focus, and the next key would land on the list.
 ---@param kind string  # list kind, "containers"
 ---@param fn fun(...)
 ---@return fun(...)
@@ -665,7 +688,15 @@ function M.on_answer(kind, fn)
     end
     answered[kind] = mine
     if not buf then
-      render(...)
+      local args = vim.F.pack_len(...)
+      local behind = window_behind_float()
+      if behind then
+        vim.api.nvim_win_call(behind, function()
+          render(vim.F.unpack_len(args))
+        end)
+      else
+        render(vim.F.unpack_len(args))
+      end
       return
     end
     if not vim.api.nvim_buf_is_valid(buf) then

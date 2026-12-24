@@ -310,6 +310,89 @@ describe("the cursor of a list that is loaded again", function()
   end)
 end)
 
+describe("a list loaded again while a float has the focus", function()
+  after_each(function()
+    ui_reset.restore()
+    forget()
+  end)
+
+  --- @return boolean
+  local function in_float()
+    return vim.api.nvim_win_get_config(0).relative ~= ""
+  end
+
+  --- @param keys string
+  local function press(keys)
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "x", false)
+  end
+
+  --- The list of a, b and c, reloaded with `key` pressed on b before the answer.
+  --- @param key string
+  local function reload_behind(key)
+    install()
+    require("sandbox.config").options.confirm_destructive = true
+    local list = require("sandbox.bindings.usrcmds.container_commands").list
+    list()
+    asked.list_containers[1](containers({ "a", "b", "c" }))
+    vim.api.nvim_win_set_cursor(0, { 2, 0 })
+    list()
+    press(key)
+    assert.is_true(in_float(), "a float waits for an answer")
+  end
+
+  --- Answer the reload; a float that lost the focus closes on a later loop turn.
+  --- @param names string[]
+  local function answer(names)
+    asked.list_containers[2](containers(names))
+    vim.wait(100)
+    assert.are.same(names, shown())
+  end
+
+  it("keeps the question, and a yes removes the container it named", function()
+    reload_behind("D")
+    local ids
+    package.loaded["sandbox.core.usecases.containers.remove_container"] = function(_, id)
+      ids = vim.list_extend(ids or {}, { id })
+    end
+    answer({ "new", "c", "a", "b" })
+
+    assert.is_true(in_float(), "the question is still open")
+    press("y")
+    vim.wait(100)
+    assert.are.same({ "id-b" }, ids)
+    assert.are.equal("sandbox.nvim://container-list", require("TESTS.sandbox.helpers.buf_name").of(0))
+  end)
+
+  it("removes no neighbour when the container of the question is gone", function()
+    reload_behind("D")
+    local ids
+    package.loaded["sandbox.core.usecases.containers.remove_container"] = function(_, id)
+      ids = vim.list_extend(ids or {}, { id })
+    end
+    answer({ "a", "c" })
+
+    assert.is_true(in_float(), "the question is still open")
+    press("y")
+    vim.wait(100)
+    assert.are.same({ "id-b" }, ids)
+  end)
+
+  it("keeps the question when the list is not on screen yet", function()
+    install()
+    require("sandbox.config").options.confirm_destructive = true
+    local cmds = require("sandbox.bindings.usrcmds.container_commands")
+    cmds.list()
+    cmds.prune()
+    assert.is_true(in_float())
+    asked.list_containers[1](containers({ "a" }))
+    vim.wait(100)
+
+    assert.are.same({ "a" }, shown())
+    assert.is_true(in_float(), "the question is still open")
+    press("<Esc>")
+  end)
+end)
+
 describe("the filter of the container list", function()
   after_each(function()
     ui_reset.restore()
