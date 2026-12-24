@@ -367,11 +367,14 @@ describe("sandbox.telescope.images", function()
         return opts.is_podman and "podman" or "docker"
       end,
     }
-    package.loaded["sandbox.core.usecases.images.list_images"] = function(_engine)
+    package.loaded["sandbox.core.usecases.images.list_images"] = function(_engine, on_done)
+      -- Without a callback the usecase holds the editor until the CLI has answered.
+      assert(type(on_done) == "function", "the picker waited for the CLI")
       if opts.images then
-        return opts.images, nil
+        on_done(opts.images, nil)
+        return
       end
-      return nil, opts.err or "boom"
+      on_done(nil, opts.err or "boom")
     end
     package.loaded["sandbox.bindings.usrcmds.image_commands"] = {
       inspect = function() end,
@@ -546,11 +549,14 @@ describe("sandbox.telescope.wsl", function()
       set_default = function() end,
     }
     package.loaded["sandbox.adapters.wsl.engine"] = {}
-    package.loaded["sandbox.core.usecases.wsl.list_distros"] = function(_engine)
+    package.loaded["sandbox.core.usecases.wsl.list_distros"] = function(_engine, on_done)
+      -- Without a callback the usecase holds the editor until the CLI has answered.
+      assert(type(on_done) == "function", "the picker waited for the CLI")
       if opts.distros then
-        return opts.distros, nil
+        on_done(opts.distros, nil)
+        return
       end
-      return nil, opts.err or "boom"
+      on_done(nil, opts.err or "boom")
     end
     package.loaded["sandbox.telescope.picker"] = {
       build = function(built_opts)
