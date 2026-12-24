@@ -138,6 +138,20 @@ describe("devcontainer_file.parse (JSONC)", function()
     assert.are.same({ 3000, 8080 }, config and config.forwardPorts)
   end)
 
+  it("keeps a comma in front of a bracket inside a string value", function()
+    local config, err = parse_text('{ "containerEnv": { "PATTERN": "[a-z,]{2,}", "LIST": "[1, ]", }, }')
+
+    assert.is_nil(err)
+    assert.are.same({ PATTERN = "[a-z,]{2,}", LIST = "[1, ]" }, config and config.containerEnv)
+  end)
+
+  it("strips a trailing comma with a comment behind it", function()
+    local config, err = parse_text('{ "forwardPorts": [3000, // web\n /* db */ ], }')
+
+    assert.is_nil(err)
+    assert.are.same({ 3000 }, config and config.forwardPorts)
+  end)
+
   it("returns an error for genuinely malformed JSON", function()
     local config, err = parse_text("{ not json")
 
