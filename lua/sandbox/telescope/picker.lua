@@ -47,8 +47,15 @@ function M.build(opts)
       }),
       sorter = conf.generic_sorter({}),
       attach_mappings = function(prompt_bufnr, map)
+        -- What is selected in THIS picker, nil until its list is there. action_state.get_selected_entry() is one global
+        -- for all pickers and still names the entry of the last one until then.
+        local function selected_entry()
+          local picker = action_state.get_current_picker(prompt_bufnr)
+          return picker and picker:get_selection()
+        end
+
         actions.select_default:replace(function()
-          local selection = action_state.get_selected_entry()
+          local selection = selected_entry()
           actions.close(prompt_bufnr)
           if selection and opts.keys[1] then
             opts.keys[1].fn(selection.value)
@@ -58,7 +65,7 @@ function M.build(opts)
         for i = 2, #opts.keys do
           local key = opts.keys[i]
           map({ "i", "n" }, key.lhs, function()
-            local selection = action_state.get_selected_entry()
+            local selection = selected_entry()
             actions.close(prompt_bufnr)
             if selection then
               key.fn(selection.value)

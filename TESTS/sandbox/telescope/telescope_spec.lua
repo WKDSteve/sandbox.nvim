@@ -66,8 +66,16 @@ describe("sandbox.telescope.picker", function()
       end,
     }
     package.loaded["telescope.actions.state"] = {
+      get_current_picker = function()
+        return {
+          get_selection = function()
+            return selected_entry
+          end,
+        }
+      end,
+      -- one global for all pickers: the entry of the last one, still there before this list is
       get_selected_entry = function()
-        return selected_entry
+        return { value = { id = "last picker" } }
       end,
     }
     package.loaded["sandbox.telescope.picker"] = nil
