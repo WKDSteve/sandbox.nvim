@@ -49,6 +49,7 @@ each page answers.
 - [Configuration](docs/configuration.md) — every `setup()` option, its default, and what it trades against.
 - [Bindings](docs/BINDINGS.md) — the command tree's full surface, plus keymaps, the Telescope picker and autocommands.
 - [Generated commands](docs/GENERATED_COMMANDS.md) — the same tree as the composer generates it: machine-written, so it cannot drift from the source.
+- [Glossary](docs/GLOSSARY.md) — the terms this repository uses.
 - [Workflow](docs/WORKFLOW.md) — how containers, images and volumes combine into a way of working.
 - [Statusline](docs/statusline.md) — the ambient summary, its cache, and how to wire it into lualine or the native statusline.
 - [Integrations](docs/integrations.md) — the right-click context menu and the Telescope picker extension.
