@@ -27,7 +27,12 @@ The resulting container is started with the workspace bind-mounted at
 matching VS Code's own devcontainer CLI, which applies the same override
 for images with no long-running default `CMD`. The container is given a
 predictable name, `sandbox-devcontainer-<workspace-dir-basename>`, so
-`attach` can find it again without tracking any extra state.
+`attach` can find it again without tracking any extra state; the image built
+from a `build.dockerfile` carries the same name in lower case.
+
+`${localWorkspaceFolder}`, `${containerWorkspaceFolder}`, their `...Basename`
+forms and `${localEnv:NAME}` / `${localEnv:NAME:default}` are filled in; any
+other variable is passed on as written.
 
 `attach` opens a shell in the running devcontainer for the project detected
 in the current cwd.
