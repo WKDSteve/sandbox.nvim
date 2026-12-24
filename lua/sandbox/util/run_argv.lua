@@ -62,6 +62,37 @@ local function normalize_eol(out)
 end
 
 ---@internal
+--- Join what a command wrote to both streams, in the order it arrived, without putting parts of the two
+--- into one line: a chunk can end in the middle of a line, and the next one may be from the other
+--- stream. As in `util.stream_lines`, a line is only completed by more of its own stream; it takes the
+--- place of the chunk that completed it, and an unterminated rest comes last.
+--- @param chunks { stream: "stdout"|"stderr", data: string }[]
+--- @return string
+local function join_streams(chunks)
+  local parts, seen = {}, {}
+  for i, chunk in ipairs(chunks) do
+    parts[i] = chunk.data
+    seen[chunk.stream] = true
+  end
+  local raw = table.concat(parts)
+  -- One stream needs no sorting out, and the "\n" byte of UTF-16 (wsl.exe) is only half a line end.
+  if not (seen.stdout and seen.stderr) or raw:find("%z") then
+    return raw
+  end
+
+  local new_collector = require("lib.nvim.system.lines").collector
+  local collectors = { stdout = new_collector(), stderr = new_collector() }
+  local lines = {}
+  for _, chunk in ipairs(chunks) do
+    vim.list_extend(lines, collectors[chunk.stream].feed(chunk.data))
+  end
+  local rest_out, rest_err = collectors.stdout.flush(), collectors.stderr.flush()
+  lines[#lines + 1] = rest_out
+  lines[#lines + 1] = rest_err
+  return table.concat(lines, "\n") .. ((rest_out or rest_err) and "" or "\n")
+end
+
+---@internal
 --- Label a progress handle by the operation rather than the full argv: the
 --- image reference is often a long registry URL that would push the useful
 --- part ("docker pull") out of a statusline. `{"docker","pull","nginx"}`
@@ -133,17 +164,17 @@ function M.run_async_captured(cmd, on_done, opts)
   local chunks = {}
   local out_chunks = {}
 
-  local function collect(_, data)
+  local function collect_stderr(_, data)
     if data and data ~= "" then
-      chunks[#chunks + 1] = data
+      chunks[#chunks + 1] = { stream = "stderr", data = data }
     end
   end
 
-  local function collect_stdout(err, data)
+  local function collect_stdout(_, data)
     if data and data ~= "" then
       out_chunks[#out_chunks + 1] = data
+      chunks[#chunks + 1] = { stream = "stdout", data = data }
     end
-    collect(err, data)
   end
 
   local progress = nil
@@ -151,7 +182,7 @@ function M.run_async_captured(cmd, on_done, opts)
     progress = start_progress(cmd)
   end
 
-  local spawn_opts = { stdout = collect_stdout, stderr = collect, stdin = opts and opts.input or nil }
+  local spawn_opts = { stdout = collect_stdout, stderr = collect_stderr, stdin = opts and opts.input or nil }
   if ok_env then
     spawn_opts = spawn_env.apply(spawn_opts)
   end
@@ -170,8 +201,8 @@ function M.run_async_captured(cmd, on_done, opts)
           progress:finish(progress_label(cmd) .. " failed (exit " .. tostring(code) .. ")")
         end
       end
-      local picked = (code == 0 and opts and opts.stdout_only) and out_chunks or chunks
-      on_done(code == 0, normalize_eol(table.concat(picked)), code)
+      local stdout_only = code == 0 and opts and opts.stdout_only
+      on_done(code == 0, normalize_eol(stdout_only and table.concat(out_chunks) or join_streams(chunks)), code)
     end)
   end)
 
