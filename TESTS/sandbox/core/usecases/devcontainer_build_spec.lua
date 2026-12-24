@@ -333,6 +333,27 @@ describe("core.usecases.devcontainer.build", function()
       assert.are.same({ "DEBUG=1" }, opts.env)
     end)
 
+    it("fills in the variables of the file", function()
+      vim.env.SANDBOX_SPEC_USER = "stefan"
+      vim.env.SANDBOX_SPEC_UNSET = nil
+      local opts = run_opts_for({ workspaceFolder = "/work/${localWorkspaceFolderBasename}" })
+      assert.are.same({ WORKSPACE .. ":/work/my project" }, opts.volumes)
+
+      local function env_for(value)
+        return run_opts_for({ workspaceFolder = "/srv/app", containerEnv = { V = value } }).env[1]
+      end
+      assert.are.equal("V=" .. WORKSPACE .. "/x", env_for("${localWorkspaceFolder}/x"))
+      assert.are.equal(
+        "V=/srv/app/.venv app",
+        env_for("${containerWorkspaceFolder}/.venv ${containerWorkspaceFolderBasename}")
+      )
+      assert.are.equal("V=stefan", env_for("${localEnv:SANDBOX_SPEC_USER}"))
+      assert.are.equal("V=a:b", env_for("${localEnv:SANDBOX_SPEC_UNSET:a:b}"))
+      assert.are.equal("V=", env_for("${localEnv:SANDBOX_SPEC_UNSET}"))
+      assert.are.equal("V=${devcontainerId} $HOME 100%", env_for("${devcontainerId} $HOME 100%"))
+      vim.env.SANDBOX_SPEC_USER = nil
+    end)
+
     it("survives null and leaves out what it cannot pass on", function()
       local opts = run_opts_for({ forwardPorts = vim.NIL, containerEnv = vim.NIL })
       assert.are.same({}, opts.ports)
