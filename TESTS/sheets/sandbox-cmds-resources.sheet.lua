@@ -99,7 +99,7 @@ local tail = {
   { input = "t", note = "t tag prompts for the target (input: keys would end its insert mode)" },
   { wait = [[_G.in_float() and vim.fn.mode() == "i"]] },
   { input = "my/alpine:2<CR>" },
-  { wait = [[_G.saw("docker tag alpine:edge my/alpine:2")]] },
+  { wait = [[_G.called("docker tag alpine:edge my/alpine:2") > 0]] },
   { lua = [[vim.cmd("stopinsert")]] },
   { wait = [[vim.fn.mode() == "n" and _G.bufname() == "sandbox.nvim://image-list"]] },
   { lua = "_G.clear()" },
