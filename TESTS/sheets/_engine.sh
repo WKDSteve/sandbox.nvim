@@ -94,6 +94,7 @@ verb=$1
 case "$verb" in
 version | info) echo "$me stand-in" ;;
 ps)
+  [ -s "$D/slow" ] && sleep "$(cat "$D/slow")"
   sep=
   [ "$me" = podman ] && printf '['
   for f in "$D"/c/*; do
