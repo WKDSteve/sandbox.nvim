@@ -11,6 +11,7 @@ local Shared = {}
 --- @return table the functions of this module
 function Shared.new(bin)
   local run_argv = require("sandbox.util.run_argv")
+  local decode = require("sandbox.util.json")
 
   local M = {}
 
@@ -39,7 +40,7 @@ function Shared.new(bin)
       local decode_errors = {}
 
       for _, line in ipairs(vim.split(output, "\n", { trimempty = true })) do
-        local decode_ok, container = pcall(vim.fn.json_decode, line)
+        local decode_ok, container = decode(line)
         if decode_ok and type(container) == "table" then
           table.insert(containers, {
             id = container.ID or "<no id>",
