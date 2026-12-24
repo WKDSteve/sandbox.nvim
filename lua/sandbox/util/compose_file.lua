@@ -21,6 +21,49 @@ function M.find()
   return found[1]
 end
 
+--- `text` without the quotes around it or the comment behind it: the value of a one-line YAML or `.env` entry.
+---@param text string
+---@return string
+local function scalar(text)
+  text = vim.trim(text)
+  return text:match('^"([^"]*)"') or text:match("^'([^']*)'") or vim.trim((text:gsub("%s+#.*$", "")))
+end
+
+--- The value of the first line of `path` that `pattern` captures one from.
+---@param path string
+---@param pattern string
+---@return string|nil
+local function first_value(path, pattern)
+  local content = require("lib.nvim.fs.read")(path)
+  for line in (content or ""):gmatch("[^\r\n]+") do
+    local value = line:match(pattern)
+    if value and scalar(value) ~= "" then
+      return scalar(value)
+    end
+  end
+  return nil
+end
+
+--- The project name compose gives the file at `path`, in compose's own order: `COMPOSE_PROJECT_NAME` (the environment,
+--- then the `.env` beside the file), the file's top-level `name:`, the name of its directory in lower case without
+--- the characters a project name cannot have. A static read, for showing it to the user.
+---@param path string
+---@return string|nil name nil when it cannot be told, e.g. a name made of variables
+function M.project_name(path)
+  local dir = vim.fs.dirname(vim.fs.normalize(vim.fn.fnamemodify(path, ":p")))
+  local name = vim.env.COMPOSE_PROJECT_NAME
+  if not name or name == "" then
+    name = first_value(dir .. "/.env", "^%s*COMPOSE_PROJECT_NAME%s*=(.*)$") or first_value(path, "^name%s*:%s(.*)$")
+  end
+  if not name then
+    name = vim.fs.basename(dir):lower():gsub("[^%w_-]", ""):gsub("^[_-]+", "")
+  end
+  if name == "" or name:find("$", 1, true) then
+    return nil
+  end
+  return name
+end
+
 --- The service names declared under `services:` in the compose file at
 --- `path`, sorted. A static read of the file itself -- unlike
 --- `compose_commands.ps` (asks the engine what is actually running), this

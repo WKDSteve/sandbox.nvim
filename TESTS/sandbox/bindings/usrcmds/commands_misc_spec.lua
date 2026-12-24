@@ -28,8 +28,9 @@ local function harness(opts)
   }
 
   package.loaded["sandbox.util.confirm"] = {
-    destructive = function(prompt, on_confirm)
+    destructive = function(prompt, on_confirm, confirm_opts)
       H.confirms[#H.confirms + 1] = prompt
+      H.confirm_opts = confirm_opts
       if opts.answer ~= false then
         on_confirm()
       end
@@ -136,6 +137,9 @@ describe("usrcmds compose_commands", function()
       services = function()
         return services, services_err
       end,
+      project_name = function()
+        return "proj"
+      end,
     }
     package.loaded["sandbox.bindings.usrcmds.compose_commands"] = nil
     return require("sandbox.bindings.usrcmds.compose_commands")
@@ -166,6 +170,42 @@ describe("usrcmds compose_commands", function()
     assert.are.equal("up", H.calls[1].method)
     assert.are.equal("/proj/compose.yml", H.calls[1].args[1])
     assert.is_truthy(notice_of(H, "info").msg:find("/proj/compose.yml", 1, true))
+  end)
+
+  it("asks before down, naming the project, its file and its services", function()
+    local H = harness({ answer = false })
+    local compose = with_file("/proj/compose.yml", { "api", "db" })
+
+    compose.down()
+
+    assert.are.same({}, H.calls, "a No must not reach the engine")
+    assert.are.equal(1, #H.confirms)
+    for _, part in ipairs({ "'proj'", "/proj/compose.yml", "api, db", "networks" }) do
+      assert.is_truthy(H.confirms[1]:find(part, 1, true), H.confirms[1])
+    end
+    assert.is_false(H.confirm_opts.force == true)
+    assert.is_truthy(H.confirm_opts.no_ui:find(":Sandbox! compose down", 1, true))
+  end)
+
+  it("still asks before down when the services cannot be read, and caps a long list", function()
+    local H = harness({})
+    with_file("/proj/compose.yml", nil, "invalid YAML").down()
+    assert.is_truthy(H.confirms[1]:find("its containers", 1, true), H.confirms[1])
+    assert.are.equal("down", H.calls[1].method)
+
+    local many = {}
+    for i = 1, 12 do
+      many[i] = ("s%02d"):format(i)
+    end
+    with_file("/proj/compose.yml", many).down()
+    assert.is_truthy(H.confirms[2]:find("s10, … and 2 more", 1, true), H.confirms[2])
+  end)
+
+  it("hands force on, so that down does not ask", function()
+    local H = harness({})
+    with_file("/proj/compose.yml", { "api" }).down({ force = true })
+
+    assert.is_true(H.confirm_opts.force)
   end)
 
   it("reports up/down/restart failures with the file that failed", function()
