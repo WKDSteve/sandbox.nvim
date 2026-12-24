@@ -52,6 +52,10 @@ function M.item_under_cursor(items, header_offset)
   return items[idx]
 end
 
+--- What each list buffer shows (`M.set_keymaps`): the rows and the lines above them.
+---@type table<integer, { items: table[], header: integer }>
+local rows = {}
+
 --- The engine whose answer is being rendered right now (`M.on_answer`); a list buffer remembers it.
 ---@type string|nil
 local rendering = nil
@@ -206,6 +210,7 @@ function M.set_keymaps(bufnr, keys, items, header_offset, opts)
   if rendering then
     vim.b[bufnr].sandbox_engine = rendering
   end
+  rows[bufnr] = { items = items, header = header_offset or 0 }
 
   -- The right-click menu calls `fn` itself, so the check belongs around it rather than into `row_action`.
   keys = vim.tbl_map(function(k)
@@ -539,6 +544,53 @@ local asked = 0
 ---@type table<string, integer>
 local answered = {}
 
+---@internal
+--- What makes a row the same one after a reload: the id, for an image together with the name of the row (one image
+--- can fill several), or the name where the engine has no id (volumes).
+---@param item table
+---@return string
+local function identity(item)
+  local name = item.repository and (tostring(item.repository) .. ":" .. tostring(item.tag))
+    or type(item.Names) == "table" and item.Names[1]
+    or nil
+  return ("%s %s"):format(tostring(item.id or item.Id or item.name), tostring(name))
+end
+
+---@internal
+--- Run `fn`, which loads a list anew, and put the cursor of every window showing a list back on the row it was on.
+--- The lines are replaced as a whole and the cursor keeps its number: with one container more above it, the next
+--- `x` stopped the neighbour.
+---@param fn fun()
+local function keep_rows(fn)
+  local before = {}
+  for bufnr, shown in pairs(rows) do
+    if vim.api.nvim_buf_is_valid(bufnr) then
+      for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
+        local item = shown.items[vim.api.nvim_win_get_cursor(win)[1] - shown.header]
+        if item then
+          before[#before + 1] = { bufnr = bufnr, win = win, identity = identity(item) }
+        end
+      end
+    else
+      rows[bufnr] = nil
+    end
+  end
+
+  fn()
+
+  for _, b in ipairs(before) do
+    if vim.api.nvim_win_is_valid(b.win) and vim.api.nvim_win_get_buf(b.win) == b.bufnr then
+      for i, item in ipairs(rows[b.bufnr].items) do
+        if identity(item) == b.identity then
+          local cursor = vim.api.nvim_win_get_cursor(b.win)
+          pcall(vim.api.nvim_win_set_cursor, b.win, { i + rows[b.bufnr].header, cursor[2] })
+          break
+        end
+      end
+    end
+  end
+end
+
 --- Wrap the callback of a list command: `fn` renders the answer of the engine.
 ---
 --- * An answer that a later question of the same list has overtaken is dropped (two quick `R`, or `E` on a slow
@@ -557,8 +609,11 @@ function M.on_answer(kind, fn)
   end
 
   local function render(...)
+    local args = vim.F.pack_len(...)
     rendering = engine
-    local ok, err = pcall(fn, ...)
+    local ok, err = pcall(keep_rows, function()
+      fn(vim.F.unpack_len(args))
+    end)
     rendering = nil
     if not ok then
       error(err, 0)
@@ -585,6 +640,10 @@ function M.on_answer(kind, fn)
       return
     end
     local win = vim.fn.win_findbuf(buf)[1]
+    if vim.api.nvim_get_current_buf() == buf and vim.api.nvim_get_mode().mode:find("^[vV\22]") then
+      -- Rows are being selected: the lines must not move under the selection. The next tick asks again.
+      return
+    end
     if win then
       local args = vim.F.pack_len(...)
       vim.api.nvim_win_call(win, function()
