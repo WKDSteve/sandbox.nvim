@@ -90,6 +90,29 @@ describe("sandbox.util.friendly_error", function()
       assert.is_truthy(out:find(":LibLogger show", 1, true))
     end)
 
+    it("cuts between two characters, not inside one", function()
+      local out = fresh(20)("Pfad " .. string.rep("ü", 40))
+
+      assert.are.equal("Pfad " .. string.rep("ü", 7) .. "…", out:sub(1, 5 + 14 + 3))
+    end)
+
+    it("skips the warnings in front of the reason", function()
+      local friendly_error = fresh(200)
+      local reason = 'service "web" has neither an image nor a build context specified'
+      for _, warning in ipairs({
+        'time="2026-01-01T00:00:00Z" level=warning msg="/p/compose.yml: the attribute `version` is obsolete"',
+        'WARN[0000] "/" is not a shared mount',
+        "WARNING: Error loading config file: /etc/x",
+      }) do
+        assert.are.equal(reason, friendly_error(warning .. "\n" .. reason .. "\n"))
+        assert.are.equal(warning, friendly_error(warning .. "\n"), "nothing but the warning: better than nothing")
+      end
+    end)
+
+    it("takes one line when the text starts with an empty one", function()
+      assert.are.equal("Error: a", fresh(200)("\n\nError: a\nb\n"))
+    end)
+
     it("does not touch a line that fits", function()
       local friendly_error = fresh(200)
       assert.are.equal("short", friendly_error("short"))
