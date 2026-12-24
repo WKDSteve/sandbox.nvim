@@ -39,7 +39,7 @@ function Shared.new(bin)
     if on_done then
       run_argv.run_async_captured(argv, function(ok, output)
         on_done(parse(ok, output))
-      end)
+      end, { stdout_only = true }) -- as the synchronous form: a warning on stderr is no part of the table
       return
     end
 
