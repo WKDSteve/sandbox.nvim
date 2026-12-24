@@ -246,3 +246,66 @@ describe("a list of one engine after the switch to another", function()
     assert.are.equal(windows, #vim.api.nvim_list_wins())
   end)
 end)
+
+describe("the cursor of a list that is loaded again", function()
+  after_each(function()
+    ui_reset.restore()
+    forget()
+  end)
+
+  --- @return string
+  local function row()
+    return (vim.api.nvim_get_current_line())
+  end
+
+  it("stays on its container when another one comes in above it", function()
+    install()
+    local list = require("sandbox.bindings.usrcmds.container_commands").list
+    list()
+    asked.list_containers[1](containers({ "db", "web" }))
+    vim.api.nvim_win_set_cursor(0, { 2, 0 })
+    list()
+    asked.list_containers[2](containers({ "api", "db", "web" }))
+
+    assert.is_truthy(row():find("web", 1, true), row())
+  end)
+
+  it("stays on its container when the ones above it are gone", function()
+    install()
+    local list = require("sandbox.bindings.usrcmds.container_commands").list
+    list()
+    asked.list_containers[1](containers({ "a", "b", "c", "d" }))
+    vim.api.nvim_win_set_cursor(0, { 3, 0 })
+    list()
+    asked.list_containers[2](containers({ "c", "d" }))
+
+    assert.is_truthy(row():find(" c ", 1, true), row())
+  end)
+
+  it("tells the tags of one image apart", function()
+    install()
+    local list = require("sandbox.bindings.usrcmds.image_commands").list
+    local a, b = { id = "i1", repository = "app", tag = "a" }, { id = "i1", repository = "app", tag = "b" }
+    list()
+    asked.list_images[1]({ a, b })
+    vim.api.nvim_win_set_cursor(0, { 2, 0 })
+    list()
+    asked.list_images[2]({ { id = "i0", repository = "new", tag = "x" }, a, b })
+
+    assert.is_truthy(row():find("app:b", 1, true), row())
+  end)
+
+  it("is not moved by the timer while rows are being selected", function()
+    install(20)
+    require("sandbox.bindings.usrcmds.container_commands").list()
+    asked.list_containers[1](containers({ "db", "web" }))
+    wait_for_question(2)
+    vim.cmd("normal! ggVj")
+    assert.are.equal("V", vim.api.nvim_get_mode().mode)
+    asked.list_containers[2](containers({ "api", "db", "web" }))
+    vim.cmd("normal! \27")
+
+    assert.are.same({ "db", "web" }, shown())
+    wait_for_question(3)
+  end)
+end)
