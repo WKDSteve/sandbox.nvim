@@ -74,6 +74,39 @@ describe("compose_file.services", function()
     assert.is_not_nil(err and err:find("services", 1, true))
   end)
 
+  -- lib.nvim's decoder used to drop a key without a value and now hands back its null marker, an empty table. Both
+  -- answers are given here, so the case does not depend on the lib.nvim that is installed.
+  describe("a key without a value", function()
+    local NULL = require("lib.lua.null").NULL
+
+    --- @param decoded table what the decoder answers
+    --- @return string[]|nil services, string|nil err
+    local function services_from(decoded)
+      local real = package.loaded["lib.lua.yaml"]
+      package.loaded["lib.lua.yaml"] = {
+        simple_parse = function()
+          return decoded
+        end,
+      }
+      local ok, services, err = pcall(services_for, "services:")
+      package.loaded["lib.lua.yaml"] = real
+      assert(ok, services)
+      return services, err
+    end
+
+    it("reads an empty 'services:' as none, not as a list", function()
+      for _, decoded in ipairs({ {}, { services = NULL } }) do
+        local services, err = services_from(decoded)
+        assert.is_nil(services)
+        assert.are.equal("no 'services:' key found", err)
+      end
+    end)
+
+    it("still names a service that has no content", function()
+      assert.are.same({ "db", "web" }, (services_from({ services = { web = NULL, db = { image = NULL } } })))
+    end)
+  end)
+
   it("errors clearly on malformed YAML rather than returning a wrong list", function()
     local services, err = services_for("services:\n  web:\n  bad indentation here")
 
