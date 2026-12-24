@@ -333,6 +333,16 @@ describe("core.usecases.devcontainer.build", function()
       assert.are.same({ "DEBUG=1" }, opts.env)
     end)
 
+    it("survives null and leaves out what it cannot pass on", function()
+      local opts = run_opts_for({ forwardPorts = vim.NIL, containerEnv = vim.NIL })
+      assert.are.same({}, opts.ports)
+      assert.are.same({}, opts.env)
+
+      opts = run_opts_for({ forwardPorts = { "db:5432", 3000 }, containerEnv = { A = vim.NIL } })
+      assert.are.same({ "3000:3000" }, opts.ports)
+      assert.are.same({}, opts.env)
+    end)
+
     it("defaults ports and env to empty lists when the file names neither", function()
       local opts = run_opts_for({})
 
