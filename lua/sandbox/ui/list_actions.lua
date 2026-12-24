@@ -60,6 +60,11 @@ local rows = {}
 ---@type string|nil
 local rendering = nil
 
+--- The list buffer whose timed refresh is being rendered right now, or nil: a view asks for it to keep what the
+--- user set on the list (its filter).
+---@type integer|nil
+M.refreshing = nil
+
 ---@internal
 --- Whether the rows of `bufnr` belong to the active engine; says so when they do not.
 ---
@@ -610,11 +615,11 @@ function M.on_answer(kind, fn)
 
   local function render(...)
     local args = vim.F.pack_len(...)
-    rendering = engine
+    rendering, M.refreshing = engine, buf
     local ok, err = pcall(keep_rows, function()
       fn(vim.F.unpack_len(args))
     end)
-    rendering = nil
+    rendering, M.refreshing = nil, nil
     if not ok then
       error(err, 0)
     end

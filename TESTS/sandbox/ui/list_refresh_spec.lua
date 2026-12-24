@@ -309,3 +309,48 @@ describe("the cursor of a list that is loaded again", function()
     wait_for_question(3)
   end)
 end)
+
+describe("the filter of the container list", function()
+  after_each(function()
+    ui_reset.restore()
+    forget()
+  end)
+
+  --- @param answer string
+  local function filter_with(answer)
+    package.loaded["ui.kit"] = setmetatable({
+      input = function(opts)
+        opts.on_submit(answer)
+      end,
+    }, { __index = require("ui.kit") })
+    vim.api.nvim_feedkeys("f", "x", false)
+    package.loaded["ui.kit"] = nil
+  end
+
+  it("survives a timed refresh, and a list loaded by hand is whole again", function()
+    install(20)
+    local list = require("sandbox.bindings.usrcmds.container_commands").list
+    list()
+    asked.list_containers[1](containers({ "db", "web" }))
+    filter_with("WEB")
+    assert.are.same({ "web" }, shown())
+
+    wait_for_question(2)
+    asked.list_containers[2](containers({ "db", "web", "web2" }))
+    assert.are.same({ "web", "web2" }, shown())
+    wait_for_question(3)
+    asked.list_containers[3](containers({ "db", "web" }))
+    assert.are.same({ "web" }, shown())
+
+    filter_with("")
+    assert.are.same({ "db", "web" }, shown())
+    wait_for_question(4)
+    asked.list_containers[4](containers({ "db", "web" }))
+    assert.are.same({ "db", "web" }, shown())
+
+    filter_with("web")
+    list()
+    asked.list_containers[#asked.list_containers](containers({ "db", "web" }))
+    assert.are.same({ "db", "web" }, shown())
+  end)
+end)

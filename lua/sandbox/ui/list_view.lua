@@ -9,6 +9,23 @@ local highlights = require("sandbox.ui.highlights")
 
 local status_ns = vim.api.nvim_create_namespace("sandbox_container_status")
 
+--- The containers with `query` (lower case) in one of their fields: name, id, status, image.
+---@param all table[]
+---@param query string
+---@return table[]
+local function matching(all, query)
+  local kept = {}
+  for _, c in ipairs(all) do
+    for _, field in ipairs({ c.name or "", c.id or "", c.status or "", c.image or "" }) do
+      if type(field) == "string" and field:lower():find(query, 1, true) then
+        kept[#kept + 1] = c
+        break
+      end
+    end
+  end
+  return kept
+end
+
 ---@param containers table[]  the containers to display
 ---@param all table[]|nil  the unfiltered set, so a second filter widens from
 ---       the original rather than compounding onto the first
@@ -18,6 +35,13 @@ return function(containers, all)
     return
   end
   all = all or containers
+
+  -- The timer's refresh keeps the filter; a list the user loads again (`R`, `:Sandbox container list`) is whole.
+  local refreshing = list_actions.refreshing
+  local kept_query = refreshing and vim.b[refreshing].sandbox_filter
+  if kept_query then
+    containers = matching(all, kept_query)
+  end
 
   local lines = {}
   for _, container in ipairs(containers) do
@@ -53,6 +77,7 @@ return function(containers, all)
     end
   end
 
+  vim.b[bufnr].sandbox_filter = kept_query
   local container_cmds = require("sandbox.bindings.usrcmds.container_commands")
   ---@param c table
   local function ref(c)
@@ -209,21 +234,13 @@ return function(containers, all)
         if query == "" then
           return require("sandbox.ui.list_view")(all, all)
         end
-        local q = query:lower()
-        local kept = {}
-        for _, c in ipairs(all) do
-          for _, field in ipairs({ c.name, c.id, c.status, c.image }) do
-            if type(field) == "string" and field:lower():find(q, 1, true) then
-              kept[#kept + 1] = c
-              break
-            end
-          end
-        end
+        local kept = matching(all, query:lower())
         if #kept == 0 then
           notify.warn(("No container matching %q"):format(query))
           return
         end
         require("sandbox.ui.list_view")(kept, all)
+        vim.b[bufnr].sandbox_filter = query:lower()
       end,
     }
   )
