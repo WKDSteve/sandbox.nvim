@@ -123,6 +123,11 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
       on_done(false, "devcontainer.json: image must be a string")
       return
     end
+    if image:sub(1, 1) == "-" then
+      -- The engine would read it as an option: `docker pull --help` succeeds and pulls nothing.
+      on_done(false, "devcontainer.json: image must not start with '-'")
+      return
+    end
     engine.pull_image(image, function(ok, err)
       if not ok then
         on_done(false, err)

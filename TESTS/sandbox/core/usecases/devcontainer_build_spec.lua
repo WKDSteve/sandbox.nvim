@@ -441,6 +441,20 @@ describe("core.usecases.devcontainer.build", function()
       assert.is_nil(engine_log.pulled)
     end)
 
+    it("rejects an image the engine would read as an option", function()
+      local build = load_usecase()
+      local engine, engine_log = fake_engine()
+      local ok, err
+
+      build(engine, (fake_compose()), "docker", { image = "--help" }, WORKSPACE, "sbx", function(o, e)
+        ok, err = o, e
+      end)
+
+      assert.is_false(ok)
+      assert.is_truthy(tostring(err):find("must not start with '-'", 1, true))
+      assert.is_nil(engine_log.pulled)
+    end)
+
     it("rejects a non-string build.dockerfile", function()
       local build = load_usecase()
       local engine, engine_log = fake_engine()
