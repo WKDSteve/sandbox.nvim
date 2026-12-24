@@ -35,6 +35,14 @@ local KNOWN_PATTERNS = {
   { pattern = "unable to connect to podman socket", message = PODMAN_UNREACHABLE },
 }
 
+--- A line the CLI wrote on the way, not the reason it failed: logrus' `level=warning msg=...` (docker compose says
+--- so about an obsolete `version:` key before every command) and `WARN[0000] ...`, and a plain `WARNING: ...`.
+---@param line string
+---@return boolean
+local function is_warning(line)
+  return line:find("level=warning", 1, true) ~= nil or line:find("^WARN%[") ~= nil or line:find("^WARNING:") ~= nil
+end
+
 ---@internal
 --- @param raw_err string|nil
 --- @return string
@@ -43,10 +51,20 @@ local function first_line(raw_err)
     return "unknown error"
   end
 
-  local line = raw_err:match("^[^\r\n]+") or raw_err
-  line = line:gsub("^%s+", ""):gsub("%s+$", "")
-
-  if line == "" then
+  -- The first line that says something, a warning only when there is nothing else.
+  local line, warning
+  for part in raw_err:gmatch("[^\r\n]+") do
+    part = vim.trim(part)
+    if part ~= "" then
+      if not is_warning(part) then
+        line = part
+        break
+      end
+      warning = warning or part
+    end
+  end
+  line = line or warning
+  if not line then
     return "unknown error"
   end
 
@@ -56,7 +74,8 @@ local function first_line(raw_err)
     -- goes to `sandbox.logger` on every error either way, but a reader who
     -- only ever sees "..." has no reason to suspect a log exists -- and it is
     -- precisely the long messages where the cut-off half is the one needed.
-    line = line:sub(1, cap) .. "… (full text: :LibLogger show)"
+    -- Cut between two characters, not inside one.
+    line = line:sub(1, cap + vim.str_utf_start(line, cap + 1)) .. "… (full text: :LibLogger show)"
   end
 
   return line
