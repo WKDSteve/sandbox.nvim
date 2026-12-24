@@ -9,6 +9,15 @@ local M = {}
 ---@type table<integer, { stop: fun() }>
 local running = {}
 
+--- End the run that fills `bufnr`, for a view that is about to show something else in that buffer.
+---@param bufnr integer
+---@return nil
+function M.release(bufnr)
+  if running[bufnr] then
+    running[bufnr].stop()
+  end
+end
+
 ---@class Sandbox.LogStreamOpts
 ---@field header string # first line of the buffer
 ---@field replace_header? boolean # the first real line takes the header's place
@@ -27,9 +36,7 @@ function M.open(name, opts, start)
   )
   vim.bo[bufnr].modifiable = false
 
-  if running[bufnr] then
-    running[bufnr].stop()
-  end
+  M.release(bufnr)
 
   local run = {} ---@type { stop: fun() }
   running[bufnr] = run

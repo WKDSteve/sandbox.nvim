@@ -251,6 +251,18 @@ describe("ui.log_follow_view", function()
     end)
   end)
 
+  it("ends when a snapshot of the same container's logs takes the buffer", function()
+    local engine, state = fake_engine()
+    require("sandbox.ui.log_follow_view")(engine, "abc123")
+    state.on_line("one")
+
+    require("sandbox.ui.log_view")({ "one", "two" }, "abc123")
+    state.on_line("two")
+
+    assert.are.same({ "one", "two" }, lines_of(buffer_named("sandbox.nvim://logs/abc123")))
+    assert.are.equal(1, state.stopped)
+  end)
+
   it("stops the process when q closes the buffer", function()
     local engine, state = fake_engine()
     require("sandbox.ui.log_follow_view")(engine, "abc123")
