@@ -449,6 +449,18 @@ describe("sandbox.telescope.images", function()
     assert.are.equal("0123456789abcdef", inspected)
   end)
 
+  it("refs a docker image without a tag by id, not as nginx:<none>", function()
+    local run = load({ images = { { id = "0123456789abcdef", repository = "nginx", tag = "<none>" } } })
+    run()
+
+    local removed
+    package.loaded["sandbox.bindings.usrcmds.image_commands"].remove = function(ref)
+      removed = ref
+    end
+    captured.keys[3].fn(captured.items[1])
+    assert.are.equal("0123456789abcdef", removed)
+  end)
+
   it("describes podman's raw shape, splitting Names at the last colon", function()
     local run = load({
       is_podman = true,

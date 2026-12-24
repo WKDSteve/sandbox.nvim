@@ -391,6 +391,19 @@ describe("ui list views", function()
     assert.is_truthy(rendered:find("<none>", 1, true), rendered)
   end)
 
+  -- `docker images` shows an image whose tag moved on to a newer build as `nginx  <none>`: a repository, no tag.
+  it("the image views name an image without a tag by its id", function()
+    require("sandbox.ui.image_list_view_docker")({ { id = "i9", repository = "nginx", tag = "<none>", size = "1MB" } })
+    press("D")
+    assert.are.equal("remove", log[#log].fn)
+    assert.are.equal("i9", log[#log].args[1])
+
+    require("sandbox.ui.image_list_view_podman")({ { Id = "i8", Names = { "localhost/app:<none>" }, Size = 1 } })
+    vim.api.nvim_win_set_cursor(0, { 3, 0 })
+    press("D")
+    assert.are.equal("i8", log[#log].args[1])
+  end)
+
   describe("a list that is not a list", function()
     local GUARDED = {
       { name = "list_view", module = "sandbox.ui.list_view", says = "Invalid container list" },

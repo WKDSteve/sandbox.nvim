@@ -4,6 +4,7 @@
 
 local notify = require("sandbox.notify")
 local list_actions = require("sandbox.ui.list_actions")
+local image_ref = require("sandbox.util.image_ref")
 --- @param images table[]
 return function(images)
   if type(images) ~= "table" then
@@ -35,10 +36,7 @@ return function(images)
   local image_cmds = require("sandbox.bindings.usrcmds.image_commands")
   ---@param img table
   local function ref(img)
-    if img.repository and img.repository ~= "<none>" then
-      return img.repository .. ":" .. (img.tag or "latest")
-    end
-    return img.id
+    return image_ref(img.repository, img.tag, img.id)
   end
 
   list_actions.set_keymaps(bufnr, {

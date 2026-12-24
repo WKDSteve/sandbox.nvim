@@ -4,6 +4,8 @@
 --- `podman images --format json` shape ({Id, Names, Size}) -- same split
 --- image_commands.list() already handles when picking a list view.
 
+local image_ref = require("sandbox.util.image_ref")
+
 return function()
   local notify = require("sandbox.notify")
   local sandbox = require("sandbox")
@@ -49,12 +51,11 @@ return function()
         raw_id = ""
       end
       local id = raw_id:sub(1, 12)
-      local ref = (repo ~= "<none>") and (repo .. ":" .. tag) or raw_id
+      local ref = image_ref(repo, tag, raw_id)
       return string.format("[%s:%s] %s", repo, tag, id), ref
     end
 
-    local ref = (img.repository and img.repository ~= "<none>") and (img.repository .. ":" .. (img.tag or "latest"))
-      or img.id
+    local ref = image_ref(img.repository, img.tag, img.id)
     return string.format(
       "[%s:%s] %s (%s)",
       img.repository or "<none>",
