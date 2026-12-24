@@ -45,6 +45,19 @@ local function substitute(text, vars)
 end
 
 ---@internal
+--- A path of the devcontainer.json, relative to the directory of that file. `${localWorkspaceFolder}/docker` is
+--- absolute once it is filled in, and stays as it is.
+--- @param dir string
+--- @param path string
+--- @return string
+local function resolve(dir, path)
+  if path:find("^/") or path:find("^%a:[/\\]") then
+    return path
+  end
+  return dir .. "/" .. path
+end
+
+---@internal
 --- The tag for the image of the container `name`. The name comes from a directory, and an image name is stricter than a
 --- container's: lower case only, no separator at its end and no mixed run of them (`x-My_App_` gives `x-my_app`).
 --- @param name string
@@ -91,7 +104,7 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
       on_done(false, "devcontainer.json: dockerComposeFile must be a string (or array of strings)")
       return
     end
-    compose_engine.up(config_dir .. "/" .. file, on_done)
+    compose_engine.up(resolve(config_dir, file), on_done)
     return
   end
 
@@ -134,8 +147,8 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
     local build_context = text_of(build.context) or "."
     -- Both are relative to the devcontainer.json, the Dockerfile not to the
     -- context: `"context": ".."` with the Dockerfile beside the json is common.
-    local context = config_dir .. "/" .. build_context
-    local dockerfile = config_dir .. "/" .. dockerfile_name
+    local context = resolve(config_dir, build_context)
+    local dockerfile = resolve(config_dir, dockerfile_name)
     local tag = image_tag_for(container_name)
     run_argv.run_async_captured({ engine_name, "build", "-f", dockerfile, "-t", tag, context }, function(ok, output)
       if not ok then

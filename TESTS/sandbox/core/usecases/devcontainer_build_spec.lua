@@ -190,6 +190,23 @@ describe("core.usecases.devcontainer.build", function()
       assert.are.equal(WORKSPACE .. "/c.yml", compose_log.up_file)
     end)
 
+    it("leaves a path alone that is absolute once its variable is filled in", function()
+      local build, run_state = load_usecase()
+      local compose, compose_log = fake_compose()
+
+      local paths = { dockerfile = "${localWorkspaceFolder}/docker/Dockerfile", context = "${localWorkspaceFolder}" }
+      for _, workspace in ipairs({ WORKSPACE, "/home/me/app" }) do
+        build(fake_engine(), compose, "docker", { build = paths }, workspace, "c", function() end)
+        local cmd = run_state.calls[#run_state.calls].cmd
+        assert.are.equal(workspace .. "/docker/Dockerfile", cmd[4])
+        assert.are.equal(workspace, cmd[7])
+      end
+
+      local config = { dockerComposeFile = "${localWorkspaceFolder}/c.yml" }
+      build(fake_engine(), compose, "docker", config, WORKSPACE, "c", function() end)
+      assert.are.equal(WORKSPACE .. "/c.yml", compose_log.up_file)
+    end)
+
     it("reports the build output and starts nothing when the build fails", function()
       local build = load_usecase({ ok = false, output = "failed to solve: dockerfile parse error", code = 1 })
       local engine, engine_log = fake_engine()
