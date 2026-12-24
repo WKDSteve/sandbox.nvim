@@ -8,6 +8,8 @@
 --- daemon. Headless: no window, no notification, usable without `setup()`.
 ---@see sandbox.core.usecases.containers.run_once
 
+local exit_code = require("sandbox.util.exit_code")
+
 local M = {}
 
 --- The process spawner (`vim.system`). A field so specs can replace it.
@@ -159,7 +161,7 @@ function M.run(bin, opts, on_line, on_exit)
         pcall(M.system, { bin, "rm", "-f", name }, { text = true })
       end
       finish({
-        code = require("sandbox.util.exit_code")(res),
+        code = exit_code(res),
         timed_out = timed_out,
         cancelled = cancelled,
         error = nil,

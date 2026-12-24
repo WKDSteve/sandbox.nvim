@@ -16,6 +16,8 @@ local ok_env, spawn_env = pcall(require, "lib.nvim.cross.run.env")
 --- @class Sandbox.StreamHandle
 --- @field stop fun() end the process (once; harmless after it has exited)
 
+local exit_code = require("sandbox.util.exit_code")
+
 --- @param argv string[]
 --- @param on_lines fun(lines: string[], stream: "stdout"|"stderr") on the main loop, one call per chunk
 --- @param on_exit fun(code: integer|nil, spawn_error: string|nil) on the main loop, after the last line;
@@ -57,7 +59,7 @@ return function(argv, on_lines, on_exit)
           on_lines({ rest[stream] }, stream)
         end
       end
-      on_exit(require("sandbox.util.exit_code")(obj))
+      on_exit(exit_code(obj))
     end)
   end)
 
