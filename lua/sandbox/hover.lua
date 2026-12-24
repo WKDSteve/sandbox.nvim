@@ -116,6 +116,33 @@ local function image_at(line, col)
 end
 
 ---@internal
+--- The full form of an image name. A file says `nginx`, podman stores `docker.io/library/nginx`, and both mean the
+--- same image; docker shortens what it shows, so a file that spells the registry out differs there.
+---@param name any
+---@return string
+local function full_name(name)
+  name = tostring(name)
+  local host = name:match("^([^/]+)/")
+  if not host then
+    return "docker.io/library/" .. name
+  end
+  if host ~= "localhost" and not host:find("[.:]") then
+    return "docker.io/" .. name
+  end
+  return name
+end
+
+---@internal
+--- Whether the engine's `candidate` is the image a file calls `name`. An image podman built itself is
+--- `localhost/app`, and the short `app` finds it.
+---@param candidate any
+---@param name string
+---@return boolean
+local function same_image(candidate, name)
+  return full_name(candidate) == full_name(name) or candidate == "localhost/" .. name
+end
+
+---@internal
 --- The engine's view of `name:tag`, or nil when there is no engine.
 ---@param name string
 ---@param tag string
@@ -136,8 +163,8 @@ local function look_up(name, tag)
   end
 
   local found
-  for _, image in ipairs(images) do
-    if type(image) == "table" and image.repository == name and image.tag == tag then
+  for _, image in ipairs(require("sandbox.util.image_rows")(images)) do
+    if type(image) == "table" and image.tag == tag and same_image(image.repository, name) then
       found = image
       break
     end
@@ -151,9 +178,9 @@ local function look_up(name, tag)
   if found and type(engine.list_containers) == "function" then
     local ok_c, containers = pcall(engine.list_containers)
     if ok_c and type(containers) == "table" then
-      local reference = name .. ":" .. tag
       for _, container in ipairs(containers) do
-        if type(container) == "table" and container.image == reference then
+        local image, image_tag = tostring(type(container) == "table" and container.image):match("^(.+):([^:/]+)$")
+        if image and image_tag == tag and same_image(image, name) then
           running[#running + 1] = container
         end
       end

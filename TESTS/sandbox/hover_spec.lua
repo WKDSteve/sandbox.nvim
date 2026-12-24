@@ -321,6 +321,26 @@ describe("sandbox.hover", function()
       end)
     end)
 
+    -- podman answers with its own JSON and full names; read as docker's rows, every image was "not pulled".
+    it("finds a short name among podman's images", function()
+      stub_engine({
+        { Id = "115729ec5cb0ffff", Names = { "docker.io/library/alpine:edge", "localhost/app:dev" }, Size = 1536 },
+      }, { { image = "docker.io/library/alpine:edge", name = "web", status = "running" } })
+      local R = fake_registry()
+      with_registry(R, function()
+        hover.setup()
+        local text = table.concat(ask(R, "FROM alpine:edge", 8, { force = true }).lines, "\n")
+        assert.is_truthy(text:find("pulled  ·  1.5 KB", 1, true), text)
+        assert.is_truthy(text:find("115729ec5cb0", 1, true), text)
+        assert.is_truthy(text:find("running    web", 1, true), text)
+
+        text = table.concat(ask(R, "FROM app:dev", 6, { force = true }).lines, "\n")
+        assert.is_truthy(text:find("pulled  ·", 1, true), text)
+        text = table.concat(ask(R, "FROM other/alpine:edge", 8, { force = true }).lines, "\n")
+        assert.is_truthy(text:find("not pulled", 1, true), text)
+      end)
+    end)
+
     -- "not pulled" is the complete answer on its own. Measured, the second
     -- engine call is the difference between 286 ms and 560 ms, and it would
     -- add nothing to the float.
