@@ -57,7 +57,7 @@ return function(argv, on_lines, on_exit)
           on_lines({ rest[stream] }, stream)
         end
       end
-      on_exit(obj.code)
+      on_exit(require("sandbox.util.exit_code")(obj))
     end)
   end)
 

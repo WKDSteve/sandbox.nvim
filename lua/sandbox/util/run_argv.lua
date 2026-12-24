@@ -2,6 +2,7 @@
 --- Argv runner on lib.nvim's cross.run_argv (lib.nvim is a hard dependency, docs/installation.md).
 
 local lib_run_argv = require("lib.nvim.cross.run_argv")
+local exit_code = require("sandbox.util.exit_code")
 -- An optional, newer lib.nvim submodule (LUA-05): a completed env (PATH + session vars --
 -- docker/podman/nerdctl's socket/context binding is exactly the session-bound-auth problem this
 -- module fixes) for container CLIs that are easy to miss from a non-login Neovim start.
@@ -26,7 +27,7 @@ function M.run_blocking_captured(cmd, input)
     if not sok then
       return false, tostring(obj)
     end
-    return obj.code == 0, obj.stdout or ""
+    return exit_code(obj) == 0, obj.stdout or ""
   end
   return lib_run_argv.run_blocking_captured(cmd, input)
 end
@@ -155,6 +156,7 @@ function M.run_async_captured(cmd, on_done, opts)
     spawn_opts = spawn_env.apply(spawn_opts)
   end
   local spawn_ok, job = pcall(vim.system, cmd, spawn_opts, function(obj)
+    local code = exit_code(obj)
     vim.schedule(function()
       -- A cancelled job also exits non-zero, but `request_cancel` already
       -- closed the indicator with its own message - reporting "failed" on top
@@ -162,14 +164,14 @@ function M.run_async_captured(cmd, on_done, opts)
       if progress and not progress.cancelled then
         -- Report the outcome, not just "done": a failed pull is the case where
         -- the user most wants to know the indicator stopped for a reason.
-        if obj.code == 0 then
+        if code == 0 then
           progress:finish(progress_label(cmd) .. " done")
         else
-          progress:finish(progress_label(cmd) .. " failed (exit " .. tostring(obj.code) .. ")")
+          progress:finish(progress_label(cmd) .. " failed (exit " .. tostring(code) .. ")")
         end
       end
-      local picked = (obj.code == 0 and opts and opts.stdout_only) and out_chunks or chunks
-      on_done(obj.code == 0, normalize_eol(table.concat(picked)), obj.code)
+      local picked = (code == 0 and opts and opts.stdout_only) and out_chunks or chunks
+      on_done(code == 0, normalize_eol(table.concat(picked)), code)
     end)
   end)
 

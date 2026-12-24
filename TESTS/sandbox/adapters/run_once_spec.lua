@@ -218,6 +218,18 @@ describe("run_once lifecycle", function()
     assert.equals(1, killed, "a second cancel does nothing")
   end)
 
+  it("a CLI ended by a signal does not report exit code 0", function()
+    local result
+    run_once.run("docker", { image = "x" }, nil, function(res)
+      result = res
+    end)
+    fake.finish({ code = 0, signal = 9 })
+    vim.wait(1000, function()
+      return result ~= nil
+    end)
+    assert.equals(137, result.code)
+  end)
+
   it("a finished run is not touched by a late timeout or cancel", function()
     local result
     local handle = run_once.run("docker", { image = "x", timeout_ms = 40 }, nil, function(res)

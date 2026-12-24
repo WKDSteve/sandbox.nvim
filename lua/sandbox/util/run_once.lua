@@ -159,7 +159,7 @@ function M.run(bin, opts, on_line, on_exit)
         pcall(M.system, { bin, "rm", "-f", name }, { text = true })
       end
       finish({
-        code = res.code,
+        code = require("sandbox.util.exit_code")(res),
         timed_out = timed_out,
         cancelled = cancelled,
         error = nil,
