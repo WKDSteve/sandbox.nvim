@@ -4,6 +4,7 @@
 
 local list_actions = require("sandbox.ui.list_actions")
 local image_ref = require("sandbox.util.image_ref")
+local shown = require("sandbox.util.shown")
 --- @param images table[]
 return function(images)
   images = require("sandbox.util.podman_image_rows")(images)
@@ -100,7 +101,7 @@ return function(images)
       lhs = "D",
       desc = "remove",
       fn = function(img)
-        image_cmds.remove(ref(img))
+        image_cmds.remove(ref(img), shown.image(repo_tag(img)))
       end,
     },
     {
@@ -118,7 +119,9 @@ return function(images)
       lhs = "D",
       desc = "remove selection",
       fn = function(selected)
-        list_actions.bulk_confirm_then("Remove", "image", selected, ref, image_cmds.remove)
+        list_actions.bulk_confirm_then("Remove", "image", selected, ref, image_cmds.remove, function(img)
+          return shown.with_id(shown.image(repo_tag(img)), ref(img))
+        end)
       end,
     },
   }, images, 2, "images")

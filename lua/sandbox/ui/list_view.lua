@@ -127,7 +127,7 @@ return function(containers, all)
         lhs = "X",
         desc = "kill",
         fn = function(c)
-          container_cmds.kill(ref(c))
+          container_cmds.kill(ref(c), c.name)
         end,
       },
       {

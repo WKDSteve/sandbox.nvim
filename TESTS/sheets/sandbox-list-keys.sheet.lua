@@ -38,7 +38,7 @@ return {
     { wait = [[_G.text():find("[running] sbx-db", 1, true) and _G.text():find("[exited] sbx-web", 1, true)]] },
     { lua = [[_G.row("sbx-db")]] },
     { keys = "X", note = "kill asks first" },
-    { wait = [[_G.float_has("Kill container " .. _G.id("sbx-db"))]] },
+    { wait = [[_G.float_has("Kill container sbx-db (" .. _G.id("sbx-db"))]] },
     { keys = "y" },
     { wait = [[_G.called("docker kill " .. _G.id("sbx-db")) == 1]] },
     { lua = [[_G.row("sbx-cache")]] },

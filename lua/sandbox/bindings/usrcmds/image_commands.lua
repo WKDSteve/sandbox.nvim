@@ -11,6 +11,7 @@
 local notify = require("sandbox.notify")
 local friendly_error = require("sandbox.util.friendly_error")
 local confirm = require("sandbox.util.confirm")
+local shown = require("sandbox.util.shown")
 local M = {}
 
 --- List all available images
@@ -114,7 +115,8 @@ end
 
 --- Remove a specific image by ID
 ---@param id string
-function M.remove(id)
+---@param name? string  shown in the question next to the id; the image is always removed by `id`
+function M.remove(id, name)
   if not id or id == "" then
     notify.warn("Usage: :Sandbox image remove <image-id>")
     return
@@ -125,7 +127,7 @@ function M.remove(id)
     return
   end
 
-  confirm.destructive("Remove image " .. id .. "?", function()
+  confirm.destructive("Remove image " .. shown.with_id(name, id) .. "?", function()
     local usecase = require("sandbox.core.usecases.images.remove_image")
     usecase(engine, id, function(ok, err)
       if ok then

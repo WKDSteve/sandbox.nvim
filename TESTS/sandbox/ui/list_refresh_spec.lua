@@ -437,3 +437,59 @@ describe("the filter of the container list", function()
     assert.are.same({ "db", "web" }, shown())
   end)
 end)
+
+describe("the question of a list's destructive key", function()
+  after_each(function()
+    ui_reset.restore()
+    forget()
+  end)
+
+  --- The questions after `keys` on the last row (one list has a header).
+  --- @param keys string
+  --- @return string[]
+  local function question_of(keys)
+    local asked_for = {}
+    package.loaded["sandbox.util.confirm"] = {
+      destructive = function(prompt)
+        asked_for[#asked_for + 1] = prompt
+      end,
+    }
+    for _, name in ipairs({ "container_commands", "image_commands" }) do
+      package.loaded["sandbox.bindings.usrcmds." .. name] = nil
+    end
+    return setmetatable(asked_for, {
+      __call = function()
+        vim.api.nvim_win_set_cursor(0, { vim.api.nvim_buf_line_count(0), 0 })
+        vim.api.nvim_feedkeys(keys, "x", false)
+        return asked_for
+      end,
+    })
+  end
+
+  it("names the container and its id", function()
+    install()
+    local questions_for = question_of("X")
+    require("sandbox.bindings.usrcmds.container_commands").list()
+    asked.list_containers[1](containers({ "web" }))
+    assert.are.equal("Kill container web (id-web)?", questions_for()[1])
+  end)
+
+  it("names an image that lost its tag, one row or a selection, in both image lists", function()
+    for engine, image in pairs({
+      docker = { id = "0123abcd", repository = "nginx", tag = "<none>" },
+      podman = { Id = "0123abcd", Names = { "nginx:<none>" }, Size = 1 },
+    }) do
+      for keys, want in pairs({
+        D = "Remove image nginx:<none> (0123abcd)?",
+        VD = "Remove 1 image?\n  nginx:<none> (0123abcd)",
+      }) do
+        install()
+        active = engine
+        local questions_for = question_of(keys)
+        require("sandbox.bindings.usrcmds.image_commands").list()
+        asked.list_images[1]({ image })
+        assert.are.equal(want, questions_for()[1], engine .. " " .. keys)
+      end
+    end
+  end)
+end)

@@ -11,6 +11,7 @@
 local notify = require("sandbox.notify")
 local friendly_error = require("sandbox.util.friendly_error")
 local confirm = require("sandbox.util.confirm")
+local shown = require("sandbox.util.shown")
 local M = {}
 
 --- List all containers (running and stopped)
@@ -195,7 +196,8 @@ end
 
 --- Force kill a container
 ---@param id string
-function M.kill(id)
+---@param name? string  shown in the question next to the id; the container is always killed by `id`
+function M.kill(id, name)
   local engine = require("sandbox").get_engine()
   if not engine then
     return
@@ -206,7 +208,7 @@ function M.kill(id)
     return
   end
 
-  confirm.destructive("Kill container " .. id .. "?", function()
+  confirm.destructive("Kill container " .. shown.with_id(name, id) .. "?", function()
     local usecase = require("sandbox.core.usecases.containers.kill_container")
     usecase(engine, id, function(ok, err)
       if ok then
@@ -490,8 +492,7 @@ function M.remove(id, name)
     return
   end
 
-  local shown = name and name ~= "" and name ~= id and ("%s (%s)"):format(name, id) or id
-  confirm.destructive("Remove container " .. shown .. "?", function()
+  confirm.destructive("Remove container " .. shown.with_id(name, id) .. "?", function()
     local usecase = require("sandbox.core.usecases.containers.remove_container")
     usecase(engine, id, function(ok, err)
       if ok then
