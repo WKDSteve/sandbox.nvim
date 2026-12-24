@@ -122,31 +122,16 @@ describe("ui.inspect_view", function()
     assert.are.equal(1, vim.wo[winid].foldlevel)
   end)
 
-  it("BUG: an error list is vim.inspect()ed too, so the message arrives unreadable", function()
-    -- The view's own signature is `@param data table | string[]` and its body
-    -- reads:
-    --
-    --     if type(data) == "table" then ... vim.inspect(data) ...
-    --     else lines = data -- already an error string[] end
-    --
-    -- A `string[]` *is* a table, so the second branch cannot be reached and
-    -- the comment describes dead code. Every inspect failure goes down the
-    -- first branch instead: the adapters report one by returning
-    -- `{ "[sandbox.nvim] Error inspecting container:\n<raw CLI text>" }`, and
-    -- what the user gets is that list rendered as Lua source -- one line, with
-    -- the newline shown as a literal `\n` and the whole message in quotes.
-    -- Exactly the moment the raw text matters is the moment it is hardest to
-    -- read, and a multi-line daemon error is unreadable.
-    --
-    -- Pinned rather than fixed: the fix (`vim.islist(data)` -- or checking for
-    -- a string first element -- before inspecting) changes what every inspect
-    -- failure looks like, which is a visible behaviour change.
-    require("sandbox.ui.inspect_view")({ "[sandbox.nvim] Error inspecting container:\nno such object" }, "abc123")
+  it("shows an error list as its own text, not as Lua source", function()
+    require("sandbox.ui.inspect_view")(
+      { "[sandbox.nvim] Error inspecting container:\n[]\r\nError: no such object\n" },
+      "abc123"
+    )
 
-    local rendered = lines_of(buffer_named("sandbox.nvim://inspect/abc123"))
-    assert.are.equal(1, #rendered, "the error came out as more than one line -- has this been fixed?")
-    assert.is_truthy(rendered[1]:find("^{ "), rendered[1])
-    assert.is_truthy(rendered[1]:find("\\n", 1, true), "the newline should still be escaped: " .. rendered[1])
+    local bufnr = buffer_named("sandbox.nvim://inspect/abc123")
+    assert.are.same({ "[sandbox.nvim] Error inspecting container:", "[]", "Error: no such object" }, lines_of(bufnr))
+    assert.are.equal("text", vim.bo[bufnr].filetype)
+    assert.is_false(vim.wo[vim.fn.bufwinid(bufnr)].foldenable)
   end)
 
   it("binds q to close it", function()

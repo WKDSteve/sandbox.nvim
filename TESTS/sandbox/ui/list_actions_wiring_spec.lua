@@ -266,37 +266,12 @@ describe("ui.list_actions.set_keymaps", function()
       end
     end)
 
-    it("BUG: keymaps = false still binds <RightMouse>, and the menu it opens is empty", function()
-      -- `keymaps = false` is documented as "binds none" (config/DEFAULTS.lua),
-      -- and it does switch off all thirteen key actions -- but the context-menu
-      -- trigger is gated on `config.menu.enable` alone, so `<RightMouse>` is
-      -- still claimed on every list buffer. What it then offers is built from
-      -- `resolved_keys`, which is empty precisely because nothing was bound:
-      -- the user who asked for no mappings gets one mapping, and it opens an
-      -- empty menu.
-      --
-      -- Pinned rather than fixed: which of the two settings should win is a
-      -- decision, not an oversight to correct silently. Either gate the
-      -- trigger on `keymaps ~= false` too, or skip the binding when
-      -- `resolved_keys` comes back empty.
-      local captured
-      package.loaded["sandbox.integrations.menu"] = {
-        items = function(keys, item)
-          captured = { keys = keys, item = item }
-          return {}
-        end,
-      }
+    it("does not bind <RightMouse> for keymaps = false, menu enabled or not", function()
       local list_actions = configure(false)
       local bufnr = buffer_with({ "one", "two" })
       bind_two_actions(list_actions, bufnr, {}, { surface = "containers", filter = function() end })
 
-      assert.is_not_nil(keymaps_of(bufnr, "n")["<RightMouse>"])
-
-      vim.api.nvim_win_set_cursor(0, { 1, 0 })
-      press("<RightMouse>")
-
-      assert.is_not_nil(captured, "the menu provider was never asked")
-      assert.are.same({}, captured.keys)
+      assert.is_nil(keymaps_of(bufnr, "n")["<RightMouse>"])
     end)
 
     it("drops one whole surface with keymaps.<kind> = false", function()
