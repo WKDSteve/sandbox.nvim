@@ -457,11 +457,11 @@ describe("sandbox.telescope.images", function()
     run()
 
     local removed
-    package.loaded["sandbox.bindings.usrcmds.image_commands"].remove = function(ref)
-      removed = ref
+    package.loaded["sandbox.bindings.usrcmds.image_commands"].remove = function(...)
+      removed = { ... }
     end
     captured.keys[3].fn(captured.items[1])
-    assert.are.equal("0123456789abcdef", removed)
+    assert.are.same({ "0123456789abcdef", "nginx:<none>" }, removed)
   end)
 
   it("describes podman's raw shape, splitting Names at the last colon", function()

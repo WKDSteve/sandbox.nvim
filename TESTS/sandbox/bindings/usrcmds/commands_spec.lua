@@ -524,6 +524,19 @@ describe("usrcmds command layer: what the user is told", function()
     assert.are.equal("Remove container web?", H.confirms[2])
   end)
 
+  it("names a container to kill and an image without a tag next to their ids", function()
+    local H = harness({})
+
+    load("container_commands").kill("abc123", "web")
+    load("image_commands").remove("0123abcd", "nginx:<none>")
+    load("image_commands").remove("nginx:latest", "nginx:latest")
+
+    assert.are.same(
+      { "Kill container web (abc123)?", "Remove image nginx:<none> (0123abcd)?", "Remove image nginx:latest?" },
+      H.confirms
+    )
+  end)
+
   it("names both sides when a copy fails", function()
     local H = harness({ results = { cp_container = { false, "no such file" } } })
 

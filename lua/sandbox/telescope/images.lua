@@ -5,6 +5,7 @@
 --- image_commands.list() already handles when picking a list view.
 
 local image_ref = require("sandbox.util.image_ref")
+local shown = require("sandbox.util.shown")
 
 return function()
   local notify = require("sandbox.notify")
@@ -32,7 +33,7 @@ return function()
     end
 
     ---@param img table
-    ---@return string display, string ref
+    ---@return string display, string ref, string|nil name
     local function describe(img)
       if is_podman then
         -- Same vim.NIL exposure as image_list_view_podman.lua: a null Names
@@ -54,7 +55,7 @@ return function()
         end
         local id = raw_id:sub(1, 12)
         local ref = image_ref(repo, tag, raw_id)
-        return string.format("[%s:%s] %s", repo, tag, id), ref
+        return string.format("[%s:%s] %s", repo, tag, id), ref, shown.image(repo, tag)
       end
 
       local ref = image_ref(img.repository, img.tag, img.id)
@@ -65,7 +66,8 @@ return function()
         img.id and img.id:sub(1, 12) or "<no id>",
         img.size or "?"
       ),
-        ref
+        ref,
+        shown.image(img.repository, img.tag)
     end
 
     require("sandbox.telescope.picker").build({
@@ -96,8 +98,8 @@ return function()
           lhs = "<C-d>",
           desc = "remove",
           fn = function(img)
-            local _, ref = describe(img)
-            image_cmds.remove(ref)
+            local _, ref, name = describe(img)
+            image_cmds.remove(ref, name)
           end,
         },
       },
