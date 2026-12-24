@@ -143,9 +143,9 @@ composer.register_type("IMAGE_ID", {
       if not engine then
         return {}
       end
-      return require("sandbox.core.usecases.images.list_images")(engine) or {}
+      return require("sandbox.util.image_rows")(require("sandbox.core.usecases.images.list_images")(engine) or {})
     end, function(img)
-      return img.repository .. ":" .. img.tag
+      return require("sandbox.util.image_ref")(img.repository, img.tag, img.id)
     end)
     return prefix(names, arg_lead)
   end,
