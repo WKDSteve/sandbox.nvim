@@ -16,17 +16,18 @@ return {
         vim.fn.writefile({ '{ "image": "alpine", "workspaceFolder": "/workspace" }' },
           _G.dev .. "/.devcontainer/devcontainer.json")
         vim.cmd.cd(vim.fn.fnameescape(_G.dev))
+        _G.name = require("sandbox.util.devcontainer_name").of(_G.dev)
         _G.m = _G.mark()]],
       note = "a project with a devcontainer.json on a plain image",
     },
     { keys = ":Sandbox devcontainer build<CR>" },
     { wait = [[_G.noted("Devcontainer ready. Run :Sandbox devcontainer attach to open a shell.")]] },
     { expect = [[_G.must("docker", "pull alpine", _G.m)]], note = "the image is pulled" },
-    { expect = [[_G.must("docker", "run -d --name sandbox-devcontainer-my_proj", _G.m)]], note = "and run" },
+    { expect = [[_G.must("docker", "run -d --name " .. _G.name, _G.m)]], note = "and run" },
     { lua = "_G.fresh(); _G.m = _G.mark()" },
     { keys = ":Sandbox devcontainer attach<CR>" },
     {
-      wait = [[_G.ran("docker", "exec sandbox-devcontainer-my_proj", _G.m) and vim.bo.buftype == "terminal"]],
+      wait = [[_G.ran("docker", "exec " .. _G.name, _G.m) and vim.bo.buftype == "terminal"]],
       note = "attach: a shell in a terminal buffer",
     },
     { lua = [[vim.cmd("stopinsert"); vim.cmd.cd(vim.fn.fnameescape(_G.root))]] },

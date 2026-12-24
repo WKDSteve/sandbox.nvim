@@ -95,25 +95,34 @@ return {
         })
         vim.cmd.cd(vim.fn.fnameescape(_G.dev))
         _G.fresh()
+        _G.name = require("sandbox.util.devcontainer_name").of(_G.dev)
+        -- the calls without the questions which container is the project's
+        function _G.done()
+          return vim.tbl_filter(function(c) return c.list[2] ~= "inspect" end, _G.calls)
+        end
         -- the second call ran the image with the workspace bind-mounted at workspaceFolder
         function _G.started()
-          local l = _G.calls[2] and _G.calls[2].list or {}
+          local calls = _G.done()
+          local l = calls[2] and calls[2].list or {}
           local host = (l[7] or ""):match("^(.*):/workspace$")
-          return #_G.calls == 2 and table.concat(l, " ", 1, 6) == "docker run -d --name sandbox-devcontainer-my_proj -v"
+          return #calls == 2 and table.concat(l, " ", 1, 6) == "docker run -d --name " .. _G.name .. " -v"
             and host ~= nil and vim.uv.fs_realpath(host) == vim.uv.fs_realpath(_G.dev) and l[8] == "alpine"
         end]],
       note = "a devcontainer.json with a comment and a trailing comma, in a folder with a space",
     },
     { keys = ":Sandbox devcontainer build<CR>" },
     { wait = [[_G.noted("Devcontainer ready. Run :Sandbox devcontainer attach to open a shell.")]] },
-    { expect = [[_G.calls[1].argv == "docker pull alpine"]], note = "a plain image is pulled" },
+    { expect = [[_G.done()[1].argv == "docker pull alpine"]], note = "a plain image is pulled" },
     {
       expect = [[_G.started()]],
       note = "started with the workspace bind-mounted at workspaceFolder, named after the folder",
     },
     { lua = "_G.fresh()" },
     { keys = ":Sandbox devcontainer attach<CR>" },
-    { wait = [[_G.only_call("docker exec -it -w /workspace sandbox-devcontainer-my_proj sh", "term")]] },
+    {
+      wait = [[#_G.done() == 1 and _G.done()[1].via == "term"
+        and _G.done()[1].argv == "docker exec -it -w /workspace " .. _G.name .. " sh"]],
+    },
     { lua = "_G.fresh()" },
     { keys = ":Sandbox devcontainer lazygit<CR>", note = "gitsuite.nvim is not on this runtimepath" },
     { wait = [[_G.noted("gitsuite.nvim is not installed -- install")]] },

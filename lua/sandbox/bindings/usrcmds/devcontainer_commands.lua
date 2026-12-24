@@ -6,7 +6,7 @@
 --- Scope: supports `image`, `build.dockerfile`, and `dockerComposeFile` +
 --- `service`. No devcontainer "features", lifecycle commands
 --- (postCreateCommand, ...), or remoteUser support yet. Single-container devcontainers get a predictable
---- container name (`sandbox-devcontainer-<workspace-dir-basename>`) so
+--- container name (`util/devcontainer_name`: the folder's name and a hash of its path) so
 --- `attach` can find what `build` created without extra bookkeeping.
 
 local notify = require("sandbox.notify")
@@ -33,10 +33,12 @@ local function load_devcontainer_config()
 end
 
 ---@internal
----@param workspace_dir string
+---@param name string
 ---@return string
-local function container_name_for(workspace_dir)
-  return "sandbox-devcontainer-" .. vim.fs.basename(workspace_dir):gsub("[^%w_.-]", "_")
+local function whose_is(name)
+  return ("The mount of container %s cannot be read, so it may belong to another project: it is left alone"):format(
+    name
+  )
 end
 
 ---@internal
@@ -86,18 +88,54 @@ function M.build()
 
   local devcontainer_file = require("sandbox.util.devcontainer_file")
   local workspace_dir = devcontainer_file.workspace_dir(path)
-  local name = container_name_for(workspace_dir)
 
-  preflight_conflicts(function()
-    notify.info("Building devcontainer...")
-    local usecase = require("sandbox.core.usecases.devcontainer.build")
-    usecase(engine, compose_engine, engine_name, config, workspace_dir, name, function(ok, result)
+  ---@param name string
+  local function build(name)
+    preflight_conflicts(function()
+      notify.info("Building devcontainer...")
+      local usecase = require("sandbox.core.usecases.devcontainer.build")
+      usecase(engine, compose_engine, engine_name, config, workspace_dir, name, function(ok, result)
+        if not ok then
+          notify.error("Devcontainer build failed: " .. friendly_error(result), { err = result })
+          return
+        end
+        notify.info("Devcontainer ready. Run :Sandbox devcontainer attach to open a shell.")
+      end, vim.fs.dirname(path))
+    end)
+  end
+
+  local names = require("sandbox.util.devcontainer_name")
+  if config.dockerComposeFile then
+    build(names.of(workspace_dir)) -- compose names its containers itself
+    return
+  end
+
+  names.resolve(engine, workspace_dir, function(found)
+    if not found.old then
+      if found.unreadable then
+        notify.warn(whose_is(found.unreadable))
+      end
+      build(found.name)
+      return
+    end
+    local function ready()
+      notify.info(
+        ("Devcontainer ready: this folder already has the container %s. Remove it to build a new one."):format(
+          found.name
+        )
+      )
+    end
+    if found.running then
+      ready()
+      return
+    end
+    require("sandbox.core.usecases.containers.start_container")(engine, found.name, function(ok, err)
       if not ok then
-        notify.error("Devcontainer build failed: " .. friendly_error(result), { err = result })
+        notify.error(("Failed to start container %s: %s"):format(found.name, friendly_error(err)), { err = err })
         return
       end
-      notify.info("Devcontainer ready. Run :Sandbox devcontainer attach to open a shell.")
-    end, vim.fs.dirname(path))
+      ready()
+    end)
   end)
 end
 
@@ -119,11 +157,20 @@ function M.attach()
 
   local devcontainer_file = require("sandbox.util.devcontainer_file")
   local workspace_dir = devcontainer_file.workspace_dir(path)
-  local name = container_name_for(workspace_dir)
+  local engine = require("sandbox").get_engine()
+  if not engine then
+    return
+  end
 
   local _, workspace_folder = require("sandbox.util.devcontainer_vars").of(config, workspace_dir)
 
-  require("sandbox.bindings.usrcmds.container_commands").exec(name, nil, workspace_folder)
+  require("sandbox.util.devcontainer_name").resolve(engine, workspace_dir, function(found)
+    if found.unreadable then
+      notify.error(whose_is(found.unreadable) .. ". Run :Sandbox devcontainer build to make one for this folder.")
+      return
+    end
+    require("sandbox.bindings.usrcmds.container_commands").exec(found.name, nil, workspace_folder)
+  end)
 end
 
 --- Open gitsuite.nvim's lazygit float for the devcontainer's workspace (GS-27)

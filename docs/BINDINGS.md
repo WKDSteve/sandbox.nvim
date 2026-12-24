@@ -154,7 +154,7 @@ then runs it with the workspace bind-mounted at `workspaceFolder`,
 as the command so the container stays up for `attach` — matching VS Code's
 own devcontainer CLI, which does the same override for images with no
 long-running default CMD. The container gets a predictable name
-(`sandbox-devcontainer-<workspace-dir-basename>`) so `attach` can find it.
+(`sandbox-devcontainer-<folder>-<hash of its path>`) so `attach` can find it.
 
 **Scope**: single-container (`image`/`build.dockerfile`) and
 `dockerComposeFile` shapes only. No devcontainer "features", lifecycle
