@@ -80,6 +80,10 @@ function M.build()
     return
   end
 
+  -- Read together with the engine: the conflict check below answers later, and the image must not be built with an
+  -- engine chosen in the meantime while the container starts on this one.
+  local engine_name = sandbox.resolve_engine_name() or "docker"
+
   local devcontainer_file = require("sandbox.util.devcontainer_file")
   local workspace_dir = devcontainer_file.workspace_dir(path)
   local name = container_name_for(workspace_dir)
@@ -87,7 +91,6 @@ function M.build()
   preflight_conflicts(function()
     notify.info("Building devcontainer...")
     local usecase = require("sandbox.core.usecases.devcontainer.build")
-    local engine_name = sandbox.resolve_engine_name() or "docker"
     usecase(engine, compose_engine, engine_name, config, workspace_dir, name, function(ok, result)
       if not ok then
         notify.error("Devcontainer build failed: " .. friendly_error(result), { err = result })
