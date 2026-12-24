@@ -11,4 +11,6 @@ return function(lines, container_id)
     { filetype = "log", split = "left" }
   )
   vim.bo[bufnr].modifiable = false
+  -- `logs-follow` of the same container uses this buffer too: its lines would go on arriving below the snapshot.
+  require("sandbox.ui.log_stream_view").release(bufnr)
 end
