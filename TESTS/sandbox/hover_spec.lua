@@ -118,6 +118,8 @@ describe("sandbox.hover", function()
 
     it("declines a digest", function()
       assert.is_nil(hover.image_at("FROM alpine@sha256:abc123", 8))
+      assert.is_nil(hover.image_at("FROM alpine@sha256:abc123", 15))
+      assert.is_nil(hover.image_at("FROM alpine:edge@sha256:abc123", 8))
     end)
 
     it("declines a bare name with no tag, and a bare tag", function()
