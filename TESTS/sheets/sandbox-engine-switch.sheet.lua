@@ -34,6 +34,12 @@ return {
     },
 
     { lua = [[_G.set("podman", "stopped", nil)]] },
+    { keys = ":Sandbox engine reset<CR>", note = "both answer now; reset asks them again" },
+    { keys = ":Sandbox engine get<CR>" },
+    { wait = [[_G.on_screen("Active engine: podman (detected)")]], note = "podman wins" },
+    { keys = ":Sandbox container list<CR>" },
+    { wait = [[_G.on_screen("[running] in-podman (")]] },
+    { lua = "_G.fresh()" },
     { keys = ":Sandbox engine set podman<CR>" },
     { keys = ":Sandbox container list<CR>" },
     { wait = [[_G.on_screen("[running] in-podman (")]] },
