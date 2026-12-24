@@ -463,6 +463,8 @@ describe("usrcmds engine_commands", function()
 end)
 
 describe("usrcmds devcontainer_commands", function()
+  local container_name = require("sandbox.util.devcontainer_name").of
+
   --- @param opts { path?: string|nil, config?: table|nil, parse_err?: string|nil, workspace?: string }
   --- @return table
   local function load_devcontainer(opts)
@@ -529,7 +531,8 @@ describe("usrcmds devcontainer_commands", function()
     -- engine, compose_engine, engine_name, config, workspace_dir, name, cb
     assert.are.equal("docker", args[3])
     assert.are.equal("C:/Users/a b/My Project", args[5])
-    assert.are.equal("sandbox-devcontainer-My_Project", args[6])
+    assert.are.equal(container_name("C:/Users/a b/My Project"), args[6])
+    assert.is_truthy(args[6]:lower():find("^sandbox%-devcontainer%-my_project%-%x+$"), args[6])
     assert.is_function(args[7])
   end)
 
@@ -561,7 +564,7 @@ describe("usrcmds devcontainer_commands", function()
 
     H.mod.build()
 
-    assert.are.equal("sandbox-devcontainer-my-app_v1.2", H.build_calls[1][6])
+    assert.is_truthy(H.build_calls[1][6]:find("^sandbox%-devcontainer%-my%-app_v1%.2%-%x+$"), H.build_calls[1][6])
   end)
 
   it("reports the build failure through friendly_error", function()
@@ -605,7 +608,65 @@ describe("usrcmds devcontainer_commands", function()
 
     H.mod.attach()
 
-    assert.are.equal("sandbox-devcontainer-My_Project", H.exec_calls[1][1])
+    assert.are.equal(container_name("C:/Users/a b/My Project"), H.exec_calls[1][1])
+  end)
+
+  --- A project at /home/me/app whose container of the old name was inspected with `answer`.
+  --- @param answer table
+  local function with_old(answer)
+    local H = load_devcontainer({
+      path = "/home/me/app/.devcontainer/devcontainer.json",
+      config = { image = "alpine" },
+      workspace = "/home/me/app",
+    })
+    H.engine.inspect_container = function(name, on_done)
+      on_done(name == "sandbox-devcontainer-app" and answer or { "Error: No such container: " .. name })
+    end
+    return H
+  end
+
+  it("uses the container of the old name when it is this folder's, without a build", function()
+    local answer = { State = { Status = "exited" }, Mounts = { { Type = "bind", Source = "/home/me/app" } } }
+    local H = with_old(answer)
+
+    H.mod.build()
+    H.mod.attach()
+
+    assert.are.same({}, H.build_calls)
+    assert.are.equal("start_container", H.calls[1].method)
+    assert.are.equal("sandbox-devcontainer-app", H.calls[1].args[1])
+    assert.are.equal(1, #H.calls)
+    assert.is_truthy(notice_of(H, "info").msg:find("already has the container sandbox-devcontainer-app", 1, true))
+    assert.are.equal("sandbox-devcontainer-app", H.exec_calls[1][1])
+
+    answer.State.Status = "running"
+    H.mod.build()
+    assert.are.equal(1, #H.calls, "a running one is not started again")
+  end)
+
+  it("never opens the container of another folder of the same name", function()
+    local H = with_old({ State = { Status = "running" }, Mounts = { { Type = "bind", Source = "/srv/app" } } })
+
+    H.mod.build()
+    H.mod.attach()
+
+    assert.are.equal(container_name("/home/me/app"), H.build_calls[1][6])
+    assert.are.equal(container_name("/home/me/app"), H.exec_calls[1][1])
+    assert.are.same({}, H.calls)
+  end)
+
+  it("says so when nobody can tell whose the container of the old name is", function()
+    local H = with_old({ State = { Status = "running" }, Mounts = {} })
+
+    H.mod.attach()
+
+    assert.are.same({}, H.exec_calls)
+    assert.is_truthy(notice_of(H, "error").msg:find("sandbox-devcontainer-app cannot be read", 1, true))
+
+    H.mod.build()
+    assert.are.equal(container_name("/home/me/app"), H.build_calls[1][6])
+    assert.is_truthy(notice_of(H, "warn").msg:find("left alone", 1, true))
+    assert.are.same({}, H.calls)
   end)
 
   -- `docker exec` starts in the image's working directory, `/` for most base images: the shell opened outside the

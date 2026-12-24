@@ -19,7 +19,12 @@ return {
         _G.write(_G.json, { '{ "image": "alpine", "workspaceFolder": "/workspace" }' })
         _G.write(_G.work .. "/.sandboxrc", { "engine = podman" })
         _G.write(_G.work .. "/code.txt", { "<<<<<<< HEAD", "a", "=======", "b", ">>>>>>> other" })
-        _G.name = "sandbox-devcontainer-my_proj_100_"
+        _G.name = require("sandbox.util.devcontainer_name").of(_G.work)
+        -- what was done, without the questions which container is the project's
+        local acts = _G.acts
+        function _G.acts()
+          return vim.tbl_filter(function(c) return c.argv[1] ~= "inspect" end, acts())
+        end
         vim.fn.chdir(_G.work)]],
       note = "a project that pins podman, with an unresolved conflict in a file",
     },
@@ -78,6 +83,49 @@ return {
     { keys = ":Sandbox devcontainer build<CR>" },
     { wait = [[_G.noted("image must not start with '-'")]] },
     { expect = [[_G.did({})]], note = "nothing run" },
+
+    -- containers from before the name had the hash of the path
+    {
+      lua = [[vim.g.sandbox_engine = "docker"
+        _G.base = _G.tempdir()
+        for _, dir in ipairs({ "one", "two" }) do
+          _G.write(_G.base .. "/" .. dir .. "/app/.devcontainer.json", { '{ "image": "alpine" }' })
+        end
+        _G.one, _G.two = _G.base .. "/one/app", _G.base .. "/two/app"
+        _G.of = require("sandbox.util.devcontainer_name").of
+        _G.set("docker", "c/sandbox-devcontainer-app", "feed01|exited|alpine|" .. _G.one .. "|/workspaces/app")
+        assert(vim.uv.fs_symlink(_G.one, _G.base .. "/link"))
+        vim.cmd.cd(_G.base .. "/link")
+        _G.fresh()]],
+      note = "two projects in folders called app; the old container is of the first one, seen here through a link",
+    },
+    { keys = ":Sandbox devcontainer build<CR>" },
+    { wait = [[_G.noted("this folder already has the container sandbox-devcontainer-app")]] },
+    { expect = [[_G.did({ { "docker", "start", "sandbox-devcontainer-app" } })]], note = "started, not built again" },
+    { keys = ":Sandbox devcontainer attach<CR>" },
+    { wait = [[_G.on_screen("inside sandbox-devcontainer-app at /workspaces/app")]] },
+    { wait = [[vim.fn.mode() == "t"]] },
+    { input = "exit<CR>" },
+    { lua = [[vim.wait(300); vim.cmd.cd(_G.two); _G.fresh()]], note = "the second project" },
+    { keys = ":Sandbox devcontainer attach<CR>" },
+    { wait = [[_G.on_screen("No such container")]], note = "not the shell of the first one" },
+    { expect = [[_G.did({ { "docker", "exec", "-it", "-w", "/workspaces/app", _G.of(_G.two), "sh" } })]] },
+    { lua = "vim.wait(300); _G.fresh()" },
+    { keys = ":Sandbox devcontainer build<CR>" },
+    { wait = [[_G.is("docker", _G.of(_G.two)) == "running"]] },
+    {
+      expect = [[_G.did({ { "docker", "pull", "alpine" }, { "docker", "run", "-d", "--name", _G.of(_G.two),
+        "-v", _G.two .. ":/workspaces/app", "alpine", "sleep", "infinity" } })]],
+    },
+    { expect = [[_G.is("docker", "sandbox-devcontainer-app") == "running"]], note = "the old one is untouched" },
+    {
+      lua = [[_G.set("docker", "nomounts", "1"); vim.cmd.cd(_G.one); _G.fresh()]],
+      note = "an engine that does not tell the mounts",
+    },
+    { keys = ":Sandbox devcontainer attach<CR>" },
+    { wait = [[_G.noted("The mount of container sandbox-devcontainer-app cannot be read")]] },
+    { lua = "vim.wait(200)" },
+    { expect = [[_G.did({}) and _G.is("docker", "sandbox-devcontainer-app") == "running"]], note = "left alone" },
     { lua = [[vim.cmd.cd(vim.fn.fnameescape(_G.root))]] },
   },
   manual = {

@@ -190,7 +190,10 @@ inspect)
     printf '[{"Id":"sha256:%s","RepoTags":["%s:%s"]}]\n' "$iid" "$repo" "$tag"
   else
     find_c "$1"
-    printf '[{"Id":"%s","Name":"/%s","State":{"Status":"%s"}}]\n' "$id" "$c" "$state"
+    mounts=
+    [ -n "$host" ] && mounts=$(printf '{"Type":"bind","Source":"%s","Destination":"%s"}' "$host" "$target")
+    [ -e "$D/nomounts" ] && mounts=
+    printf '[{"Id":"%s","Name":"/%s","State":{"Status":"%s"},"Mounts":[%s]}]\n' "$id" "$c" "$state" "$mounts"
   fi
   ;;
 top) find_c "$1"; printf 'UID PID CMD\nroot 1 sleep infinity\n' ;;

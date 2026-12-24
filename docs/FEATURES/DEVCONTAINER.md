@@ -26,9 +26,18 @@ The resulting container is started with the workspace bind-mounted at
 `sleep infinity` as the command so it stays up for `attach` afterward —
 matching VS Code's own devcontainer CLI, which applies the same override
 for images with no long-running default `CMD`. The container is given a
-predictable name, `sandbox-devcontainer-<workspace-dir-basename>`, so
-`attach` can find it again without tracking any extra state; the image built
-from a `build.dockerfile` carries the same name in lower case.
+predictable name, `sandbox-devcontainer-<folder>-<hash>`, so `attach` can find
+it again without tracking any extra state; the image built from a
+`build.dockerfile` carries the same name in lower case. The hash is made of the
+folder's path, so two projects whose folders are called alike have a container
+each. The way the path is written does not matter: a link to the folder and,
+on Windows and WSL, `C:\proj`, `c:/Proj` and `/mnt/c/proj` give the same name.
+
+Containers made before had no hash. `build` and `attach` keep using such a
+container when its mount is this folder (`build` starts it if it is stopped and
+does not build again; remove it to build a new one). One that belongs to
+another folder is left alone, and so is one whose mount the engine does not
+tell, with a message.
 
 `${localWorkspaceFolder}`, `${containerWorkspaceFolder}`, their `...Basename`
 forms and `${localEnv:NAME}` / `${localEnv:NAME:default}` are filled in; any
