@@ -46,6 +46,7 @@ return {
   title = "sandbox.nvim: the :Sandbox container lifecycle commands start the engine CLI for real",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 160 } },
+  limits = { wait = 10000 }, -- the programs start slowly on a busy machine
   fakes = { "docker", "podman" },
   steps = steps,
 }

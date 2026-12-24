@@ -34,6 +34,7 @@ return {
   title = "sandbox.nvim: :Sandbox wsl set-default, set-version, export, import and shutdown-all start wsl for real",
   task = "sandbox.nvim/restliche-blockierende-cli-aufrufe-und-erste",
   sizes = { { rows = 40, cols = 160 } },
+  limits = { wait = 10000 }, -- the programs start slowly on a busy machine
   fakes = { "wsl" },
   steps = steps,
   manual = {

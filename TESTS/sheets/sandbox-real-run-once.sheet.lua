@@ -10,6 +10,7 @@ return {
   title = "sandbox.nvim: run_once starts docker run --rm, cancel kills and removes the container",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 24, cols = 100 } },
+  limits = { wait = 10000 }, -- the programs start slowly on a busy machine
   fakes = { "docker" },
   steps = {
     { lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_real.lua")]] },

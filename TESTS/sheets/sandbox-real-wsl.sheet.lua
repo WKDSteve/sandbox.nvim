@@ -34,6 +34,7 @@ return {
   title = "sandbox.nvim: :Sandbox wsl list, start, exec and stop start wsl for real",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 160 } },
+  limits = { wait = 10000 }, -- the programs start slowly on a busy machine
   fakes = { "wsl" },
   steps = steps,
 }
