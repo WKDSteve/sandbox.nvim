@@ -644,6 +644,37 @@ describe("usrcmds devcontainer_commands", function()
     assert.are.equal(1, #H.calls, "a running one is not started again")
   end)
 
+  it("uses the container a build made before, and neither pulls nor builds", function()
+    for status, started in pairs({ exited = 1, running = 0 }) do
+      local H = with_old({})
+      local name = container_name("/home/me/app")
+      H.engine.inspect_container = function(asked, on_done)
+        on_done(asked == name and { State = { Status = status } } or { "Error: No such container: " .. asked })
+      end
+
+      H.mod.build()
+
+      assert.are.same({}, H.build_calls, status)
+      assert.are.equal(started, #H.calls, status)
+      assert.are.equal(started == 1 and "start_container" or nil, H.calls[1] and H.calls[1].method)
+      assert.is_truthy(notice_of(H, "info").msg:find("Remove it to build a new one", 1, true))
+    end
+  end)
+
+  it("only reports it when the container that is there does not start", function()
+    local H = with_old({ State = { Status = "exited" }, Mounts = { { Type = "bind", Source = "/home/me/app" } } })
+    H.engine.start_container = function(_, on_done)
+      H.calls[#H.calls + 1] = { method = "start_container" }
+      on_done(false, "port is already allocated")
+    end
+
+    H.mod.build()
+
+    assert.are.equal(1, #H.calls, "nothing is removed or built instead")
+    assert.are.same({}, H.build_calls)
+    assert.is_truthy(notice_of(H, "error").msg:find("Failed to start container sandbox-devcontainer-app", 1, true))
+  end)
+
   it("never opens the container of another folder of the same name", function()
     local H = with_old({ State = { Status = "running" }, Mounts = { { Type = "bind", Source = "/srv/app" } } })
 

@@ -101,9 +101,9 @@ describe("devcontainer_name.resolve", function()
   end
 
   it("keeps the container of the old name when its mount is this folder", function()
-    assert.are.same({ name = OLD, old = true, running = false }, resolve({ [OLD] = mounted(DIR) }))
+    assert.are.same({ name = OLD, exists = true, running = false }, resolve({ [OLD] = mounted(DIR) }))
     local asked_for = { State = { Status = "running" }, Mounts = {}, HostConfig = { Binds = { DIR .. ":/w:rw" } } }
-    assert.are.same({ name = OLD, old = true, running = true }, resolve({ [OLD] = asked_for }))
+    assert.are.same({ name = OLD, exists = true, running = true }, resolve({ [OLD] = asked_for }))
   end)
 
   it("leaves the container of another folder alone", function()
@@ -127,7 +127,7 @@ describe("devcontainer_name.resolve", function()
 
   it("prefers the container of the new name", function()
     local found = resolve({ [names.of(DIR)] = mounted(DIR), [OLD] = mounted(DIR) })
-    assert.are.same({ name = names.of(DIR) }, found)
+    assert.are.same({ name = names.of(DIR), exists = true, running = false }, found)
   end)
 
   it("does not call a daemon that is down a container of somebody", function()

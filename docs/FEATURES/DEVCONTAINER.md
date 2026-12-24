@@ -33,9 +33,11 @@ folder's path, so two projects whose folders are called alike have a container
 each. The way the path is written does not matter: a link to the folder and,
 on Windows and WSL, `C:\proj`, `c:/Proj` and `/mnt/c/proj` give the same name.
 
+`build` uses the project's container when there is one: it starts it if it is
+stopped, and pulls and builds nothing. Remove the container to build a new one.
+
 Containers made before had no hash. `build` and `attach` keep using such a
-container when its mount is this folder (`build` starts it if it is stopped and
-does not build again; remove it to build a new one). One that belongs to
+container when its mount is this folder. One that belongs to
 another folder is left alone, and so is one whose mount the engine does not
 tell, with a message.
 
