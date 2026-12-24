@@ -11,6 +11,7 @@ is the short version of all of it.
 | [quickstart.md](quickstart.md) | The first thing to run after installing |
 | [configuration.md](configuration.md) | Every `setup()` option, its default, and what it trades against |
 | [health.md](health.md) | Every line `:checkhealth sandbox` can print, and what to do about each |
+| [GLOSSARY.md](GLOSSARY.md) | What the terms used here mean |
 
 ## Using it
 
