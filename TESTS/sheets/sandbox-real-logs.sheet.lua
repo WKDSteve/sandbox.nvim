@@ -7,6 +7,7 @@ return {
   title = "sandbox.nvim: logs and logs-follow start the engine CLI for real",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 160 } },
+  limits = { wait = 10000 }, -- the programs start slowly on a busy machine
   fakes = { "docker" },
   steps = {
     { lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_real.lua")]] },

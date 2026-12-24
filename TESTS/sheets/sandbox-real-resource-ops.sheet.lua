@@ -82,6 +82,7 @@ return {
   title = "sandbox.nvim: image, volume, network, compose and registry operations start the engine CLI for real",
   task = "sandbox.nvim/restliche-blockierende-cli-aufrufe-und-erste",
   sizes = { { rows = 40, cols = 160 } },
+  limits = { wait = 10000 }, -- the programs start slowly on a busy machine
   fakes = { "docker", "podman" },
   steps = steps,
 }

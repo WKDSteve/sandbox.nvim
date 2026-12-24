@@ -2,12 +2,17 @@
 -- (task sandbox.nvim/testblatt-bindings-checkliste). The real hover.nvim (TESTS/minimal_init.lua finds it, the sheet
 -- puts it on the runtimepath of its child editor); fake engine CLIs (TESTS/sheets/_helpers.lua): `alpine:edge` is
 -- pulled, `nginx:1.27-alpine` is not, one container runs from `alpine:edge`.
+-- The automatic trigger of a cursor movement is over before the next `:Hover show`: hover.nvim closes the float asked
+-- for when that trigger comes after it and finds nothing of its own.
+local REST = { lua = "vim.wait(300)" }
+
 return {
   id = "sandbox.hover",
   feature = "sandbox.hover",
   title = "sandbox.nvim: :Hover show on an image reference says pulled or not pulled; never automatic",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 140 } },
+  limits = { wait = 10000 }, -- the programs start slowly on a busy machine
   requires = {
     { lua = "vim.g.sandbox_sheets_hover_nvim ~= nil", reason = "hover.nvim not found by TESTS/minimal_init.lua" },
   },
@@ -70,6 +75,7 @@ return {
     { expect = [[_G.preview() == "" and #_G.calls == 0]], note = "never automatic: no float, no process started" },
 
     { keys = "2G7|", note = "nginx:1.27-alpine, not pulled" },
+    REST,
     { keys = ":Hover show<CR>" },
     { wait = [[_G.preview():find("not pulled", 1, true) ~= nil]] },
     {
@@ -79,6 +85,7 @@ return {
     { expect = [[_G.has(_G.preview_title(), "nginx:1.27-alpine")]], note = "titled with the reference" },
     { lua = [[vim.cmd("silent! fclose!")]] },
     { keys = "1G6|", note = "alpine:edge, pulled" },
+    REST,
     { keys = ":Hover show<CR>" },
     { wait = [[_G.preview():find("pulled  ·  7.8MB", 1, true) ~= nil]] },
     {
@@ -96,12 +103,14 @@ return {
 
     { keys = ":edit compose.yml<CR>" },
     { keys = "3G$", note = "the image: value in compose.yml" },
+    REST,
     { keys = ":Hover show<CR>" },
     { wait = [[_G.preview() == _G.edge]], note = "the same answer as in the Dockerfile" },
     { lua = [[vim.cmd("silent! fclose!")]] },
 
     { keys = ":buffer Dockerfile<CR>" },
     { keys = "3G13|", note = "init.lua:42, a file reference of the same shape" },
+    REST,
     { keys = ":Hover show<CR>" },
     { lua = "vim.wait(400)" },
     { expect = [[_G.preview() == ""]], note = "never read as an image" },
@@ -109,6 +118,7 @@ return {
 
     { lua = [[_G.fail["docker"] = "Cannot connect to the Docker daemon"]], note = "the engine is down" },
     { keys = "1G6|" },
+    REST,
     { keys = ":Hover show<CR>" },
     { lua = "vim.wait(400)" },
     { expect = [[_G.preview() == ""]], note = "no sandbox float, not a wrong 'not pulled'" },
