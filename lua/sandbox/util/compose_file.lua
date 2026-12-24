@@ -92,7 +92,8 @@ function M.services(path)
   end
 
   local services = decoded.services
-  if type(services) ~= "table" then
+  -- An empty `services:` is nil or lib.nvim's null marker, depending on its version; the marker is an empty table.
+  if type(services) ~= "table" or require("lib.lua.null").is_null(services) then
     return nil, "no 'services:' key found"
   end
   if vim.islist(services) then
