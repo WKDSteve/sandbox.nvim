@@ -414,7 +414,16 @@ function M.run()
     if not s or s == "" then
       return nil
     end
-    return vim.split(s, ",", { trimempty = true })
+    -- "8080:80, 443:443": the blank after the comma belongs to neither entry. One at the end is left alone, it can
+    -- be part of an env value.
+    local entries = {}
+    for _, entry in ipairs(vim.split(s, ",", { plain = true })) do
+      entry = entry:gsub("^%s+", "")
+      if entry ~= "" then
+        entries[#entries + 1] = entry
+      end
+    end
+    return entries
   end
 
   -- kit.form chains one kit.input per field into a single keyed result

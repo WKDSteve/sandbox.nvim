@@ -87,6 +87,28 @@ describe("bindings.usrcmds.container_commands.run", function()
     assert.are.same({ { level = "info", msg = "Container started: abc123" } }, notices)
   end)
 
+  it("reads a list with a blank after the comma", function()
+    local captured_opts
+    package.loaded["sandbox.core.usecases.containers.run_container"] = function(_engine, opts, cb)
+      captured_opts = opts
+      cb(true, "abc123")
+    end
+    local cc = require("sandbox.bindings.usrcmds.container_commands")
+
+    queue = {
+      { value = "alpine:latest" },
+      { value = "" },
+      { value = "8080:80, 443:443" },
+      { value = "C:\\my data:/data, /host:/x" },
+      { value = "FOO=a b, BAR=c," },
+    }
+    cc.run()
+
+    assert.are.same({ "8080:80", "443:443" }, captured_opts.ports)
+    assert.are.same({ "C:\\my data:/data", "/host:/x" }, captured_opts.volumes)
+    assert.are.same({ "FOO=a b", "BAR=c" }, captured_opts.env)
+  end)
+
   it("<Esc> on an optional field behaves like an empty submit, not an abort", function()
     local captured_opts
     package.loaded["sandbox.core.usecases.containers.run_container"] = function(_engine, opts, cb)
