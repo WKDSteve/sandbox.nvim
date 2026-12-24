@@ -337,6 +337,23 @@ describe("bindings.usrcmds completion types", function()
     assert.are.same({ "nginx:latest", "alpine:3.20" }, types.IMAGE_ID.complete(""))
   end)
 
+  it("completes podman's images, one candidate per name, and an unnamed one by its id", function()
+    install({
+      images = {
+        { Id = "0123456789abcdef", Names = { "localhost/app:latest", "localhost/app:v2" } },
+        { Id = "fedcba9876543210" },
+      },
+    })
+
+    assert.are.same({ "localhost/app:latest", "localhost/app:v2", "fedcba987654" }, types.IMAGE_ID.complete(""))
+  end)
+
+  it("completes an image without a tag by its id, not as nginx:<none>", function()
+    install({ images = { { id = "i9", repository = "nginx", tag = "<none>" } } })
+
+    assert.are.same({ "i9" }, types.IMAGE_ID.complete(""))
+  end)
+
   it("completes volumes, networks and distros by name", function()
     install({
       volumes = { { name = "data" } },
