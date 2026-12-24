@@ -90,6 +90,12 @@ Informational, never an error. `wsl.exe` on `PATH` is what registers the
 `:Sandbox wsl` sub-namespace; its absence is the expected case on Linux and
 macOS. If a `wsl` subcommand you expect is not completing, this line says why.
 
+## terminal.nvim
+
+One line: whether terminal.nvim is there for `exec_target = "terminal"`. Without
+it `container exec` opens a split, which is also what the default does, so the
+line is information, never a warning.
+
 ## hover.nvim image preview
 
 The integration can be absent for three unrelated reasons, and none of them
