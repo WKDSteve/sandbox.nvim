@@ -1,6 +1,8 @@
 ---@module 'sandbox.adapters.wsl.exec_in_distro'
 ---@brief Opens an interactive shell or runs a command inside a WSL distro.
 
+local exec_target = require("sandbox.util.exec_target")
+
 local M = {}
 
 local unpack = table.unpack or unpack
@@ -30,7 +32,7 @@ function M.exec_in_distro(name, command)
     vim.fn.termopen(args)
   end
   -- After the start: a terminal job names its buffer term://..., a name set before it is lost.
-  api.nvim_buf_set_name(buf, "sandbox.nvim://wsl/" .. name)
+  api.nvim_buf_set_name(buf, exec_target.free_name("sandbox.nvim://wsl/" .. name))
   vim.bo[buf].bufhidden = "wipe"
   api.nvim_set_current_buf(buf)
   api.nvim_feedkeys(vim.api.nvim_replace_termcodes("i", true, false, true), "n", true)
