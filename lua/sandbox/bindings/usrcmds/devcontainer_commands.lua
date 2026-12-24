@@ -111,7 +111,7 @@ function M.build()
   end
 
   names.resolve(engine, workspace_dir, function(found)
-    if not found.old then
+    if not found.exists then
       if found.unreadable then
         notify.warn(whose_is(found.unreadable))
       end

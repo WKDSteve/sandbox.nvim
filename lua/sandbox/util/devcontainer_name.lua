@@ -155,10 +155,17 @@ local function read(result)
   return "unknown", text
 end
 
+---@internal
+---@param info table an inspected container
+---@return boolean
+local function is_running(info)
+  return info.State.Running == true or info.State.Status == "running"
+end
+
 ---@class Sandbox.Devcontainer.Found
 ---@field name string  the container of this project, or the name to create it under
----@field old? boolean  it exists under the name of before
----@field running? boolean  only with `old`
+---@field exists? boolean  a container of this name is there and is the project's
+---@field running? boolean  only with `exists`
 ---@field unreadable? string  a container of the old name exists and nobody can say whose it is: its name
 
 --- Find the project's container. Only asks the engine, never changes a container.
@@ -169,8 +176,13 @@ function M.resolve(engine, dir, on_done)
   local name, old = M.of(dir), M.old(dir)
   local inspect = require("sandbox.core.usecases.containers.inspect_container")
   inspect(engine, name, function(current)
+    local now = read(current)
+    if now == "container" then
+      on_done({ name = name, exists = true, running = is_running(current) })
+      return
+    end
     -- "unknown": the engine does not answer, which the command itself reports.
-    if read(current) ~= "none" then
+    if now == "unknown" then
       on_done({ name = name })
       return
     end
@@ -183,8 +195,7 @@ function M.resolve(engine, dir, on_done)
       local sources = kind == "container" and mounted(before) or {}
       for _, source in ipairs(sources) do
         if M.same_folder(source, dir) then
-          local state = before.State
-          on_done({ name = old, old = true, running = state.Running == true or state.Status == "running" })
+          on_done({ name = old, exists = true, running = is_running(before) })
           return
         end
       end

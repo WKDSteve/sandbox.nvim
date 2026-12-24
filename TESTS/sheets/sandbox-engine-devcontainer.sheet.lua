@@ -91,7 +91,16 @@ return {
     { input = "exit<CR>" },
     { lua = "vim.wait(300); _G.fresh()" },
 
-    { lua = [[_G.write(_G.json, { '{ "image": "--help" }' }); _G.clear()]], note = "an image that is an option" },
+    { lua = [[_G.set("podman", "c/" .. _G.name, _G.id("x") .. "|exited|alpine||"); _G.clear()]] },
+    { keys = ":Sandbox devcontainer build<CR>", note = "build again, the container is there and stopped" },
+    { wait = [[_G.noted("this folder already has the container " .. _G.name)]] },
+    { expect = [[_G.did({ { "podman", "start", _G.name } })]], note = "started; nothing pulled or built" },
+
+    {
+      lua = [[_G.set("podman", "c/" .. _G.name, nil)
+        _G.write(_G.json, { '{ "image": "--help" }' }); _G.clear()]],
+      note = "the container is gone; an image that is an option",
+    },
     { keys = ":Sandbox devcontainer build<CR>" },
     { wait = [[_G.noted("image must not start with '-'")]] },
     { expect = [[_G.did({})]], note = "nothing run" },
