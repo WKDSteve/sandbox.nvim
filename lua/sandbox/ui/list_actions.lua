@@ -475,6 +475,57 @@ function M.window_opts()
   return { split = opts.list_split, size = size }
 end
 
+---@type integer|nil the list buffer whose timer is running its refresh right now
+local ambient_buf = nil
+
+--- List buffers whose timed refresh has not been answered yet.
+---@type table<integer, true>
+local waiting = {}
+
+local asked = 0
+
+--- The newest question per list kind that has been answered.
+---@type table<string, integer>
+local answered = {}
+
+--- Wrap the callback of a list command: `fn` renders the answer of the engine.
+---
+--- * An answer that a later question of the same list has overtaken is dropped (two quick `R`, or `E` on a slow
+---   engine): the older rows would replace the newer ones.
+--- * The answer to a timed refresh (`setup_autorefresh`) is rendered from inside the list's own window, so the
+---   focus stays where the user works -- and not at all once that window is closed, which it would reopen.
+---@param kind string  # list kind, "containers"
+---@param fn fun(...)
+---@return fun(...)
+function M.on_answer(kind, fn)
+  asked = asked + 1
+  local mine, buf = asked, ambient_buf
+  if buf then
+    waiting[buf] = true
+  end
+
+  return function(...)
+    if buf then
+      waiting[buf] = nil
+    end
+    if (answered[kind] or 0) > mine then
+      return
+    end
+    answered[kind] = mine
+    if not buf then
+      fn(...)
+      return
+    end
+    local win = vim.api.nvim_buf_is_valid(buf) and vim.fn.win_findbuf(buf)[1]
+    if win then
+      local args = vim.F.pack_len(...)
+      vim.api.nvim_win_call(win, function()
+        fn(vim.F.unpack_len(args))
+      end)
+    end
+  end
+end
+
 --- Periodically re-run `refresh_fn` (e.g. `container_commands.list`) while
 --- `bufnr` is visible in a window, governed by `config.options.refresh_interval`
 --- (ms; nil/0 disables). Safe to call on every render since `open_named_scratch`
@@ -510,6 +561,7 @@ function M.setup_autorefresh(bufnr, refresh_fn)
       timer:stop()
       timer:close()
     end
+    waiting[bufnr] = nil
     if vim.api.nvim_buf_is_valid(bufnr) then
       vim.b[bufnr].sandbox_autorefresh_active = nil
     end
@@ -523,7 +575,16 @@ function M.setup_autorefresh(bufnr, refresh_fn)
         stop()
         return
       end
-      refresh_fn()
+      -- A slow engine: one question at a time, not one more process per tick.
+      if waiting[bufnr] then
+        return
+      end
+      ambient_buf = bufnr
+      local ok, err = pcall(refresh_fn)
+      ambient_buf = nil
+      if not ok then
+        error(err, 0)
+      end
     end)
   )
 
