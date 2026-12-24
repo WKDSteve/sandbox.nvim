@@ -52,6 +52,33 @@ function M.item_under_cursor(items, header_offset)
   return items[idx]
 end
 
+--- The engine whose answer is being rendered right now (`M.on_answer`); a list buffer remembers it.
+---@type string|nil
+local rendering = nil
+
+---@internal
+--- Whether the rows of `bufnr` belong to the active engine; says so when they do not.
+---
+--- A list outlives the switch to another engine (`E` or `:Sandbox engine set` while the new engine does not answer,
+--- a `:cd` into a project that pins one). Its rows name volumes, networks and images by name, and the other engine
+--- may well have a `data` of its own: `D` would remove that one.
+---@param bufnr integer
+---@return boolean
+local function engine_unchanged(bufnr)
+  local owner = vim.b[bufnr].sandbox_engine
+  if not owner then
+    return true
+  end
+  local active = require("sandbox").resolve_engine_name()
+  if active == owner then
+    return true
+  end
+  require("sandbox.notify").warn(
+    ("This list is from %s, the active engine is %s: refresh the list first"):format(owner, tostring(active))
+  )
+  return false
+end
+
 ---@class Sandbox.ListActions.Keymap
 ---@field lhs string|string[] the default key(s)
 ---@field desc string  # also the action's name, slugified ("logs (follow)" -> `logs_follow`)
@@ -176,6 +203,23 @@ function M.set_keymaps(bufnr, keys, items, header_offset, opts)
   opts = type(opts) == "table" and opts or {}
   local surface = opts.surface or "list"
   local keymap = require("lib.nvim.bindings.keymap")
+  if rendering then
+    vim.b[bufnr].sandbox_engine = rendering
+  end
+
+  -- The right-click menu calls `fn` itself, so the check belongs around it rather than into `row_action`.
+  keys = vim.tbl_map(function(k)
+    if k.no_item then
+      return k
+    end
+    return vim.tbl_extend("force", k, {
+      fn = function(item)
+        if engine_unchanged(bufnr) then
+          k.fn(item)
+        end
+      end,
+    })
+  end, keys)
 
   ---@param k Sandbox.ListActions.Keymap
   ---@return function
@@ -375,7 +419,9 @@ function M.set_visual_bulk_actions(bufnr, keys, items, header_offset, surface)
         require("sandbox.notify").warn("No items in selection")
         return
       end
-      k.fn(selected)
+      if engine_unchanged(bufnr) then
+        k.fn(selected)
+      end
     end
   end
 
@@ -422,7 +468,12 @@ function M.bulk_confirm_then(label, noun, items, ref, fn, shown_as)
   local question =
     string.format("%s %d %s%s?\n%s", label, #items, noun, #items > 1 and "s" or "", table.concat(shown, "\n"))
 
+  local list_buf = vim.api.nvim_get_current_buf()
   confirm.destructive(question, function()
+    -- `fn` asks for the active engine itself, and that may have changed while the question was open.
+    if vim.api.nvim_buf_is_valid(list_buf) and not engine_unchanged(list_buf) then
+      return
+    end
     local config = require("sandbox.config")
     local prev = config.options.confirm_destructive
     config.options.confirm_destructive = false
@@ -500,8 +551,18 @@ local answered = {}
 function M.on_answer(kind, fn)
   asked = asked + 1
   local mine, buf = asked, ambient_buf
+  local engine = require("sandbox").resolve_engine_name()
   if buf then
     waiting[buf] = true
+  end
+
+  local function render(...)
+    rendering = engine
+    local ok, err = pcall(fn, ...)
+    rendering = nil
+    if not ok then
+      error(err, 0)
+    end
   end
 
   return function(...)
@@ -513,14 +574,21 @@ function M.on_answer(kind, fn)
     end
     answered[kind] = mine
     if not buf then
-      fn(...)
+      render(...)
       return
     end
-    local win = vim.api.nvim_buf_is_valid(buf) and vim.fn.win_findbuf(buf)[1]
+    if not vim.api.nvim_buf_is_valid(buf) then
+      return
+    end
+    if kind == "images" and (engine == "podman") ~= (vim.b[buf].sandbox_engine == "podman") then
+      -- Podman's images have a buffer of their own: this answer is not for the list that asked.
+      return
+    end
+    local win = vim.fn.win_findbuf(buf)[1]
     if win then
       local args = vim.F.pack_len(...)
       vim.api.nvim_win_call(win, function()
-        fn(vim.F.unpack_len(args))
+        render(vim.F.unpack_len(args))
       end)
     end
   end

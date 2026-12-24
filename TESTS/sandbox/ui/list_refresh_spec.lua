@@ -150,3 +150,99 @@ describe("the answer of a list command", function()
     assert.are.same({ "new" }, shown())
   end)
 end)
+
+describe("a list of one engine after the switch to another", function()
+  after_each(function()
+    ui_reset.restore()
+    forget()
+  end)
+
+  --- @param keys string
+  local function press(keys)
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "x", false)
+  end
+
+  --- A list of docker's volumes on screen, podman active since.
+  local function stale_volumes()
+    install()
+    require("sandbox.bindings.usrcmds.volume_commands").list()
+    asked.list_volumes[1]({ { name = "data", driver = "local" }, { name = "cache", driver = "local" } })
+    vim.api.nvim_win_set_cursor(0, { 3, 0 })
+  end
+
+  it("does not remove the volume of the same name in the other engine", function()
+    stale_volumes()
+    active = "podman"
+    press("D")
+    assert.is_nil(asked.remove_volume)
+    assert.is_truthy(notices[#notices]:find("from docker, the active engine is podman", 1, true), notices[#notices])
+
+    active = "docker"
+    press("D")
+    assert.are.equal(1, #asked.remove_volume)
+  end)
+
+  it("does not remove a selection either", function()
+    stale_volumes()
+    active = "podman"
+    press("VjD")
+    assert.is_nil(asked.remove_volume)
+
+    active = "docker"
+    vim.api.nvim_win_set_cursor(0, { 3, 0 })
+    press("VjD")
+    assert.are.equal(2, #asked.remove_volume)
+  end)
+
+  it("does not stop a selection of containers", function()
+    install()
+    require("sandbox.bindings.usrcmds.container_commands").list()
+    asked.list_containers[1](containers({ "web", "db" }))
+    active = "podman"
+    press("ggVjx")
+    assert.is_nil(asked.stop_container)
+  end)
+
+  it("drops the batch when the engine changed while the question was open", function()
+    stale_volumes()
+    local answer
+    package.loaded["sandbox.util.confirm"] = {
+      destructive = function(_, on_confirm)
+        answer = on_confirm
+      end,
+    }
+    press("VjD")
+    package.loaded["sandbox.util.confirm"] = nil
+    active = "podman"
+    answer()
+    assert.is_nil(asked.remove_volume)
+  end)
+
+  it("acts again once the list was read from the new engine", function()
+    stale_volumes()
+    active = "podman"
+    require("sandbox.bindings.usrcmds.volume_commands").list()
+    asked.list_volumes[2]({ { name = "data", driver = "local" } })
+    vim.api.nvim_win_set_cursor(0, { 3, 0 })
+    press("D")
+    assert.are.equal(1, #asked.remove_volume)
+  end)
+
+  it("does not open podman's image list from the timer of docker's", function()
+    install(20)
+    require("sandbox.bindings.usrcmds.image_commands").list()
+    asked.list_images[1]({ { id = "i1", repository = "nginx", tag = "latest" } })
+    local windows = #vim.api.nvim_list_wins()
+    active = "podman"
+    vim.wait(5000, function()
+      return #asked.list_images >= 2
+    end, 5)
+    -- a question asked just before the switch may still be docker's
+    asked.list_images[2]({ { id = "i1", repository = "nginx", tag = "latest" } })
+    vim.wait(5000, function()
+      return #asked.list_images >= 3
+    end, 5)
+    asked.list_images[3]({ { Id = "i1", Names = { "docker.io/library/nginx:latest" }, Size = 1 } })
+    assert.are.equal(windows, #vim.api.nvim_list_wins())
+  end)
+end)
