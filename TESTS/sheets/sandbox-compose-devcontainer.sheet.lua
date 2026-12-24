@@ -113,7 +113,7 @@ return {
     },
     { lua = "_G.fresh()" },
     { keys = ":Sandbox devcontainer attach<CR>" },
-    { wait = [[_G.only_call("docker exec -it sandbox-devcontainer-my_proj sh", "term")]] },
+    { wait = [[_G.only_call("docker exec -it -w /workspace sandbox-devcontainer-my_proj sh", "term")]] },
     { lua = "_G.fresh()" },
     { keys = ":Sandbox devcontainer lazygit<CR>", note = "gitsuite.nvim is not on this runtimepath" },
     { wait = [[_G.noted("gitsuite.nvim is not installed -- install")]] },

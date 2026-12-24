@@ -35,7 +35,8 @@ forms and `${localEnv:NAME}` / `${localEnv:NAME:default}` are filled in; any
 other variable is passed on as written.
 
 `attach` opens a shell in the running devcontainer for the project detected
-in the current cwd.
+in the current cwd, in the folder the project is mounted at (`workspaceFolder`,
+else `/workspaces/<basename>`).
 
 `lazygit` opens [gitsuite.nvim](https://github.com/WKDSteve/gitsuite.nvim)'s
 lazygit float for the devcontainer's `workspace_dir` -- the HOST directory

@@ -101,7 +101,8 @@ function M.build()
   end)
 end
 
---- Exec a shell into the running devcontainer for the project in cwd.
+--- Exec a shell into the running devcontainer for the project in cwd, in the folder the project is mounted at: the
+--- image's own working directory is another one (`/` for most base images).
 function M.attach()
   local config, path = load_devcontainer_config()
   if not config or not path then
@@ -120,7 +121,9 @@ function M.attach()
   local workspace_dir = devcontainer_file.workspace_dir(path)
   local name = container_name_for(workspace_dir)
 
-  require("sandbox.bindings.usrcmds.container_commands").exec(name)
+  local _, workspace_folder = require("sandbox.util.devcontainer_vars").of(config, workspace_dir)
+
+  require("sandbox.bindings.usrcmds.container_commands").exec(name, nil, workspace_folder)
 end
 
 --- Open gitsuite.nvim's lazygit float for the devcontainer's workspace (GS-27)

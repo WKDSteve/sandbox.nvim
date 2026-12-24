@@ -605,7 +605,23 @@ describe("usrcmds devcontainer_commands", function()
 
     H.mod.attach()
 
-    assert.are.same({ "sandbox-devcontainer-My_Project" }, H.exec_calls[1])
+    assert.are.equal("sandbox-devcontainer-My_Project", H.exec_calls[1][1])
+  end)
+
+  -- `docker exec` starts in the image's working directory, `/` for most base images: the shell opened outside the
+  -- project that build had mounted.
+  it("attaches in the folder the workspace is mounted at", function()
+    for folder, config in pairs({
+      ["/workspaces/My Project"] = { image = "alpine" },
+      ["/workspace"] = { image = "alpine", workspaceFolder = "/workspace" },
+      ["/src/My Project"] = { image = "alpine", workspaceFolder = "/src/${localWorkspaceFolderBasename}" },
+    }) do
+      local H = load_devcontainer({ path = "/proj/.devcontainer/devcontainer.json", config = config })
+
+      H.mod.attach()
+
+      assert.are.equal(folder, H.exec_calls[1][3])
+    end
   end)
 
   it("refuses to guess a container for a compose-based devcontainer, and says what to do", function()
