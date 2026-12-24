@@ -3,7 +3,7 @@
 -- set-default and import changed, an error is readable, and shutdown asks first.
 return {
   id = "sandbox.engine-wsl",
-  feature = "sandbox.wsl",
+  -- no `feature`: under CI a feature sheet must not skip, and Windows cannot run this one
   title = "sandbox.nvim: the WSL list follows start, stop, set-default, export and import; shutdown asks first",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 140 } },

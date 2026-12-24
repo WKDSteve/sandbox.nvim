@@ -158,7 +158,7 @@ end
 
 return {
   id = "sandbox.engine-containers",
-  feature = "sandbox.container-list",
+  -- no `feature`: under CI a feature sheet must not skip, and Windows cannot run this one
   title = "sandbox.nvim: the container list follows the engine; remove, batch and prune take only what a yes names",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 140 } },

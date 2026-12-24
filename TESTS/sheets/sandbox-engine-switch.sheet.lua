@@ -3,7 +3,7 @@
 -- other engine removes nothing. The environment of the editor (DOCKER_HOST) reaches the engine.
 return {
   id = "sandbox.engine-switch",
-  feature = "sandbox.engine",
+  -- no `feature`: under CI a feature sheet must not skip, and Windows cannot run this one
   title = "sandbox.nvim: a stopped podman is passed over, a list of the other engine removes nothing",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 140 } },

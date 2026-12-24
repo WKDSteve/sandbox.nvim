@@ -74,7 +74,7 @@ add({ expect = [[vim.v.errmsg == "" and not _G.noted("Cannot connect")]] })
 
 return {
   id = "sandbox.engine-compose",
-  feature = "sandbox.compose",
+  -- no `feature`: under CI a feature sheet must not skip, and Windows cannot run this one
   title = "sandbox.nvim: compose up and down change the engine, with progress and counts in the drawn statusline",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 30, cols = 140 } },

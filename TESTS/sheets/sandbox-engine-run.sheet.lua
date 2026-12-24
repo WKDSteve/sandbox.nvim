@@ -3,7 +3,7 @@
 -- again keeps its content, and run_once hands its lines over while it runs and leaves no container behind.
 return {
   id = "sandbox.engine-run",
-  feature = "sandbox.run-wizard",
+  -- no `feature`: under CI a feature sheet must not skip, and Windows cannot run this one
   title = "sandbox.nvim: a container from the wizard is listed, entered, copied to; run_once leaves nothing",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 140 } },

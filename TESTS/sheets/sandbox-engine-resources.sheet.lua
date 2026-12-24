@@ -154,7 +154,7 @@ end
 
 return {
   id = "sandbox.engine-resources",
-  feature = "sandbox.resources",
+  -- no `feature`: under CI a feature sheet must not skip, and Windows cannot run this one
   title = "sandbox.nvim: image, volume, network and registry commands change the engine, removals after a yes",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 140 } },

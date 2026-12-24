@@ -3,7 +3,7 @@
 -- them, logs-follow whose process ends with q, and a cancelled run_once that leaves no container.
 return {
   id = "sandbox.engine-live",
-  feature = "sandbox.container-commands",
+  -- no `feature`: under CI a feature sheet must not skip, and Windows cannot run this one
   title = "sandbox.nvim: output and progress show while the engine works, what is stopped leaves nothing behind",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 160 } },

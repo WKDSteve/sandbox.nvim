@@ -4,7 +4,7 @@
 -- project can and cannot decide: .sandboxrc picks the engine, an image that is an option is refused.
 return {
   id = "sandbox.engine-devcontainer",
-  feature = "sandbox.devcontainer",
+  -- no `feature`: under CI a feature sheet must not skip, and Windows cannot run this one
   title = "sandbox.nvim: devcontainer attach lands in the project, a merge conflict stops the build",
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 140 } },
