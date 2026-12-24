@@ -26,6 +26,24 @@ local function safe_string(v)
   return v
 end
 
+---@internal
+--- Fill in the variables a devcontainer.json may use: `${localWorkspaceFolder}`, `${containerWorkspaceFolder}`, their
+--- `...Basename` forms and `${localEnv:NAME}` / `${localEnv:NAME:default}`. Any other one is left as written.
+--- @param text string
+--- @param vars table<string, string>
+--- @return string
+local function substitute(text, vars)
+  return (
+    text:gsub("%${([^}]*)}", function(var)
+      local env, default = var:match("^localEnv:([^:]+):?(.*)$")
+      if env then
+        return vim.env[env] or default
+      end
+      return vars[var] -- nil keeps the text
+    end)
+  )
+end
+
 --- @param engine table active ContainerEngine
 --- @param compose_engine table active ComposeEngine
 --- @param engine_name string "docker"|"podman"|"nerdctl" (raw CLI binary name)
@@ -43,12 +61,23 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
 
   config_dir = config_dir or (workspace_dir .. "/.devcontainer")
 
+  local vars = {
+    localWorkspaceFolder = workspace_dir,
+    localWorkspaceFolderBasename = vim.fs.basename(workspace_dir),
+  }
+  --- @param v any
+  --- @return string|nil
+  local function text_of(v)
+    local text = safe_string(v)
+    return text and substitute(text, vars)
+  end
+
   if config.dockerComposeFile then
     local file = config.dockerComposeFile
     if type(file) == "table" then
       file = file[1]
     end
-    file = safe_string(file)
+    file = text_of(file)
     if not file then
       on_done(false, "devcontainer.json: dockerComposeFile must be a string (or array of strings)")
       return
@@ -57,7 +86,9 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
     return
   end
 
-  local workspace_folder = safe_string(config.workspaceFolder) or ("/workspaces/" .. vim.fs.basename(workspace_dir))
+  local workspace_folder = text_of(config.workspaceFolder) or ("/workspaces/" .. vim.fs.basename(workspace_dir))
+  vars.containerWorkspaceFolder = workspace_folder
+  vars.containerWorkspaceFolderBasename = vim.fs.basename(workspace_folder)
 
   local function run(image)
     local ports = {}
@@ -71,7 +102,7 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
     local env = {}
     for k, v in pairs(type(config.containerEnv) == "table" and config.containerEnv or {}) do
       if v ~= vim.NIL then
-        env[#env + 1] = k .. "=" .. tostring(v)
+        env[#env + 1] = k .. "=" .. substitute(tostring(v), vars)
       end
     end
 
@@ -86,12 +117,12 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
   end
 
   local build = type(config.build) == "table" and config.build or nil
-  local dockerfile_name = build and safe_string(build.dockerfile) or nil
+  local dockerfile_name = build and text_of(build.dockerfile) or nil
 
   if build and build.dockerfile and not dockerfile_name then
     on_done(false, "devcontainer.json: build.dockerfile must be a string")
   elseif dockerfile_name then
-    local build_context = safe_string(build.context) or "."
+    local build_context = text_of(build.context) or "."
     -- Both are relative to the devcontainer.json, the Dockerfile not to the
     -- context: `"context": ".."` with the Dockerfile beside the json is common.
     local context = config_dir .. "/" .. build_context
@@ -107,7 +138,7 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
       end
     )
   elseif config.image then
-    local image = safe_string(config.image)
+    local image = text_of(config.image)
     if not image then
       on_done(false, "devcontainer.json: image must be a string")
       return
