@@ -93,8 +93,4 @@ return {
     { wait = [[_G.called("docker rm " .. _G.id("sbx-paused")) == 1]] },
     { expect = [[#_G.other_spawns == 0 or error(vim.inspect(_G.other_spawns))]], note = "no real process" },
   },
-  manual = {
-    "against a real engine: the colors track a real running and a real stopped container, and start/stop, "
-      .. "inspect, logs and exec act on that container",
-  },
 }

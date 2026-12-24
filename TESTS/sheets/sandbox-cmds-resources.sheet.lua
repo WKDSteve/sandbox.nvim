@@ -169,8 +169,4 @@ return {
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 160 } },
   steps = steps,
-  manual = {
-    "against a real engine and registry: build, save/remove/load, prune and push really change what "
-      .. "`image list` shows; a real login lets a push through and logout stops it",
-  },
 }

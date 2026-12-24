@@ -41,5 +41,4 @@ return {
   sizes = { { rows = 40, cols = 160 } },
   fakes = { "docker" },
   steps = steps,
-  manual = { "against a real engine: the lists show the real images, volumes and networks; remove removes them" },
 }

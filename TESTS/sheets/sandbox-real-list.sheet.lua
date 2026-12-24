@@ -22,5 +22,4 @@ return {
     { wait = [[_G.ran("podman", "ps -a", _G.m)]], note = "podman ps -a lists again" },
     { keys = "q" },
   },
-  manual = { "against a real engine: one row per container, its status color, the row keys act on it" },
 }

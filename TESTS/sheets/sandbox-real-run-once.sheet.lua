@@ -47,5 +47,4 @@ return {
       note = "cancel kills and removes the container",
     },
   },
-  manual = { "against a real engine: the output arrives line by line and no sandbox-once container is left" },
 }

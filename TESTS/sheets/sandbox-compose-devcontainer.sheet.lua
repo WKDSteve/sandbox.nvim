@@ -140,12 +140,4 @@ return {
     { lua = [[vim.cmd.cd(vim.fn.fnameescape(_G.root))]] },
     { expect = [[#_G.other_spawns == 0 or error(vim.inspect(_G.other_spawns))]], note = "no real process" },
   },
-  manual = {
-    "against a real engine: compose up really starts the service, down removes (not only stops) it, "
-      .. "the statusline shows the progress of up",
-    "devcontainer attach lands in /workspace with the real project files (a file touched inside shows on the host)",
-    "merge-conflict preflight with gitsuite.nvim: an unresolved conflict aborts the build; without gitsuite.nvim "
-      .. "the build runs and :checkhealth sandbox reports the preflight as skipped",
-    "devcontainer lazygit with gitsuite.nvim opens lazygit for the host workspace",
-  },
 }

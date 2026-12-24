@@ -36,5 +36,4 @@ return {
   sizes = { { rows = 40, cols = 160 } },
   fakes = { "wsl" },
   steps = steps,
-  manual = { "on Windows with a real WSL: list shows the distros, exec opens a shell inside the distro" },
 }

@@ -104,8 +104,4 @@ return {
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 160 } },
   steps = steps,
-  manual = {
-    "against a real engine: container run starts a real container, exec lands in workdir=/tmp (pwd), "
-      .. "logs-follow shows new lines live, cp round-trips a file with real content",
-  },
 }

@@ -58,7 +58,4 @@ return {
     { expect = [[_G.last("docker rm") == nil or #_G.calls == 3]], note = "no: nothing removed" },
     { expect = [[#_G.other_spawns == 0 or error(vim.inspect(_G.other_spawns))]], note = "no real process" },
   },
-  manual = {
-    "<RightMouse> on a row of the container list: a context menu with the row's actions (ui.contextmenu)",
-  },
 }

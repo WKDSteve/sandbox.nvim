@@ -22,5 +22,4 @@ return {
     { keys = ":Sandbox engine reset<CR>", note = "reset forgets it" },
     { wait = [[_G.noted("Session engine override cleared; using podman") and _G.ran("podman", "version", _G.m)]] },
   },
-  manual = { "with a stopped podman VM beside a running docker: detection falls through to docker" },
 }

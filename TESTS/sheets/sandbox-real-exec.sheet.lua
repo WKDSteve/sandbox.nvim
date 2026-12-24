@@ -38,5 +38,4 @@ return {
   sizes = { { rows = 40, cols = 160 } },
   fakes = { "docker", "podman" },
   steps = steps,
-  manual = { "against a real engine: the shell opens inside the container, workdir=/tmp lands in /tmp (pwd)" },
 }

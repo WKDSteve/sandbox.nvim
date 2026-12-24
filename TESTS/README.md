@@ -78,6 +78,11 @@ runs the real runner against a trivial command (that runner is the module under
 test), and `engine_utils_spec` fakes only the probe, never `vim.fn.executable`'s
 own lookup.
 
+The test sheets (`TESTS/sheets/`) have three child editors: `_helpers.lua` replaces the runners inside the editor,
+`_real.lua` starts silent recording stand-ins for real, and `_engine.lua` puts `_engine.sh` on the PATH as `docker`,
+`podman`, `nerdctl` and `wsl`: a script that keeps containers, images and logins in a temp folder and records argv, cwd
+and environment, so a sheet can check on the screen what a command changed. `sandbox-live-*` need a real Podman.
+
 ## Coverage
 
 ### Covered
