@@ -75,7 +75,7 @@ local function progress_label(cmd)
     return vim.trim(verb)
   end
   if #subject > 40 then
-    subject = subject:sub(1, 39) .. "…"
+    subject = subject:sub(1, 39 + vim.str_utf_start(subject, 40)) .. "…"
   end
   return vim.trim(verb .. " " .. subject)
 end

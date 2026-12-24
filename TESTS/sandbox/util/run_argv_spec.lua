@@ -194,3 +194,33 @@ describe("util.run_argv", function()
     end)
   end)
 end)
+
+describe("util.run_argv: the label of the progress indicator", function()
+  it("cuts a long subject between two characters", function()
+    local saved = { progress = package.loaded["lib.nvim.progress"], run = package.loaded["sandbox.util.run_argv"] }
+    local real_system = vim.system
+    local text
+    package.loaded["lib.nvim.progress"] = {
+      create = function()
+        return {
+          update = function(_, opts)
+            text = opts.text
+          end,
+          on_cancel = function() end,
+        }
+      end,
+    }
+    package.loaded["sandbox.util.run_argv"] = nil
+    vim.system = function()
+      return { kill = function() end }
+    end
+    local ok, err = pcall(function()
+      require("sandbox.util.run_argv").run_async_captured({ "docker", "cp", string.rep("ä", 30) }, function() end)
+    end)
+    vim.system = real_system
+    package.loaded["lib.nvim.progress"], package.loaded["sandbox.util.run_argv"] = saved.progress, saved.run
+    assert(ok, err)
+
+    assert.are.equal("docker cp " .. string.rep("ä", 19) .. "…", text)
+  end)
+end)
