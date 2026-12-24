@@ -205,6 +205,22 @@ describe("core.usecases.devcontainer.build", function()
       assert.is_nil(engine_log.run_container)
     end)
 
+    it("tags the image in lower case and leaves the container its name", function()
+      for name, tag in pairs({
+        ["sandbox-devcontainer-My_Project"] = "sandbox-devcontainer-my_project",
+        ["sandbox-devcontainer-_App_"] = "sandbox-devcontainer-app",
+        ["sandbox-devcontainer-my-app_v1.2"] = "sandbox-devcontainer-my-app_v1.2",
+      }) do
+        local build, run_state = load_usecase({ ok = true, output = "" })
+        local engine, engine_log = fake_engine()
+        build(engine, fake_compose(), "docker", { build = { dockerfile = "D" } }, WORKSPACE, name, function() end)
+
+        assert.are.equal(tag, run_state.calls[1].cmd[6])
+        assert.are.equal(tag, engine_log.run_container.image)
+        assert.are.equal(name, engine_log.run_container.name)
+      end
+    end)
+
     it("runs the tag it just built, not the image key", function()
       local build = load_usecase({ ok = true, output = "" })
       local engine, engine_log = fake_engine()

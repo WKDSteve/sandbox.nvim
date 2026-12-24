@@ -44,6 +44,15 @@ local function substitute(text, vars)
   )
 end
 
+---@internal
+--- The tag for the image of the container `name`. The name comes from a directory, and an image name is stricter than a
+--- container's: lower case only, no separator at its end and no mixed run of them (`x-My_App_` gives `x-my_app`).
+--- @param name string
+--- @return string
+local function image_tag_for(name)
+  return (name:lower():gsub("[_.-][_.-]+", "-"):gsub("[_.-]+$", ""))
+end
+
 --- @param engine table active ContainerEngine
 --- @param compose_engine table active ComposeEngine
 --- @param engine_name string "docker"|"podman"|"nerdctl" (raw CLI binary name)
@@ -127,16 +136,14 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
     -- context: `"context": ".."` with the Dockerfile beside the json is common.
     local context = config_dir .. "/" .. build_context
     local dockerfile = config_dir .. "/" .. dockerfile_name
-    run_argv.run_async_captured(
-      { engine_name, "build", "-f", dockerfile, "-t", container_name, context },
-      function(ok, output)
-        if not ok then
-          on_done(false, output)
-          return
-        end
-        run(container_name)
+    local tag = image_tag_for(container_name)
+    run_argv.run_async_captured({ engine_name, "build", "-f", dockerfile, "-t", tag, context }, function(ok, output)
+      if not ok then
+        on_done(false, output)
+        return
       end
-    )
+      run(tag)
+    end)
   elseif config.image then
     local image = text_of(config.image)
     if not image then
