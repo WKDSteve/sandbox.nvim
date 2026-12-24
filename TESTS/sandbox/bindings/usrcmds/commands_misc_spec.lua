@@ -452,6 +452,25 @@ describe("usrcmds devcontainer_commands", function()
     assert.is_function(args[7])
   end)
 
+  it("builds with the engine it starts the container on, also when the engine is switched meanwhile", function()
+    local H = load_devcontainer({ path = "/proj/.devcontainer/devcontainer.json", config = { image = "alpine" } })
+    local saved = package.loaded["gitsuite.features.conflict"]
+    local answer
+    package.loaded["gitsuite.features.conflict"] = {
+      list = function(on_done)
+        answer = on_done
+      end,
+    }
+    H.mod.build()
+    package.loaded["gitsuite.features.conflict"] = saved
+    package.loaded["sandbox"].resolve_engine_name = function()
+      return "podman"
+    end
+    answer(0)
+
+    assert.are.equal("docker", H.build_calls[1][3])
+  end)
+
   it("keeps dots, dashes and underscores in the derived name", function()
     local H = load_devcontainer({
       path = "/proj/.devcontainer/devcontainer.json",
