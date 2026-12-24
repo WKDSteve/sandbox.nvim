@@ -112,7 +112,7 @@ lua require("sandbox").setup()
 
 ```vim
 :checkhealth sandbox
-:Sandbox containers
+:Sandbox container list
 ```
 
 `:checkhealth sandbox` reports which engine is in use, why that one, and
