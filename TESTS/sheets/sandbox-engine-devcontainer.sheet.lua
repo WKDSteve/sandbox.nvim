@@ -19,7 +19,8 @@ return {
         _G.write(_G.json, { '{ "image": "alpine", "workspaceFolder": "/workspace" }' })
         _G.write(_G.work .. "/.sandboxrc", { "engine = podman" })
         _G.write(_G.work .. "/code.txt", { "<<<<<<< HEAD", "a", "=======", "b", ">>>>>>> other" })
-        _G.name = require("sandbox.util.devcontainer_name").of(_G.work)
+        _G.of = require("sandbox.util.devcontainer_name").of
+        _G.name = _G.of(_G.work)
         -- what was done, without the questions which container is the project's
         local acts = _G.acts
         function _G.acts()
@@ -33,6 +34,17 @@ return {
     { lua = "_G.fresh()" },
     { keys = ":Sandbox devcontainer lazygit<CR>" },
     { wait = [[_G.on_screen("gitsuite.nvim is not installed")]] },
+    {
+      lua = [[_G.plain = _G.tempdir() .. "/plain"
+        _G.write(_G.plain .. "/.devcontainer.json", { '{ "image": "alpine" }' })
+        _G.write(_G.plain .. "/.sandboxrc", { "engine = podman" })
+        _G.write(_G.plain .. "/code.txt", { "<<<<<<< HEAD" })
+        vim.cmd.cd(_G.plain)]],
+      note = "without gitsuite.nvim nobody looks for conflicts",
+    },
+    { keys = ":Sandbox devcontainer build<CR>" },
+    { wait = [[_G.is("podman", _G.of(_G.plain)) == "running"]], note = "the build goes on" },
+    { lua = [[vim.cmd.cd(vim.fn.fnameescape(_G.work))]] },
 
     {
       lua = [[local gitsuite = _G.tempdir()
@@ -61,7 +73,7 @@ return {
 
     { lua = [[_G.write(_G.work .. "/code.txt", { "resolved" })]] },
     { keys = ":Sandbox devcontainer build<CR>" },
-    { wait = [[_G.noted("Devcontainer ready")]] },
+    { wait = [[_G.is("podman", _G.name) == "running"]] },
     {
       expect = [[_G.did({
         { "podman", "pull", "alpine" },
@@ -92,7 +104,6 @@ return {
           _G.write(_G.base .. "/" .. dir .. "/app/.devcontainer.json", { '{ "image": "alpine" }' })
         end
         _G.one, _G.two = _G.base .. "/one/app", _G.base .. "/two/app"
-        _G.of = require("sandbox.util.devcontainer_name").of
         _G.set("docker", "c/sandbox-devcontainer-app", "feed01|exited|alpine|" .. _G.one .. "|/workspaces/app")
         assert(vim.uv.fs_symlink(_G.one, _G.base .. "/link"))
         vim.cmd.cd(_G.base .. "/link")

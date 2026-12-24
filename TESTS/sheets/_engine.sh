@@ -116,6 +116,7 @@ start | restart | unpause | stop | kill | pause)
   find_c "$1"
   case "$verb" in stop | kill) state=exited ;; pause) state=paused ;; *) state=running ;; esac
   put_c "$c"
+  [ "$verb" = kill ] && [ -s "$D/$c.pid" ] && kill "$(cat "$D/$c.pid")" 2>/dev/null # what runs in it ends with it
   echo "$1"
   ;;
 rm)
@@ -149,7 +150,9 @@ run)
   put_c "$name"
   mkdir -p "$D/root/$name/tmp"
   if [ -n "$gone" ]; then # attached: the command runs here, the container goes with it
-    "$@"
+    "$@" &
+    echo $! >"$D/$name.pid"
+    wait $!
     code=$?
     drop_c "$name"
     exit $code
@@ -216,7 +219,17 @@ images)
   ;;
 pull)
   case "$1" in --help) echo "Usage: $me pull [OPTIONS] NAME"; exit 0 ;; -*) die "unknown flag: $1" 125 ;; esac
+  echo "Pulling from library/$1"
+  [ -s "$D/slow" ] && sleep "$(cat "$D/slow")"
   put_i "$(new_id "$1")" "$1" 7.8MB
+  echo "Status: Downloaded newer image for $1"
+  ;;
+logs)
+  case "$1" in -f | --follow) shift ;; *) die "the stand-in only follows logs" ;; esac
+  find_c "$1"
+  echo $$ >"$D/follow.pid"
+  n=0
+  while :; do n=$((n + 1)); echo "tick $n"; sleep 0.2; done
   ;;
 tag) find_i "$1" || die "No such image: $1"; put_i "$iid" "$2" "$size" ;;
 rmi) find_i "$1" || die "No such image: $1"; drop_i "$f"; echo "Untagged: $1" ;;
