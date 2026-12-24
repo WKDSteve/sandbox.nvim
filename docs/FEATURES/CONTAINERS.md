@@ -127,6 +127,12 @@ belongs instead of at the image's default directory:
 :Sandbox container exec-once web workdir=/srv ls -la
 ```
 
+Quotes keep an argument with blanks together, in every subcommand:
+
+```vim
+:Sandbox container exec-once web sh -c "ls /srv | wc -l"
+```
+
 `workdir=` rather than a positional: every token after the id is part of the
 command that runs *inside* the container, so a positional could not be told
 apart from the command itself.
