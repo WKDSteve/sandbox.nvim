@@ -3,6 +3,7 @@
 --- keymaps to act on the image under the cursor (see `?` inside the buffer).
 
 local list_actions = require("sandbox.ui.list_actions")
+local image_ref = require("sandbox.util.image_ref")
 --- @param images table[]
 return function(images)
   images = require("sandbox.util.podman_image_rows")(images)
@@ -56,10 +57,7 @@ return function(images)
   ---@param img table
   local function ref(img)
     local repo, tag = repo_tag(img)
-    if repo ~= "<none>" then
-      return repo .. ":" .. tag
-    end
-    return img.Id
+    return image_ref(repo, tag, img.Id)
   end
 
   list_actions.set_keymaps(bufnr, {
