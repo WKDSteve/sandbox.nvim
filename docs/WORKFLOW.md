@@ -97,7 +97,8 @@ would change, and `:Sandbox engine set podman` meant leaving the buffer, typing
 the command and reopening. `E` cycles from inside the view and re-renders —
 which is the part that matters, since a list belongs to the engine that
 produced it and stale rows after a switch would be worse than no key. The cycle
-order is declared, so it lands in the same place every time.
+order is declared, so it lands in the same place every time, and engines that
+are not installed are passed over.
 
 ## `workdir=` goes before the container id
 

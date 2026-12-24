@@ -290,6 +290,9 @@ describe("usrcmds engine_commands", function()
       forget = function()
         forgotten = forgotten + 1
       end,
+      is_executable = function(name)
+        return not (opts and opts.installed) or vim.tbl_contains(opts.installed, name)
+      end,
     }
     package.loaded["sandbox.util.project_config"] = {
       read_engine_override = function()
@@ -352,6 +355,44 @@ describe("usrcmds engine_commands", function()
     end
 
     assert.are.equal("podman", H.mod.cycle())
+  end)
+
+  it("passes over an engine that is not installed", function()
+    local H = load_engine_cmds({ installed = { "docker", "nerdctl" } })
+    package.loaded["sandbox"].resolve_engine_name = function()
+      return vim.g.sandbox_engine or "docker"
+    end
+
+    assert.are.same({ "nerdctl", true }, { H.mod.cycle() })
+    assert.are.equal("nerdctl", vim.g.sandbox_engine)
+    assert.are.same({ "docker", true }, { H.mod.cycle() })
+  end)
+
+  it("says so and changes nothing when the active engine is the only one installed", function()
+    local H = load_engine_cmds({ installed = { "docker" } })
+
+    assert.are.same({ "docker", false }, { H.mod.cycle() })
+
+    assert.is_nil(vim.g.sandbox_engine)
+    assert.are.equal(1, #H.notices)
+    assert.is_truthy(notice_of(H, "info").msg:find("only docker is installed", 1, true))
+  end)
+
+  it("says so and changes nothing when no engine is installed", function()
+    local H = load_engine_cmds({ installed = {} })
+
+    assert.is_false((select(2, H.mod.cycle())))
+
+    assert.is_nil(vim.g.sandbox_engine)
+    assert.are.equal(1, #H.notices)
+    assert.is_truthy(notice_of(H, "warn").msg:find("none of docker, podman, nerdctl", 1, true))
+  end)
+
+  it("moves from an engine that is not installed to the only one that is", function()
+    local H = load_engine_cmds({ installed = { "podman" } })
+
+    assert.are.same({ "podman", true }, { H.mod.cycle() })
+    assert.are.equal("podman", vim.g.sandbox_engine)
   end)
 
   it("clears the override and forgets the liveness probes", function()

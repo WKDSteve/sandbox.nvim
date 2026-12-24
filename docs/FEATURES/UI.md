@@ -30,7 +30,9 @@ list belongs to the engine that produced it, so leaving stale rows on screen
 after switching would be worse than not offering the key.
 
 The cycle order is a declared list, not `pairs` over the valid-engines set —
-cycling has to land in the same place every time.
+cycling has to land in the same place every time. An engine whose CLI is not
+on `PATH` is passed over; when there is no other one, `E` says so and leaves
+engine and list as they are.
 
 **`f`** filters the list. `/` is Vim's own buffer search: it finds a line and
 leaves every other one on screen. `f` narrows to matching entries and matches

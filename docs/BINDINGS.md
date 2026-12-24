@@ -207,7 +207,8 @@ irreversible. Capped at ten with an "… and N more" tail, because a prompt
 that scrolls is no better than no list.
 
 **Engine switch (`E`)** cycles docker → podman → nerdctl for the session and
-re-renders the list. Reaching `:Sandbox engine set podman` previously meant
+re-renders the list. Engines that are not installed are passed over; with no
+other one to go to, it says so and changes nothing. Reaching `:Sandbox engine set podman` previously meant
 leaving the buffer, typing the command and re-opening — three steps for
 something you decide while looking at the very list that would change.
 

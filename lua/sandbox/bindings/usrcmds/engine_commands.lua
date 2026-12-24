@@ -28,13 +28,17 @@ end
 ---@type string[]
 M.ENGINES = { "docker", "podman", "nerdctl" }
 
---- Advance to the next engine in the cycle.
+--- Advance to the next engine of the cycle that is installed.
+---
+--- An engine whose CLI is not on PATH is passed over: switching to it only led to a list that fails. With no other one
+--- to go to, the active engine stays and a notice says why.
 ---
 --- This is what the list views bind: reaching `:Sandbox engine set podman`
 --- from a container list meant leaving the list, typing the command and
 --- opening the list again, which is three steps for a thing you do while
 --- looking at the very buffer that would change.
----@return string name  the engine now active
+---@return string|nil name  the engine now active
+---@return boolean changed  false when there was nothing to switch to
 function M.cycle()
   local current = require("sandbox").resolve_engine_name()
   local idx = 1
@@ -44,9 +48,21 @@ function M.cycle()
       break
     end
   end
-  local next_name = M.ENGINES[(idx % #M.ENGINES) + 1]
-  M.set(next_name)
-  return next_name
+  local is_executable = require("sandbox.engine_utils").is_executable
+  for step = 1, #M.ENGINES do
+    local name = M.ENGINES[(idx + step - 1) % #M.ENGINES + 1]
+    if name ~= current and is_executable(name) then
+      M.set(name)
+      return name, true
+    end
+  end
+
+  if current and is_executable(current) then
+    notify.info("No other engine to switch to: only " .. current .. " is installed")
+  else
+    notify.warn("No engine to switch to: none of " .. table.concat(M.ENGINES, ", ") .. " is installed")
+  end
+  return current, false
 end
 
 --- Clear the session-level override, falling back to .sandboxrc/config.
