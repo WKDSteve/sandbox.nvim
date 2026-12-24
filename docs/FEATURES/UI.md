@@ -86,8 +86,8 @@ to show continuously.
 It is called on every redraw, so it never blocks: it hands back the cached
 text immediately and, once that text is older than `opts.status_cache_ttl_ms`,
 kicks off a background refresh whose result lands in the cache for the next
-redraw. Any failure — daemon down, no engine configured — becomes `""` rather
-than an error. A plain string with no hard dependency on any statusline plugin;
+redraw. A failure is never an error: a daemon that does not answer leaves the
+bare engine name, and no engine at all gives `""`. A plain string with no hard dependency on any statusline plugin;
 `lualine_component` is an alias of `status`, there so a lualine section can
 name it directly.
 - **Module:** `sandbox/statusline.lua` (`M.status`, `M.lualine_component`)
