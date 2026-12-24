@@ -157,4 +157,40 @@ describe("util.run_argv", function()
       assert.equals(0, #statusline.active())
     end)
   end)
+
+  -- libuv: code 0 plus the signal. The output so far is there, so only the signal tells it from success.
+  describe("a process ended by a signal @spawn", function()
+    if vim.fn.has("win32") == 1 then
+      return
+    end
+    local argv = { "sh", "-c", "echo half; kill -9 $$" }
+
+    it("is a failure for the blocking runner", function()
+      local ok, out = run_argv.run_blocking_captured(argv)
+      assert.is_false(ok)
+      assert.equals("half\n", out)
+    end)
+
+    it("is a failure with code 128 + signal for the async runner", function()
+      local got
+      run_argv.run_async_captured(argv, function(ok, _, code)
+        got = { ok, code }
+      end, { progress = false })
+      vim.wait(5000, function()
+        return got ~= nil
+      end, 10)
+      assert.same({ false, 137 }, got)
+    end)
+
+    it("does not end a stream with exit code 0", function()
+      local got
+      require("sandbox.util.stream_lines")(argv, function() end, function(code)
+        got = code
+      end)
+      vim.wait(5000, function()
+        return got ~= nil
+      end, 10)
+      assert.equals(137, got)
+    end)
+  end)
 end)

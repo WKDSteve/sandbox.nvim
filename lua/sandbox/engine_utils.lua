@@ -2,6 +2,7 @@
 --- Which container engine to drive, and whether it can actually answer.
 
 local notify = require("sandbox.notify")
+local exit_code = require("sandbox.util.exit_code")
 
 local M = {}
 
@@ -99,7 +100,7 @@ function M.responds(name)
     local ok, result = pcall(function()
       return p.job:wait(PROBE_TIMEOUT_MS)
     end)
-    settle(name, p, ok and type(result) == "table" and result.code == 0)
+    settle(name, p, ok and type(result) == "table" and exit_code(result) == 0)
     if responds[name] ~= nil then
       return responds[name]
     end
@@ -108,7 +109,7 @@ function M.responds(name)
   local ok, result = pcall(function()
     return vim.system({ name, "version" }, { text = true }):wait(PROBE_TIMEOUT_MS)
   end)
-  local answer = ok and type(result) == "table" and result.code == 0
+  local answer = ok and type(result) == "table" and exit_code(result) == 0
   if p then
     -- A background probe whose spawn failed (no job, its `settle` still
     -- scheduled): this answer settles it, so the scheduled failure arrives
@@ -157,7 +158,7 @@ function M.probe(name, on_done)
     { text = true, timeout = PROBE_TIMEOUT_MS },
     function(obj)
       vim.schedule(function()
-        settle(name, p, obj.code == 0)
+        settle(name, p, exit_code(obj) == 0)
       end)
     end
   )
