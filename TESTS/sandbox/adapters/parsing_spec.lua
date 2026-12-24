@@ -327,13 +327,28 @@ describe("adapters: inspect_*", function()
     end)
 
     it(case.name .. " reports unparsable output as a one-line message, not a crash", function()
-      local E = engine_with("docker", { ok = false, output = "Error: No such object: abc123" })
+      local E = engine_with("docker", { ok = true, output = "Error: No such object: abc123" })
 
       local result = case.call(E)
 
       assert.are.equal(1, #result)
       assert.is_truthy(result[1]:find("Invalid JSON output", 1, true))
       assert.is_truthy(result[1]:find("No such object", 1, true))
+    end)
+
+    it(case.name .. " reports a failed call as a failed inspect, not as bad JSON", function()
+      -- what a failed `inspect` hands over: an empty array and the CLI's message, or the message alone
+      for _, output in ipairs({
+        "[]\nError: No such object: abc123",
+        "Cannot connect to the Docker daemon",
+        "",
+      }) do
+        local E = engine_with("docker", { ok = false, output = output })
+
+        local result = case.call(E)
+
+        assert.are.same({ "[sandbox.nvim] Error inspecting " .. case.noun .. ":\n" .. output }, result)
+      end
     end)
 
     it(case.name .. " reports an empty array as an error rather than returning nil", function()

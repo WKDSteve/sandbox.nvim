@@ -21,12 +21,17 @@ function Shared.new(bin)
   --- @return table|string[]: Image metadata as a table, or error message as string[]
   function M.inspect_image(image, on_done)
     return run_argv.captured({ bin, "inspect", image }, function(ok, output)
+      -- Before decoding: a failed call hands over an error message, which is no JSON
+      if not ok then
+        return { "[sandbox.nvim] Error inspecting image:\n" .. output }
+      end
+
       local decode_ok, result = pcall(vim.fn.json_decode, output)
       if not decode_ok or type(result) ~= "table" then
         return { "[sandbox.nvim] Invalid JSON output:\n" .. output }
       end
 
-      if not ok or result[1] == nil then
+      if result[1] == nil then
         return { "[sandbox.nvim] Error inspecting image:\n" .. output }
       end
 
