@@ -228,6 +228,26 @@ describe("sandbox.health", function()
     assert.is_truthy(table.concat(report.advice, " "):find(":Sandbox engine reset", 1, true))
   end)
 
+  it("reports terminal.nvim as optional: ok with run(), information without it", function()
+    local saved = package.loaded["terminal"]
+    local health =
+      load_health({ engine = "docker", installed = { docker = true }, live = { docker = true }, hover = false })
+
+    package.loaded["terminal"] = { run = function() end }
+    health.check()
+    local found = find("ok", "terminal.nvim found")
+
+    reports = {}
+    package.loaded["terminal"] = {} -- a `terminal` module without run()
+    health.check()
+    local missing = find("info", "terminal.nvim not installed")
+    package.loaded["terminal"] = saved
+
+    assert.is_not_nil(found)
+    assert.is_not_nil(missing)
+    assert.is_nil(find("warn", "terminal.nvim"))
+  end)
+
   it("treats a missing wsl.exe as information, not a problem", function()
     local health =
       load_health({ engine = "docker", installed = { docker = true }, live = { docker = true }, hover = true })

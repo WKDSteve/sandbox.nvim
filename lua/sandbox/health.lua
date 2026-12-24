@@ -178,6 +178,14 @@ function M.check()
     health.info("gitsuite.nvim not installed – devcontainer builds skip the merge-conflict preflight (optional)")
   end
 
+  -- terminal.nvim: only `exec_target = "terminal"` uses it.
+  local terminal_ok, terminal = pcall(require, "terminal")
+  if terminal_ok and type(terminal) == "table" and type(terminal.run) == "function" then
+    health.ok('terminal.nvim found – exec_target = "terminal" can open sessions in it')
+  else
+    health.info('terminal.nvim not installed – exec_target = "terminal" falls back to a split (optional)')
+  end
+
   require("lib.nvim.bindings.usercmd.composer").checkhealth("Sandbox")
 end
 
