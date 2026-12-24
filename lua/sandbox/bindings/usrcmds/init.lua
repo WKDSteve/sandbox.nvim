@@ -1048,6 +1048,8 @@ function M.setup()
   local spec = {
     desc = "sandbox.nvim: container, image, volume, network, compose, and WSL distro operations (Docker/Podman)",
     routes = routes,
+    -- `sh -c "echo a b"` and "/my path/x.tar" are one argument each, not cut at their blanks
+    quotes = true,
   }
 
   composer.verb("Sandbox", spec)

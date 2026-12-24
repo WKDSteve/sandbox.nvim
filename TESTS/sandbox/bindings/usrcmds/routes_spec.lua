@@ -650,6 +650,17 @@ describe("bindings.usrcmds dispatch through the real composer", function()
     assert.are.same({ "nginx:latest", "/tmp/my image.tar" }, last("save").args)
   end)
 
+  it("reads a quoted argument as one, without its quotes", function()
+    vim.cmd([[Sandbox container exec-once web sh -c "echo 'a  b'; ls $HOME"]])
+    assert.are.same({ "web", { "sh", "-c", "echo 'a  b'; ls $HOME" } }, last("exec_once").args)
+
+    vim.cmd([[Sandbox image save nginx:latest "/tmp/my image.tar"]])
+    assert.are.same({ "nginx:latest", "/tmp/my image.tar" }, last("save").args)
+
+    vim.cmd([[Sandbox container cp web:/a C:\Users\x\new]])
+    assert.are.same({ "web:/a", [[C:\Users\x\new]] }, last("cp").args)
+  end)
+
   it("offers namespaces and verbs through Neovim's own completion", function()
     local namespaces = vim.fn.getcompletion("Sandbox ", "cmdline")
     assert.is_true(vim.tbl_contains(namespaces, "container"), vim.inspect(namespaces))
