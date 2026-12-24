@@ -236,7 +236,7 @@ require("sandbox").setup({
 })
 ```
 
-`keymaps = false` binds none of them. An lhs may be a list (`inspect = { "<CR>", "i" }`
+`keymaps = false` binds none of them, the right-click menu included. An lhs may be a list (`inspect = { "<CR>", "i" }`
 is the default), and a misspelled action name is reported rather than
 silently ignored. `?` and the right-click menu list what is actually bound,
 so both stay correct after a remap.
@@ -247,7 +247,7 @@ that buffer's own keymap table one-to-one — right-click never offers
 anything the keyboard doesn't already provide. It is drawn by
 ui.nvim's `ui.kit.menu` (details in
 [integrations.md](integrations.md)). Set `menu = { enable = false }`
-in `setup({})` to disable the trigger entirely. Wired centrally in
+in `setup({})` to disable the trigger alone. Wired centrally in
 `sandbox.ui.list_actions.set_keymaps` (see `sandbox.integrations.menu` for
 the entry builder), so this applies uniformly to every list type below
 without per-list wiring.

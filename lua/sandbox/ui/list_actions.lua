@@ -337,8 +337,9 @@ function M.set_keymaps(bufnr, keys, items, header_offset, opts)
     { buffer = bufnr, surface = surface .. "/shared" }
   )
 
-  local menu_cfg = require("sandbox.config").options.menu
-  if not menu_cfg or menu_cfg.enable ~= false then
+  -- `keymaps = false` means no mapping at all, the mouse included.
+  local options = require("sandbox.config").options
+  if options.keymaps ~= false and (not options.menu or options.menu.enable ~= false) then
     contextmenu.bind_buffer(bufnr, function()
       local item = M.item_under_cursor(items, header_offset)
       return require("sandbox.integrations.menu").items(live, item)

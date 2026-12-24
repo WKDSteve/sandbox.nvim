@@ -162,27 +162,10 @@ ref). `telescope._extensions.sandbox` is covered against a doubled
 see the seam table above — so it costs nothing towards the "no CI checkout"
 reason the front-end used to be skipped entirely for.
 
-### Pinned defects
+### Pinned behaviour
 
-Marked `BUG:` in the test name, asserted as they behave *today* so a fix breaks
-the pin loudly:
-
-1. **`ui/inspect_view.lua` renders an error list through `vim.inspect` too**
-   (`ui/views_spec.lua`). Its own signature is `table | string[]` and its body
-   branches on `type(data) == "table"` — but a `string[]` *is* a table, so the
-   `else` branch is dead code and the comment on it ("already an error
-   string[]") describes something unreachable. Every inspect failure therefore
-   arrives as one line of Lua source with the newline shown as a literal `\n`:
-   exactly when the raw CLI text matters, it is hardest to read.
-2. **`keymaps = false` still binds `<RightMouse>`**
-   (`ui/list_actions_wiring_spec.lua`). It does switch off all thirteen key
-   actions, but the context-menu trigger is gated on `config.menu.enable`
-   alone — so the user who asked for no mappings gets one, and what it opens is
-   empty, because the menu is built from the (now empty) set of bound keys.
-   Which of the two settings should win is a decision, not an oversight to
-   correct silently.
-
-Two asymmetries are pinned as behaviour rather than as defects: podman's
+A defect that is known and not fixed is marked `BUG:` in the test name and
+asserted as it behaves *today*, so a fix breaks the pin loudly. Two asymmetries are pinned as behaviour rather than as defects: podman's
 `list_images` returns podman's own JSON objects where docker's normalizes them
 (that is why there are two image list views), and `ui/image_list_view_podman.lua`
 has no `type(images) ~= "table"` guard where its four siblings do — today
