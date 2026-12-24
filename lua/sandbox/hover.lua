@@ -94,7 +94,8 @@ local function image_at(line, col)
   end
 
   local run = line:sub(first, last)
-  if run:find("@", 1, true) then
+  -- `@` is no character of a run, so a digest shows as one right beside it.
+  if line:sub(first - 1, first - 1) == "@" or line:sub(last + 1, last + 1) == "@" then
     return nil
   end
 
