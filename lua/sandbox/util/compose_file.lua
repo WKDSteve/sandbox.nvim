@@ -17,8 +17,23 @@ local M = {}
 
 --- @return string|nil path to the nearest compose file, searching upward from cwd
 function M.find()
-  local found = vim.fs.find(CANDIDATES, { upward = true, path = vim.fn.getcwd() })
-  return found[1]
+  -- Not `vim.fs.find`: it puts its result through `vim.fs.normalize`, which fills in environment variables, and a
+  -- directory may really be called `$HOME-app`. The path goes to `compose -f`, so it must be the one that was found.
+  local dir = vim.fs.normalize(vim.fn.getcwd(), { expand_env = false })
+  while true do
+    for _, name in ipairs(CANDIDATES) do
+      local path = vim.fs.joinpath(dir, name)
+      if vim.uv.fs_stat(path) then
+        return path
+      end
+    end
+
+    local parent = vim.fs.dirname(dir)
+    if not parent or parent == dir then
+      return nil
+    end
+    dir = parent
+  end
 end
 
 --- `text` without the quotes around it or the comment behind it: the value of a one-line YAML or `.env` entry.
@@ -50,7 +65,7 @@ end
 ---@param path string
 ---@return string|nil name nil when it cannot be told, e.g. a name made of variables
 function M.project_name(path)
-  local dir = vim.fs.dirname(vim.fs.normalize(vim.fn.fnamemodify(path, ":p")))
+  local dir = vim.fs.dirname(vim.fs.normalize(vim.fn.fnamemodify(path, ":p"), { expand_env = false }))
   local name = vim.env.COMPOSE_PROJECT_NAME
   if not name or name == "" then
     name = first_value(dir .. "/.env", "^%s*COMPOSE_PROJECT_NAME%s*=(.*)$") or first_value(path, "^name%s*:%s(.*)$")

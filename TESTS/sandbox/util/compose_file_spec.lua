@@ -170,6 +170,16 @@ describe("compose_file.project_name", function()
     assert.are.equal("from_env", name_for("dir", compose, env))
   end)
 
+  it("takes a $NAME in the directory's name as it is, and the .env from that directory", function()
+    vim.env.SANDBOX_SPEC_DIR = "other"
+    local plain = name_for("$SANDBOX_SPEC_DIR-app", { "services:" })
+    local from_env_file = name_for("$SANDBOX_SPEC_DIR-app", { "services:" }, { "COMPOSE_PROJECT_NAME=mine" })
+    vim.env.SANDBOX_SPEC_DIR = nil
+
+    assert.are.equal("sandbox_spec_dir-app", plain)
+    assert.are.equal("mine", from_env_file)
+  end)
+
   it("is unknown when it is made of variables, rather than wrong", function()
     assert.is_nil(name_for("dir", { "name: ${STAGE}-shop" }))
   end)
