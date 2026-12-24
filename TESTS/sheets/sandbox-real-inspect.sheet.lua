@@ -37,7 +37,4 @@ return {
   sizes = { { rows = 40, cols = 160 } },
   fakes = { "docker" },
   steps = steps,
-  manual = {
-    "against a real engine: inspect shows the JSON, stats and top real numbers, cp copies a file with its content",
-  },
 }

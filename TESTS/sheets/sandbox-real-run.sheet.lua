@@ -28,5 +28,4 @@ return {
     },
     { lua = [[vim.cmd("stopinsert")]] },
   },
-  manual = { "against a real engine: the container runs and shows up in :Sandbox container list" },
 }

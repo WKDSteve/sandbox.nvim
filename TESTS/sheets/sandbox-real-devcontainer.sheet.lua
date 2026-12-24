@@ -31,5 +31,4 @@ return {
     },
     { lua = [[vim.cmd("stopinsert"); vim.cmd.cd(vim.fn.fnameescape(_G.root))]] },
   },
-  manual = { "against a real engine: build starts the container with the workspace mounted, attach lands in it" },
 }

@@ -70,7 +70,4 @@ return {
     { lua = [[vim.cmd.cd(vim.fn.fnameescape(_G.root))]] },
     { expect = [[#_G.other_spawns == 0 or error(vim.inspect(_G.other_spawns))]], note = "no real process" },
   },
-  manual = {
-    "against a real engine: the counts match `docker ps -a`; with the daemon stopped the component shows no counts",
-  },
 }

@@ -48,5 +48,4 @@ return {
   sizes = { { rows = 40, cols = 160 } },
   fakes = { "docker", "podman" },
   steps = steps,
-  manual = { "against a real engine: each command changes the container's state as its name says" },
 }

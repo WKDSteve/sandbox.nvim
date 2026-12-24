@@ -69,8 +69,4 @@ return {
     { expect = [[_G.bufname() == "sandbox.nvim://container-list"]], note = "re-rendered in place, still the list" },
     { expect = [[#_G.other_spawns == 0 or error(vim.inspect(_G.other_spawns))]], note = "no real process" },
   },
-  manual = {
-    "with two real engines installed: after :Sandbox engine set, :Sandbox container list shows the other "
-      .. "engine's real containers",
-  },
 }

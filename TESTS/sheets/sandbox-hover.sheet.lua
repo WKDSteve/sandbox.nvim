@@ -87,6 +87,12 @@ return {
       note = "size, short id and the container created from it, with its state",
     },
     { lua = [[_G.edge = _G.preview(); vim.cmd("silent! fclose!")]] },
+    { keys = ":Sandbox image list<CR>" },
+    {
+      wait = [[_G.on_screen("[alpine:edge] img012345678 (7.8MB)")]],
+      note = "the image list names the same id and size",
+    },
+    { keys = "q" },
 
     { keys = ":edit compose.yml<CR>" },
     { keys = "3G$", note = "the image: value in compose.yml" },
@@ -108,8 +114,5 @@ return {
     { expect = [[_G.preview() == ""]], note = "no sandbox float, not a wrong 'not pulled'" },
     { lua = [[_G.fail = {}; vim.cmd("silent! fclose!"); vim.cmd.cd(vim.fn.fnameescape(_G.root))]] },
     { expect = [[#_G.other_spawns == 0 or error(vim.inspect(_G.other_spawns))]], note = "no real process" },
-  },
-  manual = {
-    "against a real engine: the id and size of a pulled image match :Sandbox image list",
   },
 }

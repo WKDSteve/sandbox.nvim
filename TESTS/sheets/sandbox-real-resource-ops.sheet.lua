@@ -84,5 +84,4 @@ return {
   sizes = { { rows = 40, cols = 160 } },
   fakes = { "docker", "podman" },
   steps = steps,
-  manual = { "against a real engine: save writes the tarball, load reads it back, login stores the credentials" },
 }

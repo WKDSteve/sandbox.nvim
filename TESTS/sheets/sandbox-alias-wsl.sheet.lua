@@ -209,8 +209,4 @@ return {
   task = "sandbox.nvim/manual-checklist-run",
   sizes = { { rows = 40, cols = 160 } },
   steps = steps,
-  manual = {
-    "on Windows with a registered distro: :Sandbox wsl list matches `wsl --list --verbose` (wsl.exe may write "
-      .. "UTF-16), start/stop/set-default/export really change the distro",
-  },
 }

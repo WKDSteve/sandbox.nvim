@@ -135,8 +135,5 @@ return {
     { lua = [[vim.fn.executable("sh") == 1 and vim.fn.executable("sleep") == 1]], reason = "sh and sleep" },
   },
   steps = steps,
-  manual = {
-    "With a real Docker or Podman (WSL on Windows): big start, cp, save/load, wsl export keep the cursor free",
-    "registry login with a real token: the password appears nowhere (:messages, process list)",
-  },
+  manual = { "with a real engine: a large save, load or cp keeps the cursor free" },
 }

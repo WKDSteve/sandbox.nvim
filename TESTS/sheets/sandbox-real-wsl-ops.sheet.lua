@@ -36,5 +36,7 @@ return {
   sizes = { { rows = 40, cols = 160 } },
   fakes = { "wsl" },
   steps = steps,
-  manual = { "on Windows with a real WSL: export writes the tarball, import registers it as a new distro" },
+  manual = {
+    "on Windows with a real WSL: list, export and import do what TESTS/sheets/sandbox-engine-wsl.sheet.lua shows",
+  },
 }
