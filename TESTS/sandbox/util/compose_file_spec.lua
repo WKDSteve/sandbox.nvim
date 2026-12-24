@@ -89,3 +89,55 @@ describe("compose_file.services", function()
     assert.is_not_nil(err and err:find("cannot be read", 1, true))
   end)
 end)
+
+describe("compose_file.project_name", function()
+  local saved
+
+  before_each(function()
+    saved = vim.env.COMPOSE_PROJECT_NAME
+    vim.env.COMPOSE_PROJECT_NAME = nil
+  end)
+
+  after_each(function()
+    vim.env.COMPOSE_PROJECT_NAME = saved
+  end)
+
+  --- @param dir_name string
+  --- @param compose string[]
+  --- @param env? string[]
+  --- @return string|nil
+  local function name_for(dir_name, compose, env)
+    return (
+      with_tmpdir(function(dir)
+        local project = dir .. "/" .. dir_name
+        vim.fn.mkdir(project, "p")
+        vim.fn.writefile(compose, project .. "/compose.yml")
+        if env then
+          vim.fn.writefile(env, project .. "/.env")
+        end
+        return compose_file.project_name(project .. "/compose.yml")
+      end)
+    )
+  end
+
+  it("is the directory, in the form compose gives it", function()
+    assert.are.equal("myshop_v12", name_for("_My Shop_v1.2", { "services:", "  name: x" }))
+    assert.are.equal("bcher", name_for("Bücher", { "services:" }))
+  end)
+
+  it("is the file's top-level name, whatever its quotes and comments", function()
+    assert.are.equal("shop", name_for("dir", { "name: shop # the shop", "services:" }))
+    assert.are.equal("shop", name_for("dir", { "services:", "  web:", "    image: a", 'name: "shop"' }))
+  end)
+
+  it("is COMPOSE_PROJECT_NAME before that, the environment before the .env", function()
+    local compose, env = { "name: shop" }, { "A=1", "COMPOSE_PROJECT_NAME=from_env_file" }
+    assert.are.equal("from_env_file", name_for("dir", compose, env))
+    vim.env.COMPOSE_PROJECT_NAME = "from_env"
+    assert.are.equal("from_env", name_for("dir", compose, env))
+  end)
+
+  it("is unknown when it is made of variables, rather than wrong", function()
+    assert.is_nil(name_for("dir", { "name: ${STAGE}-shop" }))
+  end)
+end)

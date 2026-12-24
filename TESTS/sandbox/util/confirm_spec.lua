@@ -48,6 +48,51 @@ describe("util.confirm", function()
     assert.is_false(ran)
   end)
 
+  it("does not ask when forced", function()
+    require("sandbox.config").options.confirm_destructive = true
+
+    local ran = false
+    require("sandbox.util.confirm").destructive("Delete container foo?", function()
+      ran = true
+    end, { force = true, no_ui = "refused" })
+
+    assert.is_true(ran)
+    assert.is_nil(fake_kit.last_opts)
+  end)
+
+  it("refuses with no UI attached when told to, and asks once there is one", function()
+    require("sandbox.config").options.confirm_destructive = true
+    local real_uis, real_notify = vim.api.nvim_list_uis, package.loaded["sandbox.notify"]
+    local uis, warned, ran = {}, {}, false
+    vim.api.nvim_list_uis = function()
+      return uis
+    end
+    package.loaded["sandbox.notify"] = {
+      warn = function(msg)
+        warned[#warned + 1] = msg
+      end,
+    }
+    local ok, err = pcall(function()
+      local confirm = require("sandbox.util.confirm")
+      local function ask()
+        confirm.destructive("Take it down?", function()
+          ran = true
+        end, { no_ui = "nobody to ask" })
+      end
+      ask()
+      assert.are.same({ "nobody to ask" }, warned)
+      assert.is_nil(fake_kit.last_opts)
+
+      uis = { { chan = 1 } }
+      ask()
+      assert.are.equal("Take it down?", fake_kit.last_opts.question)
+      assert.are.equal(1, #warned)
+      assert.is_false(ran)
+    end)
+    vim.api.nvim_list_uis, package.loaded["sandbox.notify"] = real_uis, real_notify
+    assert(ok, err)
+  end)
+
   it("skips the prompt entirely when confirm_destructive is false", function()
     local config = require("sandbox.config")
     config.options.confirm_destructive = false

@@ -99,7 +99,7 @@ id/name argument — there is exactly one project per detected file.
 | Subcommand | Args | Description |
 |---|---|---|
 | `up` | — | Start the compose project, detached |
-| `down` | — | Stop and remove the compose project |
+| `down` | — | Stop and remove the compose project; asks first, `:Sandbox! compose down` does not |
 | `restart` | — | Restart the compose project |
 | `ps` | — | List services in the compose project |
 | `logs` | — | Show logs for the compose project, line by line as they are read; `q` in the buffer stops it |

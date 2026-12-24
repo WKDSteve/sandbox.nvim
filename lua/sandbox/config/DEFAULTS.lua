@@ -5,7 +5,7 @@
 ---@type Sandbox.Config.Options
 return {
   engine = nil, -- no default here, to allow dynamic detection
-  confirm_destructive = true, -- ask before remove/prune/kill; set false to skip the prompt
+  confirm_destructive = true, -- ask before remove/prune/kill/compose down; set false to skip the prompt
   default_shell = "sh", -- shell used by `container exec` when none is given
   -- Where `container exec` opens its session: "split" (a vertical split with a terminal job) or
   -- "terminal" (a terminal.nvim terminal named `sandbox:<container>`; needs terminal.nvim, falls

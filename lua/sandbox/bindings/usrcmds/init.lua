@@ -711,9 +711,10 @@ local function compose_routes()
 
     {
       path = { "compose", "down" },
-      desc = "Stop and remove the compose project detected in cwd",
-      run = function(_ctx)
-        compose_cmds.down()
+      desc = "Stop and remove the compose project detected in cwd (asks first; :Sandbox! does not)",
+      bang = true,
+      run = function(ctx)
+        compose_cmds.down({ force = ctx.bang })
       end,
     },
 

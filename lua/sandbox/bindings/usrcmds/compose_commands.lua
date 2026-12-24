@@ -11,6 +11,7 @@
 local notify = require("sandbox.notify")
 local friendly_error = require("sandbox.util.friendly_error")
 local compose_file = require("sandbox.util.compose_file")
+local confirm = require("sandbox.util.confirm")
 local M = {}
 
 ---@internal
@@ -45,8 +46,33 @@ function M.up()
   end)
 end
 
---- Stop and remove the detected compose project
-function M.down()
+--- How many service names the question of `down` lists.
+local MAX_SERVICES = 10
+
+---@internal
+--- What `down` is about to do to the project of `file`.
+---@param file string
+---@return string
+local function down_question(file)
+  local name = compose_file.project_name(file)
+  local lines = { name and ("Take down compose project '%s'?"):format(name) or "Take down this compose project?", file }
+
+  local services = compose_file.services(file)
+  local containers = "its containers"
+  if services and #services > 0 then
+    local shown = table.concat(services, ", ", 1, math.min(#services, MAX_SERVICES))
+    if #services > MAX_SERVICES then
+      shown = ("%s, … and %d more"):format(shown, #services - MAX_SERVICES)
+    end
+    containers = "the containers of " .. shown
+  end
+  lines[#lines + 1] = "Stops and removes " .. containers .. ", and the project's networks. Named volumes stay."
+  return table.concat(lines, "\n")
+end
+
+--- Stop and remove the detected compose project, after asking.
+---@param opts? { force?: boolean } `force`: do not ask (`:Sandbox! compose down`)
+function M.down(opts)
   local file = require_file()
   if not file then
     return
@@ -56,14 +82,19 @@ function M.down()
     return
   end
 
-  local usecase = require("sandbox.core.usecases.compose.down")
-  usecase(engine, file, function(ok, err)
-    if ok then
-      notify.info("Compose project stopped: " .. file)
-    else
-      notify.error("Failed to bring compose project down: " .. friendly_error(err), { file = file, err = err })
-    end
-  end)
+  confirm.destructive(down_question(file), function()
+    local usecase = require("sandbox.core.usecases.compose.down")
+    usecase(engine, file, function(ok, err)
+      if ok then
+        notify.info("Compose project stopped: " .. file)
+      else
+        notify.error("Failed to bring compose project down: " .. friendly_error(err), { file = file, err = err })
+      end
+    end)
+  end, {
+    force = opts and opts.force == true,
+    no_ui = "Compose project not taken down: nobody to ask. `:Sandbox! compose down` does it without a question",
+  })
 end
 
 --- Restart the detected compose project

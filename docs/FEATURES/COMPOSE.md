@@ -19,8 +19,17 @@ line while the command reads them, and ends with `-- end of logs --`.
 `logs-follow` keeps running and shows new lines as they come (`logs -f`).
 `q`, `:bdelete` and `:bwipeout` stop the process. The cursor follows the last
 line as long as it is there; scroll up and the view stays where you read.
+
+`down` asks first, with "No" as the default. The question names the project
+(`COMPOSE_PROJECT_NAME` from the environment or the `.env`, the file's `name:`,
+else its directory, as compose does it), the file and the services whose
+containers go. `:Sandbox! compose down`, `down({ force = true })` in Lua and
+`opts.confirm_destructive = false` skip the question. Without a UI there is
+nobody to ask, and `down` refuses unless one of the three is given.
+
 Progress for `up` uses `opts.progress_style` when `lib.nvim` is present.
-- **Config:** `opts.progress_style` (default `"auto"`; one of
+- **Config:** `opts.confirm_destructive` (default `true`) gates `down`;
+  `opts.progress_style` (default `"auto"`; one of
   `"auto"|"notify"|"statusline"|"fidget"|"float"|"kit"`, no-op without
   `lib.nvim`)
 

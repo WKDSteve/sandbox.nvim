@@ -650,6 +650,17 @@ describe("bindings.usrcmds dispatch through the real composer", function()
     assert.are.same({ "nginx:latest", "/tmp/my image.tar" }, last("save").args)
   end)
 
+  it("passes the ! of compose down on, and only then", function()
+    vim.cmd("Sandbox compose down")
+    assert.is_false(last("down").args[1].force)
+
+    vim.cmd("Sandbox! compose down")
+    assert.is_true(last("down").args[1].force)
+
+    vim.cmd("Sbx! compose down")
+    assert.is_true(last("down").args[1].force)
+  end)
+
   it("reads a quoted argument as one, without its quotes", function()
     vim.cmd([[Sandbox container exec-once web sh -c "echo 'a  b'; ls $HOME"]])
     assert.are.same({ "web", { "sh", "-c", "echo 'a  b'; ls $HOME" } }, last("exec_once").args)

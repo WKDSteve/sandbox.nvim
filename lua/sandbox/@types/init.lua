@@ -5,7 +5,7 @@
 
 ---@class Sandbox.Config.Options
 ---@field engine Sandbox.Engine|nil
----@field confirm_destructive boolean|nil ask before remove/prune/kill (default true)
+---@field confirm_destructive boolean|nil ask before remove/prune/kill/compose down (default true)
 ---@field default_shell string|nil shell used by `container exec` when none is given (default "sh")
 --- where `container exec` opens its session: a split, or a terminal.nvim terminal (default "split")
 ---@field exec_target "split"|"terminal"|nil
