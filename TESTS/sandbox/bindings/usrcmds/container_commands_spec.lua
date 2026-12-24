@@ -144,6 +144,6 @@ describe("bindings.usrcmds.container_commands.run", function()
     cc.run()
 
     assert.is_false(ran)
-    assert.are.same({ { level = "warn", msg = "Aborted: no image given" } }, notices)
+    assert.are.same({ { level = "warn", msg = "Aborted" } }, notices)
   end)
 end)
