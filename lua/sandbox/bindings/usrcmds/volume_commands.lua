@@ -22,19 +22,23 @@ function M.list()
   local usecase = require("sandbox.core.usecases.volumes.list_volumes")
   -- Asynchronous: the list is a daemon round-trip the editor must not wait
   -- for. `<Tab>` completion calls the same usecase without a callback.
-  usecase(engine, function(volumes, err)
-    if not volumes then
-      notify.error("Failed to list volumes: " .. friendly_error(err), { err = err })
-      return
-    end
+  local on_answer = require("sandbox.ui.list_actions").on_answer
+  usecase(
+    engine,
+    on_answer("volumes", function(volumes, err)
+      if not volumes then
+        notify.error("Failed to list volumes: " .. friendly_error(err), { err = err })
+        return
+      end
 
-    if err then
-      notify.warn("Some volumes could not be parsed: " .. friendly_error(err), { err = err })
-    end
+      if err then
+        notify.warn("Some volumes could not be parsed: " .. friendly_error(err), { err = err })
+      end
 
-    local view = require("sandbox.ui.volume_list_view")
-    view(volumes)
-  end)
+      local view = require("sandbox.ui.volume_list_view")
+      view(volumes)
+    end)
+  )
 end
 
 --- Create a new named volume

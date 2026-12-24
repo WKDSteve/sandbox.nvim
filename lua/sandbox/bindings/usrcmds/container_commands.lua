@@ -25,20 +25,24 @@ function M.list()
   -- Asynchronous: the daemon round-trip for this command is long enough to
   -- be felt, so the result arrives through the adapter's optional on_done
   -- rather than blocking the UI thread.
-  usecase(engine, function(containers, err)
-    if not containers then
-      local error_view = require("sandbox.ui.error_view")
-      error_view({ "Failed to list containers:", err or "unknown error" })
-      return
-    end
+  local on_answer = require("sandbox.ui.list_actions").on_answer
+  usecase(
+    engine,
+    on_answer("containers", function(containers, err)
+      if not containers then
+        local error_view = require("sandbox.ui.error_view")
+        error_view({ "Failed to list containers:", err or "unknown error" })
+        return
+      end
 
-    if err then
-      notify.warn("Some containers could not be parsed: " .. friendly_error(err), { err = err })
-    end
+      if err then
+        notify.warn("Some containers could not be parsed: " .. friendly_error(err), { err = err })
+      end
 
-    local view = require("sandbox.ui.list_view")
-    view(containers)
-  end)
+      local view = require("sandbox.ui.list_view")
+      view(containers)
+    end)
+  )
 end
 
 --- Show logs of a specific container
