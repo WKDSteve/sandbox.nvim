@@ -433,6 +433,20 @@ describe("ui.list_actions.set_keymaps", function()
   end)
 
   describe("the right-click menu", function()
+    -- Without a UI a mouse event reaches nobody, so the position is given as Neovim reports it: the line is the last
+    -- one for a click below it, the window is the one under the pointer.
+    ---@param winid integer
+    ---@param line integer
+    ---@param screenrow integer
+    local function right_click(winid, line, screenrow)
+      local real = vim.fn.getmousepos
+      vim.fn.getmousepos = function()
+        return { winid = winid, line = line, column = 5, screenrow = screenrow, screencol = 5 }
+      end
+      press("<RightMouse>")
+      vim.fn.getmousepos = real
+    end
+
     it("mirrors the keys that are actually bound", function()
       local captured
       package.loaded["sandbox.integrations.menu"] = {
@@ -450,8 +464,7 @@ describe("ui.list_actions.set_keymaps", function()
       local maps = keymaps_of(bufnr, "n")
       assert.is_not_nil(maps["<RightMouse>"], vim.inspect(maps))
 
-      vim.api.nvim_win_set_cursor(0, { 1, 0 })
-      press("<RightMouse>")
+      right_click(vim.api.nvim_get_current_win(), 1, 1)
 
       assert.is_not_nil(captured, "the menu provider was never asked")
       local descs = {}
@@ -460,6 +473,33 @@ describe("ui.list_actions.set_keymaps", function()
       end
       assert.is_nil(descs["remove"], "an unbound action was still offered in the menu")
       assert.is_truthy(descs["inspect"])
+    end)
+
+    -- The menu named the row it was opened for nowhere, and it was the cursor's: a right click on `web` followed by
+    -- "Remove" asked for the container the cursor had been left on.
+    it("acts on the row that was clicked, not on the one the cursor was on", function()
+      local clicked = {}
+      package.loaded["sandbox.integrations.menu"] = {
+        items = function(_, item)
+          clicked[#clicked + 1] = item and item.id or "none"
+          return {}
+        end,
+      }
+      local list_actions = configure({})
+      local bufnr = buffer_with({ "one", "two", "three" })
+      local items = { { id = "one" }, { id = "two" }, { id = "three" } }
+      list_actions.set_keymaps(bufnr, { { lhs = "D", desc = "remove", fn = function() end } }, items, 0)
+      vim.api.nvim_win_set_cursor(0, { 1, 0 })
+
+      local list = vim.api.nvim_get_current_win()
+      vim.cmd("redraw")
+      right_click(list, 3, 3)
+      assert.are.same({ "three" }, clicked)
+      assert.are.equal(3, vim.api.nvim_win_get_cursor(0)[1])
+      right_click(list, 2, 2)
+      right_click(list, 3, 8) -- the empty part of the window
+      right_click(vim.fn.win_getid(1), 1, 1) -- beside it, while the list has the focus
+      assert.are.same({ "three", "two", "none" }, clicked)
     end)
 
     it("is not bound at all when the menu is switched off", function()

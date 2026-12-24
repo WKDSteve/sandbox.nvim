@@ -10,8 +10,9 @@ is a soft dependency and nothing is loaded without it.
 
 Every list-view buffer also binds `<RightMouse>` to a context menu
 mirroring that buffer's own keymap table one-to-one — right-click never
-offers anything the keyboard doesn't already provide. An entry that needs
-a row is left out when the cursor is not on one.
+offers anything the keyboard doesn't already provide. The menu is for the row
+that was clicked, and the cursor moves there. An entry that needs a row is left
+out when the click is not on one.
 Wired centrally in `list_actions.set_keymaps`: every list view calls that
 one function to bind its rows, and it hands the buffer to ui.nvim's
 `ui.contextmenu.bind_buffer`, so this applies uniformly across container/

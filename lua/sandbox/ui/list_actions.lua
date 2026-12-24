@@ -52,6 +52,29 @@ function M.item_under_cursor(items, header_offset)
   return items[idx]
 end
 
+---@internal
+--- Put the cursor on the row under the mouse pointer. A mapped `<RightMouse>` replaces Neovim's own handling of the
+--- click, so nothing else moves the cursor there -- and the menu would act on the row the cursor was left on.
+---@return "row"|"below"|nil # "below": under the last row; nil: not in this window (a buffer-local mapping fires for
+---        the current buffer wherever the pointer is)
+local function cursor_to_click()
+  local pos = vim.fn.getmousepos()
+  if pos.winid ~= vim.api.nvim_get_current_win() or pos.line < 1 then
+    return nil
+  end
+  local last = vim.api.nvim_buf_line_count(0)
+  if pos.line >= last then
+    -- `line` is the last one for a click anywhere below it as well; only the screen row tells the two apart.
+    local top = vim.fn.screenpos(pos.winid, last, 1).row
+    local height = vim.api.nvim_win_text_height(pos.winid, { start_row = last - 1, end_row = last - 1 }).all
+    if top > 0 and pos.screenrow >= top + height then
+      return "below"
+    end
+  end
+  vim.api.nvim_win_set_cursor(pos.winid, { pos.line, math.max(0, pos.column - 1) })
+  return "row"
+end
+
 --- What each list buffer shows (`M.set_keymaps`): the rows and the lines above them.
 ---@type table<integer, { items: table[], header: integer }>
 local rows = {}
@@ -341,7 +364,11 @@ function M.set_keymaps(bufnr, keys, items, header_offset, opts)
   local options = require("sandbox.config").options
   if options.keymaps ~= false and (not options.menu or options.menu.enable ~= false) then
     contextmenu.bind_buffer(bufnr, function()
-      local item = M.item_under_cursor(items, header_offset)
+      local where = cursor_to_click()
+      if not where then
+        return {}
+      end
+      local item = where == "row" and M.item_under_cursor(items, header_offset) or nil
       return require("sandbox.integrations.menu").items(live, item)
     end, { desc = "sandbox: right-click context menu" })
   end
