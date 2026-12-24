@@ -114,7 +114,7 @@ describe("core.usecases.devcontainer.build", function()
   end)
 
   describe("build.dockerfile", function()
-    it("builds `<engine> build -f <context>/<dockerfile> -t <name> <context>`", function()
+    it("builds `<engine> build -f <dockerfile> -t <name> <context>`", function()
       local build, run_state = load_usecase()
       local engine = fake_engine()
       local compose = fake_compose()
@@ -134,7 +134,7 @@ describe("core.usecases.devcontainer.build", function()
         "nerdctl",
         "build",
         "-f",
-        WORKSPACE .. "/.devcontainer/./Dockerfile",
+        WORKSPACE .. "/.devcontainer/Dockerfile",
         "-t",
         "sandbox-devcontainer-my_project",
         WORKSPACE .. "/.devcontainer/.",
@@ -160,11 +160,34 @@ describe("core.usecases.devcontainer.build", function()
         "docker",
         "build",
         "-f",
-        WORKSPACE .. "/.devcontainer/sub dir/Containerfile",
+        WORKSPACE .. "/.devcontainer/Containerfile",
         "-t",
         "c",
         WORKSPACE .. "/.devcontainer/sub dir",
       }, run_state.calls[1].cmd)
+    end)
+
+    it("takes both paths from the directory of a root-level .devcontainer.json", function()
+      local build, run_state = load_usecase()
+      local compose, compose_log = fake_compose()
+
+      local config = { build = { dockerfile = "Dockerfile", context = "app" } }
+      build(fake_engine(), compose, "docker", config, WORKSPACE, "c", function() end, WORKSPACE)
+      local cmd = run_state.calls[1].cmd
+      assert.are.equal(WORKSPACE .. "/Dockerfile", cmd[4])
+      assert.are.equal(WORKSPACE .. "/app", cmd[7])
+
+      build(
+        fake_engine(),
+        compose,
+        "docker",
+        { dockerComposeFile = "c.yml" },
+        WORKSPACE,
+        "c",
+        function() end,
+        WORKSPACE
+      )
+      assert.are.equal(WORKSPACE .. "/c.yml", compose_log.up_file)
     end)
 
     it("reports the build output and starts nothing when the build fails", function()

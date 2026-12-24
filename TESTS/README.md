@@ -167,25 +167,14 @@ reason the front-end used to be skipped entirely for.
 Marked `BUG:` in the test name, asserted as they behave *today* so a fix breaks
 the pin loudly:
 
-1. **`adapters/wsl/list_distros.lua` parses UTF-16LE as if it were text**
-   (`adapters/parsing_spec.lua`). The module's comment says "`wsl --list
-   --verbose` outputs UTF-16 LE on Windows; vim.system decodes it" — nothing
-   decodes it. `text = true` controls newline handling, not the encoding.
-   Measured on Windows 11: 388 bytes of which 194 are NUL, and the parser
-   produces `name = "\0*\0"`, `state = "\0a\0r\0c\0h\0l\0i\0n\0u\0x\0"` for the
-   first row. Effect on the only platform this feature exists for:
-   `:Sandbox wsl list` shows mojibake, `DISTRO_NAME` completion offers it, and
-   every `:Sandbox wsl <verb> <name>` built from it addresses a distro that does
-   not exist. Not fixed here because decoding changes what every WSL command
-   returns.
-2. **`ui/inspect_view.lua` renders an error list through `vim.inspect` too**
+1. **`ui/inspect_view.lua` renders an error list through `vim.inspect` too**
    (`ui/views_spec.lua`). Its own signature is `table | string[]` and its body
    branches on `type(data) == "table"` — but a `string[]` *is* a table, so the
    `else` branch is dead code and the comment on it ("already an error
    string[]") describes something unreachable. Every inspect failure therefore
    arrives as one line of Lua source with the newline shown as a literal `\n`:
    exactly when the raw CLI text matters, it is hardest to read.
-3. **`keymaps = false` still binds `<RightMouse>`**
+2. **`keymaps = false` still binds `<RightMouse>`**
    (`ui/list_actions_wiring_spec.lua`). It does switch off all thirteen key
    actions, but the context-menu trigger is gated on `config.menu.enable`
    alone — so the user who asked for no mappings gets one, and what it opens is

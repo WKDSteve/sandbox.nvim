@@ -33,11 +33,15 @@ end
 --- @param workspace_dir string absolute path to the project root
 --- @param container_name string name to give the created container
 --- @param on_done fun(ok: boolean, result: string|nil)
-return function(engine, compose_engine, engine_name, config, workspace_dir, container_name, on_done)
+--- @param config_dir string|nil directory of the devcontainer.json, which its paths are relative to;
+---        `<workspace_dir>/.devcontainer` when omitted
+return function(engine, compose_engine, engine_name, config, workspace_dir, container_name, on_done, config_dir)
   if type(config) ~= "table" then
     on_done(false, "invalid devcontainer config: not a table")
     return
   end
+
+  config_dir = config_dir or (workspace_dir .. "/.devcontainer")
 
   if config.dockerComposeFile then
     local file = config.dockerComposeFile
@@ -49,7 +53,7 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
       on_done(false, "devcontainer.json: dockerComposeFile must be a string (or array of strings)")
       return
     end
-    compose_engine.up(workspace_dir .. "/.devcontainer/" .. file, on_done)
+    compose_engine.up(config_dir .. "/" .. file, on_done)
     return
   end
 
@@ -83,8 +87,10 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
     on_done(false, "devcontainer.json: build.dockerfile must be a string")
   elseif dockerfile_name then
     local build_context = safe_string(build.context) or "."
-    local context = workspace_dir .. "/.devcontainer/" .. build_context
-    local dockerfile = context .. "/" .. dockerfile_name
+    -- Both are relative to the devcontainer.json, the Dockerfile not to the
+    -- context: `"context": ".."` with the Dockerfile beside the json is common.
+    local context = config_dir .. "/" .. build_context
+    local dockerfile = config_dir .. "/" .. dockerfile_name
     run_argv.run_async_captured(
       { engine_name, "build", "-f", dockerfile, "-t", container_name, context },
       function(ok, output)

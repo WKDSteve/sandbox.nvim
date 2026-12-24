@@ -74,7 +74,7 @@ to initialize the plugin's configuration; nothing self-registers otherwise.
 lazy.nvim, loaded after the UI is ready (recommended): >lua
     {
       "WKDSteve/sandbox.nvim",
-      dependencies = { "WKDSteve/lib.nvim" },
+      dependencies = { "WKDSteve/lib.nvim", "WKDSteve/ui.nvim" },
       event = "VimEnter",
       config = function()
         require("sandbox").setup({

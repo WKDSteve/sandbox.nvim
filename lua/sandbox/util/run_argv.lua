@@ -236,7 +236,7 @@ end
 --- @return boolean ok, string|nil err
 function M.ok_or_err(ok, output)
   if not ok then
-    return false, output
+    return false, require("sandbox.util.utf16").decode(output) -- a wsl command's message
   end
   return true, nil
 end

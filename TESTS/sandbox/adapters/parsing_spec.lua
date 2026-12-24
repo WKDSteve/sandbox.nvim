@@ -496,29 +496,9 @@ describe("adapters.wsl.list_distros", function()
     assert.are.equal("There is no distribution with the supplied name.", err)
   end)
 
-  it("BUG: UTF-16LE output is parsed as if it were text, yielding one junk distro", function()
-    -- `list_distros`' own comment says "`wsl --list --verbose` outputs UTF-16
-    -- LE on Windows; vim.system decodes it". Nothing decodes it: `text = true`
-    -- controls newline handling, not the encoding, and neither
-    -- `run_blocking_captured` nor lib.nvim's runner transcodes. What the
-    -- parser really receives on Windows is the raw little-endian bytes -- an
-    -- ASCII character followed by a NUL. NUL is not `%s`, so `^(%S+)%s+(%S+)`
-    -- matches straight across the embedded NULs and the header line is not
-    -- recognised as a header either, because splitting on "\n" cannot find a
-    -- plain "\n" in "\n\0".
-    --
-    -- Measured, not inferred: `vim.system({"wsl","--list","--verbose"},
-    -- {text = true})` on the author's Windows 11 machine returned 388 bytes
-    -- of which 194 were NUL, and running the parser over that real output
-    -- produced `name = "\0*\0"`, `state = "\0a\0r\0c\0h\0l\0i\0n\0u\0x\0"`
-    -- for the first row and empty names for the rest.
-    --
-    -- Pinned rather than fixed: decoding UTF-16 changes what every WSL
-    -- command returns and deserves its own change. Effect today, on the
-    -- platform this feature exists for: `:Sandbox wsl list` shows rows of
-    -- mojibake instead of the distros, DISTRO_NAME completion offers them as
-    -- candidates, and every `:Sandbox wsl <verb> <name>` built from one of
-    -- them is addressed to a distro that does not exist.
+  it("decodes the UTF-16LE that wsl.exe really prints", function()
+    -- Measured with `vim.system({"wsl","--list","--verbose"}, {text = true})`
+    -- on Windows 11: every second byte is NUL, `text = true` decodes nothing.
     local function utf16le(s)
       return (s:gsub(".", function(c)
         return c .. "\0"
@@ -532,13 +512,13 @@ describe("adapters.wsl.list_distros", function()
 
     local distros = E.list_distros()
 
-    for _, d in ipairs(distros) do
-      assert.are_not.equal("Ubuntu", d.name)
-      assert.are_not.equal("Debian", d.name)
-      assert.are_not.equal("Running", d.state)
-    end
-    -- The header is not recognised as a header either: the first parsed row
-    -- carries the default marker into the name field.
-    assert.is_truthy(distros[1].name:find("%z"))
+    assert.are.same({
+      { name = "Ubuntu", state = "Running", default = true },
+      { name = "Debian", state = "Stopped", default = false },
+    }, distros)
+
+    local failing = wsl_with({ ok = false, output = utf16le("No such distribution.") })
+    local _, err = failing.list_distros()
+    assert.are.equal("No such distribution.", err)
   end)
 end)

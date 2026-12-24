@@ -94,7 +94,7 @@ function M.build()
         return
       end
       notify.info("Devcontainer ready. Run :Sandbox devcontainer attach to open a shell.")
-    end)
+    end, vim.fs.dirname(path))
   end)
 end
 

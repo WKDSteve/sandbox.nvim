@@ -6,18 +6,18 @@ local run_argv = require("sandbox.util.run_argv")
 local M = {}
 
 --- Parses WSL distro list output and returns structured distro info.
---- `wsl --list --verbose` outputs UTF-16 LE on Windows; vim.system decodes it.
+--- `wsl --list --verbose` outputs UTF-16 LE on Windows; `util.utf16` decodes it.
 ---@param on_done? fun(distros: WslDistro[]|nil, err: string|nil) Optional: when given, runs asynchronously
 ---       (with a progress indicator) and delivers exactly the values the synchronous form returns.
 ---@return WslDistro[]|nil distros
 ---@return string|nil err
 function M.list_distros(on_done)
   local function finish(ok, output)
+    output = require("sandbox.util.utf16").decode(output)
     if not ok then
       return nil, output
     end
 
-    -- Strip carriage returns and leading/trailing whitespace introduced by UTF-16 decoding
     output = output:gsub("\r", "")
 
     local distros = {}
