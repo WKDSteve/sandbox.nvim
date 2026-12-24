@@ -19,7 +19,7 @@ return {
     { input = ":Sandbox container run<CR>" },
     { wait = [[_G.asked() and _G.on_screen("Image (e.g.")]] },
     { input = "<Esc>", note = "<Esc> at the image: nothing starts" },
-    { wait = [[_G.noted("Aborted: no image given")]] },
+    { wait = [[_G.noted("Aborted")]] },
     { expect = "_G.did({})" },
     { lua = [[vim.cmd("stopinsert")]] },
     { wait = "not _G.asked()" },

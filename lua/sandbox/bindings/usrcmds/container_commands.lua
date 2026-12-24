@@ -469,8 +469,9 @@ function M.run()
         end
       end)
     end,
+    -- Without a reason: the form does not say which field it was cancelled on.
     on_cancel = function()
-      notify.warn("Aborted: no image given")
+      notify.warn("Aborted")
     end,
   })
 end
