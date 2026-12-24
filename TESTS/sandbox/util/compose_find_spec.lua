@@ -107,6 +107,23 @@ describe("compose_file.find", function()
     end)
   end)
 
+  it("keeps a $NAME in a directory's name, also when another project lies where it would lead", function()
+    vim.env.SANDBOX_SPEC_DIR = "other"
+    local ok, err = pcall(in_tmpdir, function(dir)
+      touch(dir .. "/other-app/compose.yml")
+      touch(dir .. "/$SANDBOX_SPEC_DIR-app/compose.yml")
+      vim.fn.mkdir(dir .. "/$SANDBOX_SPEC_DIR-app/src", "p")
+      -- Not `:cd`, which fills in the variable itself; an editor started in the directory is there just the same.
+      assert(vim.uv.chdir(dir .. "/$SANDBOX_SPEC_DIR-app/src"))
+
+      local found = compose_file.find() or ""
+
+      assert.is_truthy(found:find("/$SANDBOX_SPEC_DIR-app/compose.yml", 1, true), found)
+    end)
+    vim.env.SANDBOX_SPEC_DIR = nil
+    assert(ok, err)
+  end)
+
   it("hands a path the services reader can actually open", function()
     in_tmpdir(function(dir)
       touch(dir .. "/compose.yaml")
