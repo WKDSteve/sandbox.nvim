@@ -237,6 +237,12 @@ require("sandbox").setup({
 })
 ```
 
+The sets are `list` (shared by every list), `containers`, `images`, `volumes`,
+`networks` and `inspect`. The Visual-mode bulk keys have sets of their own:
+`containers_visual` (`start_selection`, `stop_selection`, `kill_selection`,
+`remove_selection`), and `images_visual`, `volumes_visual`, `networks_visual`
+(`remove_selection`).
+
 `keymaps = false` binds none of them, the right-click menu included. An lhs may be a list (`inspect = { "<CR>", "i" }`
 is the default), and a misspelled action name is reported rather than
 silently ignored. `?` and the right-click menu list what is actually bound,

@@ -200,7 +200,11 @@ keymaps ~
     `action = lhs`, where an lhs may be one key, a list of keys, or
     `false` to drop that action; action names are the descriptions the
     views declare, slugified ("logs (follow)" is `logs_follow`). A name
-    matching nothing is reported, not silently ignored. >lua
+    matching nothing is reported, not silently ignored. The Visual-mode bulk
+    keys have sets of their own: `containers_visual` (`start_selection`,
+    `stop_selection`, `kill_selection`, `remove_selection`), and
+    `images_visual`, `volumes_visual`, `networks_visual`
+    (`remove_selection`). >lua
     require("sandbox").setup({
       keymaps = {
         list       = { engine = false },
