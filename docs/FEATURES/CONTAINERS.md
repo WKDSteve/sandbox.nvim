@@ -100,14 +100,25 @@ container; `prune` removes all stopped containers at once. Both accept
 
 ## Logs, including live-following
 
-`logs` shows a one-shot log dump; `logs-follow` streams a container's logs
-live (`logs -f`) into a scratch buffer — press `q` in the buffer to stop
-following. A buffer-local one-shot `BufWipeout` autocmd (`ui/
-log_follow_view.lua`) stops the underlying job if the buffer is wiped
-instead of the user pressing `q`, so following never leaves a background
-job running against a closed buffer.
+`logs` shows a container's log as it is now; `logs-follow` keeps reading it
+(`logs -f`) and shows new lines as they come. Press `q` in the buffer to
+stop following and close it. Unloading or wiping the buffer some other way
+stops the process too, so following never leaves a background job running
+against a closed buffer.
+
+Both open in the log reading copy of lib.nvim (`lib.nvim.logview`): one row
+per entry with its time and level, a stack trace folded into its entry
+(`<CR>` unfolds it), colour codes taken out, `]e` / `[e` to the next and
+previous error, filters by level and text, `gO` for the original lines and
+`g?` for all keys. The reading copy keeps the last 5000 lines or 2 MiB of a
+followed log. It opens where the lists open (`list_split`), and
+`keymaps.logs.close` sets the key that closes it (default `q`). With a
+lib.nvim that has no reading copy, the logs open as plain lines.
+
 - **Module:** `sandbox/core/usecases/containers/get_container_logs.lua`,
-  `sandbox/ui/log_view.lua`, `sandbox/ui/log_follow_view.lua`
+  `sandbox/ui/log_stream_view.lua` (picks the view), `sandbox/ui/log_reader.lua`
+  (the reading copy), `sandbox/ui/log_stream_plain.lua` (plain lines),
+  `sandbox/ui/log_follow_view.lua`
 - **Usercmds:** `:Sandbox container logs {id}`, `:Sandbox container
   logs-follow {id}`
 

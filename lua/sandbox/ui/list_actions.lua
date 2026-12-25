@@ -43,6 +43,9 @@ local function close_buffer_safely(bufnr)
   end
 end
 
+--- Close the windows that show `bufnr` (a tabpage's last one shows another buffer instead) and delete it.
+M.close_buffer = close_buffer_safely
+
 ---@param items table[] items in the same order as the rendered lines
 ---@param header_offset integer|nil number of leading non-item lines
 ---@return table|nil

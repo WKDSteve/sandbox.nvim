@@ -70,8 +70,7 @@ function M.logs(id)
       return
     end
 
-    local view = require("sandbox.ui.log_view")
-    view(logs, id)
+    require("sandbox.ui.log_stream_view").snapshot(id, logs)
   end)
 end
 

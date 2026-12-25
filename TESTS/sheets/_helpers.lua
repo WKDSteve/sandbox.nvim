@@ -31,6 +31,9 @@ _G.kills = 0
 ---@type table<string, string> a call whose joined argv starts with a key fails with that output
 _G.fail = {}
 
+---@type string|nil what `logs` of any container answers instead of its two stock lines (a recorded log)
+_G.log_text = nil
+
 ---The docker containers, in the fields of `docker ps --format '{{json .}}'`.
 _G.containers = {
   { ID = "aaa111aaa111aaa1", Names = "sbx-web", State = "running", Image = "alpine" },
@@ -100,7 +103,7 @@ function _G.reply(argv)
     return true, vim.json.encode({ { Id = "sha256:feed", RepoTags = { argv[3] } } }), 0
   end
   if verb == "logs" then
-    return true, "log line one of " .. argv[#argv] .. "\nlog line two\n", 0
+    return true, _G.log_text or ("log line one of " .. argv[#argv] .. "\nlog line two\n"), 0
   end
   if verb == "images" then
     return true,
