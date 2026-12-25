@@ -110,7 +110,8 @@ Both open in the log reading copy of lib.nvim (`lib.nvim.logview`): one row
 per entry with its time and level, a stack trace folded into its entry
 (`<CR>` unfolds it), colour codes taken out, `]e` / `[e` to the next and
 previous error, filters by level and text, `gO` for the original lines and
-`g?` for all keys. The reading copy keeps the last 5000 lines or 2 MiB of a
+`g?` for all keys. Every entry has its row; `gr` folds repeats, lines that
+differ in numbers only, into one. The reading copy keeps the last 5000 lines or 2 MiB of a
 followed log. It opens where the lists open (`list_split`), and
 `keymaps.logs.close` sets the key that closes it (default `q`). With a
 lib.nvim that has no reading copy, the logs open as plain lines.
