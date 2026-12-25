@@ -250,7 +250,8 @@ describe("container logs in the reading copy", function()
   end)
 
   it("opens where the lists open, and closes with the key of keymaps.logs.close", function()
-    require("sandbox.config").setup({ list_split = "right", keymaps = { logs = { close = "Q" } } })
+    -- A named engine: without one, setup() looks for it, and a machine with none gets an error message.
+    require("sandbox.config").setup({ engine = "docker", list_split = "right", keymaps = { logs = { close = "Q" } } })
     local before = vim.api.nvim_get_current_win()
     local r = run("abc123")
     local win = vim.api.nvim_get_current_win()
