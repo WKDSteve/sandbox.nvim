@@ -23,9 +23,15 @@ return {
         ---The words of the row of distro `name` in the list as drawn.
         function _G.distro(name)
           vim.cmd("silent! only")
+          -- The list of an earlier call goes first: it has the same name and would be read as the answer to
+          -- this one while wsl is still at work.
+          for _, b in ipairs(vim.api.nvim_list_bufs()) do
+            if vim.api.nvim_buf_get_name(b):find("wsl-list", 1, true) then
+              vim.api.nvim_buf_delete(b, { force = true })
+            end
+          end
           vim.cmd("Sandbox wsl list")
-          vim.wait(3000, function() return vim.api.nvim_buf_get_name(0):find("wsl-list", 1, true) ~= nil end, 10)
-          vim.wait(200)
+          vim.wait(10000, function() return vim.api.nvim_buf_get_name(0):find("wsl-list", 1, true) ~= nil end, 10)
           for _, l in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
             local w = vim.split(l, "%s+", { trimempty = true })
             if w[1] == name then return table.concat(w, " ") end
