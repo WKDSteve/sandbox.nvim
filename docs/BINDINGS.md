@@ -330,7 +330,8 @@ than persisting globally:
   timer (see [configuration.md](configuration.md)) when
   its buffer is wiped, so auto-refresh doesn't keep a `luv` timer running
   against a buffer that no longer exists.
-- `ui/log_stream_view.lua`: stops the log process when a `container
+- `ui/log_reader.lua` (and `ui/log_stream_plain.lua`, the view for a lib.nvim
+  without the log reading copy): stops the log process when a `container
   logs-follow`, `compose logs` or `compose logs-follow` buffer is unloaded or
   wiped, so no background job runs on after the buffer is gone.
 

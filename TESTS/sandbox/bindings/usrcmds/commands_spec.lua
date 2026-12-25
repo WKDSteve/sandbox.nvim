@@ -105,6 +105,11 @@ local function harness(opts)
       H.views[#H.views + 1] = { view = name, args = { ... } }
     end
   end
+  package.loaded["sandbox.ui.log_stream_view"] = {
+    snapshot = function(name, lines)
+      H.views[#H.views + 1] = { view = "log_snapshot", args = { lines, name } }
+    end,
+  }
 
   for _, module in ipairs({
     "container_commands",
@@ -134,6 +139,7 @@ local function cleanup()
     "sandbox.ui.image_list_view_docker",
     "sandbox.ui.image_list_view_podman",
     "sandbox.ui.log_follow_view",
+    "sandbox.ui.log_stream_view",
     "sandbox.bindings.usrcmds.container_commands",
     "sandbox.bindings.usrcmds.image_commands",
     "sandbox.bindings.usrcmds.volume_commands",
@@ -415,12 +421,12 @@ describe("usrcmds command layer: results reach the right view", function()
     assert.is_truthy(notice_of(H, "warn").msg:find("Some containers could not be parsed", 1, true))
   end)
 
-  it("container logs go to the log view, keyed by the container", function()
+  it("container logs go to the log of the container, read in one piece", function()
     local H = harness({ results = { get_logs = { { "line one", "line two" }, nil } } })
 
     load("container_commands").logs("abc123")
 
-    assert.are.equal("log_view", H.views[1].view)
+    assert.are.equal("log_snapshot", H.views[1].view)
     assert.are.same({ "line one", "line two" }, H.views[1].args[1])
     assert.are.equal("abc123", H.views[1].args[2])
   end)

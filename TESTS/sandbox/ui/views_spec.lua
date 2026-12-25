@@ -144,8 +144,21 @@ describe("ui.inspect_view", function()
   end)
 end)
 
+-- The plain buffer of lines, which a lib.nvim without the reading copy gets; with it: `log_reader_spec.lua`.
 describe("ui.log_follow_view", function()
-  after_each(cleanup)
+  before_each(function()
+    package.loaded["sandbox.ui.log_stream_view"] = nil
+    package.loaded["sandbox.ui.log_reader"] = {
+      available = function()
+        return false
+      end,
+    }
+  end)
+  after_each(function()
+    package.loaded["sandbox.ui.log_reader"] = nil
+    package.loaded["sandbox.ui.log_stream_view"] = nil
+    cleanup()
+  end)
 
   --- A follow_logs double: records the stop, and lets the test push lines.
   --- @return table engine, table state

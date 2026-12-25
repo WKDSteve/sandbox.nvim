@@ -17,6 +17,8 @@ exactly one project exists per detected file.
 `restart` restarts it; `ps` lists its services; `logs` shows its logs, line by
 line while the command reads them, and ends with `-- end of logs --`.
 `logs-follow` keeps running and shows new lines as they come (`logs -f`).
+Both open in the log reading copy, like the logs of a container
+([CONTAINERS.md](CONTAINERS.md#logs-including-live-following)).
 `q`, `:bdelete` and `:bwipeout` stop the process. The cursor follows the last
 line as long as it is there; scroll up and the view stays where you read.
 

@@ -6,6 +6,7 @@ local ui_reset = require("TESTS.sandbox.helpers.ui_reset")
 
 local NAME = "sandbox.nvim://logs/compose-logs"
 
+-- The plain buffer of lines, which a lib.nvim without the reading copy gets; with it: `log_reader_spec.lua`.
 describe("compose logs stream into their buffer", function()
   local real_system
   local spawned, notices, spawn_error
@@ -36,6 +37,11 @@ describe("compose logs stream into their buffer", function()
       }
     end
     forget()
+    package.loaded["sandbox.ui.log_reader"] = {
+      available = function()
+        return false
+      end,
+    }
     local function record(level)
       return function(msg)
         notices[#notices + 1] = level .. ": " .. msg
