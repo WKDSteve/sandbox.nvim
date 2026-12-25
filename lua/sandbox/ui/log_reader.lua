@@ -40,7 +40,9 @@ end
 ---@return table
 local function settings()
   local opts = require("sandbox.config").options
-  local out = {}
+  -- Every line has its row at first. Folded, a run of lines that differ in a number only is one row with the text
+  -- of its first: a followed log would stand still at `10 %` while it says `90 %`. `gr` folds them.
+  local out = { collapse = false }
   local split = opts.list_split
   if split == "left" or split == "right" or split == "above" or split == "below" then
     out.split = split

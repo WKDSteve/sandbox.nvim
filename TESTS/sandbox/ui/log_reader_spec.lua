@@ -110,6 +110,18 @@ describe("container logs in the reading copy", function()
     assert.are.equal(0, r.stopped)
   end)
 
+  it("shows a line that differs from the one before in a number only; gr folds them", function()
+    local r = run("web")
+    for i = 1, 3 do
+      r.append({ "tick " .. i })
+      r.show("tick " .. i)
+    end
+    assert.equals(3, #rows(r.buf))
+    vim.api.nvim_feedkeys(vim.keycode("gr"), "xt", false)
+    assert.equals(1, #rows(r.buf))
+    assert.is_true(shows(r.buf, "×3"))
+  end)
+
   it("takes colour codes out and reads the level of a line", function()
     local r = run("abc123")
     r.append({ "\27[32mweb-1  |\27[0m 2026-05-06T19:27:53.748123456Z listening on :8080" })
