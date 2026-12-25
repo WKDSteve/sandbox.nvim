@@ -343,3 +343,7 @@ than persisting globally:
 
 Neither registers a `nvim_create_augroup` or listens outside its own
 buffer; both are `once = true` and self-remove after firing.
+
+One more waits for hover.nvim: when `sandbox.hover.setup()` runs under
+lazy.nvim before hover.nvim is loaded, a `User LazyLoad` autocmd (ungrouped)
+registers the position preview once `hover.nvim` loads.
