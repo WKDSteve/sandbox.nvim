@@ -49,11 +49,14 @@ Three load triggers make sense for a plugin this size. They differ only in
 | `lazy = false` | Loads immediately | From the start | You want it up before the UI is |
 | `cmd = { "Sandbox", "Sbx" }` | Deferred | Only once a listed command is first run | Large config, many plugins, and you reach for containers rarely |
 
+`version = "*"` loads the newest release tag; without that line lazy.nvim loads the `main` branch.
+
 Recommended:
 
 ```lua
 {
   "WKDSteve/sandbox.nvim",
+  version = "*",
   dependencies = { "WKDSteve/lib.nvim", "WKDSteve/ui.nvim" },
   event = "VimEnter",
   opts = {},
@@ -65,6 +68,7 @@ Eager:
 ```lua
 {
   "WKDSteve/sandbox.nvim",
+  version = "*",
   dependencies = { "WKDSteve/lib.nvim", "WKDSteve/ui.nvim" },
   lazy = false,
   opts = {},
@@ -76,6 +80,7 @@ On first use of a command:
 ```lua
 {
   "WKDSteve/sandbox.nvim",
+  version = "*",
   dependencies = { "WKDSteve/lib.nvim", "WKDSteve/ui.nvim" },
   cmd = { "Sandbox", "Sbx" },
   opts = {},
