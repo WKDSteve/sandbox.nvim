@@ -4,8 +4,9 @@
 :checkhealth sandbox
 ```
 
-Several checks, in order. The first that fails hard stops the rest, because
-everything after it would be answering a question that no longer applies.
+Several checks, in order. A missing lib.nvim or an invalid engine name stops
+the rest, because everything after it would be answering a question that no
+longer applies.
 
 ## lib.nvim installed
 
@@ -26,7 +27,7 @@ configured default, because that is what commands actually use.
 
 | Report | Meaning |
 |---|---|
-| `ERROR No container engine configured (nil)` | Nothing configured and detection found nothing on `PATH` |
+| `ERROR No container engine configured (nil)` | A guard only: with nothing on `PATH` detection falls back to `docker`, and the next check reports it as not found |
 | `ERROR Invalid container engine configured: <name>` | `engine` is set to something other than `podman`/`docker`/`nerdctl` |
 | `OK Container engine in use: <name>` | — |
 
@@ -51,8 +52,8 @@ nothing.
 
 ## Unknown config keys
 
-`setup()` rejects any key it does not recognize (ERR-50) — checked against the
-full nested key set by dotted path — before the merge into defaults, instead
+`setup()` rejects any key it does not recognize, and any value of the wrong
+type (ERR-50) — checked against the full nested key set by dotted path — before the merge into defaults, instead
 of letting it sit in the active config as a dead field while the option you
 meant to set silently keeps its default. Reported here since `setup()` runs
 long before `:checkhealth` and a rejected key otherwise leaves no trace.
@@ -60,6 +61,7 @@ long before `:checkhealth` and a rejected key otherwise leaves no trace.
 | Report | Meaning |
 |---|---|
 | `WARN sandbox.setup(): unknown option '<key>'` | That key was ignored; check for a typo. A close match, if any, is suggested |
+| `WARN sandbox.setup(): option '<key>' must be a <type>, ...` | The value was ignored and the default is used |
 
 ## refresh_interval
 
@@ -71,6 +73,9 @@ which config key was responsible.
 | Report | Meaning |
 |---|---|
 | `WARN refresh_interval is not a number (<value>)` | List-view auto-refresh is disabled until it is set to a number of milliseconds, or removed |
+
+A non-number passed to `setup()` is already dropped there and shows up as the
+`sandbox.setup()` warning above instead.
 
 ## list_size
 
@@ -89,6 +94,12 @@ non-integral float instead of degrading on their own.
 Informational, never an error. `wsl.exe` on `PATH` is what registers the
 `:Sandbox wsl` sub-namespace; its absence is the expected case on Linux and
 macOS. If a `wsl` subcommand you expect is not completing, this line says why.
+
+## gitsuite.nvim
+
+One line, information only: with gitsuite.nvim a devcontainer build refuses a
+working tree with unresolved merge conflicts, without it that preflight is
+skipped.
 
 ## terminal.nvim
 

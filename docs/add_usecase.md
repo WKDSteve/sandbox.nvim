@@ -38,41 +38,43 @@ Windows).
 
 ## 2. Implement it in every adapter
 
-There are three: `docker`, `podman`, `nerdctl`. Each has its own file for the
-operation, and `TESTS/sandbox/adapters/engine_parity_spec.lua` fails if a
-top-level aggregator does not expose everything its sub-aggregators define —
-so a method added to one engine and forgotten in another is caught.
+There are three: `docker`, `podman`, `nerdctl`. They speak the same CLI, so
+each verb is written once, and `TESTS/sandbox/adapters/engine_parity_spec.lua`
+fails if a top-level aggregator does not expose everything its sub-aggregators
+define — so a method added to one engine and forgotten in another is caught.
 
-**File:** `lua/sandbox/adapters/podman/containers/restart_container.lua`
+**File:** `lua/sandbox/adapters/cli/containers/restart_container.lua`
 
-The file returns a **module table**, and the function inside it carries the
-port's name:
+The file exports `new(bin)`, which returns a **module table**, and the function
+inside it carries the port's name:
 
 ```lua
----@module 'sandbox.adapters.podman.containers.restart_container'
---- Podman Adapter: Function to restart a container
+local Shared = {}
 
-local M = {}
+function Shared.new(bin)
+  local M = {}
 
---- Restart a specific container
---- @param container_id string: ID or name of the container to restart
---- @param on_done? fun(ok: boolean, err: string|nil)
-function M.restart_container(container_id, on_done)
-  local cmd = { "podman", "restart", container_id }
+  --- @param container_id string: ID or name of the container to restart
+  --- @param on_done? fun(ok: boolean, err: string|nil)
+  function M.restart_container(container_id, on_done)
+    require("sandbox.util.job_action")({ bin, "restart", container_id }, on_done)
+  end
 
-  vim.fn.jobstart(cmd, {
-    on_exit = function(_, code, _)
-      vim.schedule(function()
-        if on_done then
-          on_done(code == 0, code == 0 and nil or ("exit code " .. code))
-        end
-      end)
-    end,
-  })
+  return M
 end
 
-return M
+return Shared
 ```
+
+Each engine then gets a one-line file of the same name,
+`lua/sandbox/adapters/<engine>/containers/restart_container.lua`:
+
+```lua
+return require("sandbox.adapters.cli.containers.restart_container").new("podman")
+```
+
+An engine writes its own implementation only where its CLI really differs, and
+`shared_cli_spec.lua` lists those overrides.
 
 Shell out through `sandbox.util.run_argv` (`run_blocking_captured` /
 `run_async_captured`) or `vim.fn.jobstart` — never `vim.fn.system` with a
@@ -110,12 +112,13 @@ shared one would let a stdout chunk that has not seen its newline yet be
 completed by whatever stderr delivers first, producing a line that existed in
 neither. Its `flush()` reports "nothing buffered" as nil, not `""`.
 
-Then export it from the aggregator, which maps port names to module functions:
+Then export it from the shared aggregator, which maps port names to module
+functions (`adapters/<engine>/containers_engine.lua` is one line calling it):
 
-**File:** `lua/sandbox/adapters/podman/containers_engine.lua`
+**File:** `lua/sandbox/adapters/cli/containers_engine.lua`
 
 ```lua
-local restart_container = require("sandbox.adapters.podman.containers.restart_container")
+local restart_container = require(engine .. ".containers.restart_container")
 
 return {
   -- ...
@@ -258,7 +261,8 @@ directory is spelled that way on disk. See
 | File | Purpose |
 |---|---|
 | `core/ports/*_engine.lua` | The interface every adapter fulfils |
-| `adapters/{docker,podman,nerdctl}/**/*.lua` | One file per operation, per engine |
+| `adapters/cli/**/*.lua` | The shared implementation of each verb |
+| `adapters/{docker,podman,nerdctl}/**/*.lua` | One file per operation, per engine: a delegation, or an override |
 | `adapters/<engine>/*_engine.lua` | Aggregator: port name → module function |
 | `core/usecases/<kind>/*.lua` | The operation, over an injected engine |
 | `bindings/usrcmds/*_commands.lua` | Exported handler: notify, confirm, error text |

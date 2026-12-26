@@ -52,8 +52,8 @@ never outlives the buffer it belongs to.
 
 ## Container run wizard
 
-Interactively creates and starts a new container, prompting in sequence for
-image, name, ports, volumes, and env — no need to hand-assemble a `docker
+Interactively creates and starts a new container, asking for
+image, name, ports, volumes, and env in one form — no need to hand-assemble a `docker
 run` invocation.
 - **Module:** `sandbox/core/usecases/containers/run_container.lua`
 - **Usercmds:** `:Sandbox container run`
@@ -87,12 +87,13 @@ for verbose operations.
 
 ## Rename, remove, prune
 
-`rename` prompts for the new name. `remove` deletes a single stopped
-container; `prune` removes all stopped containers at once. Both accept
-`--buffer`/`-b`. Destructive actions ask for confirmation first unless
+`rename` takes the new name as its second argument (the list key `n` prompts
+for it). `remove` deletes a single stopped
+container; `prune` removes all stopped containers at once. `remove` and `prune`
+accept `--buffer`/`-b`. Destructive actions ask for confirmation first unless
 `opts.confirm_destructive = false`.
-- **Module:** `sandbox/core/usecases/containers/{rename,remove,
-  prune}_container.lua`
+- **Module:** `sandbox/core/usecases/containers/{rename,remove}_container.lua`,
+  `prune_containers.lua`
 - **Usercmds:** `:Sandbox container rename {id} {new-name}`, `:Sandbox
   container remove {id} [--buffer|-b]`, `:Sandbox container prune
   [--buffer|-b]`
@@ -156,8 +157,8 @@ rather than ours. All three engines spell it the same, and
 `TESTS/sandbox/adapters/exec_workdir_spec.lua` pins the ordering for each.
 
 - **Option:** `exec_target = "terminal"` runs the same argv as the job of a terminal.nvim terminal
-  named `sandbox:<container>` (`sandbox/util/exec_target.lua`); the default `"split"` opens the
-  vertical split above.
+  named `sandbox:<container>` (`sandbox/util/exec_target.lua`); the default `"split"` opens a
+  vertical split.
 - **Module:** `sandbox/core/usecases/containers/exec_in_container.lua`,
   `sandbox/adapters/{docker,podman,nerdctl}/containers/exec_in_container.lua`
 - **Usercmds:** `:Sandbox container exec {id} [shell] [workdir=<path>]`,

@@ -6,9 +6,10 @@ know whether anything is running without opening a list view.
 
 It is a plain Lua string with no hard dependency on any statusline plugin, the
 same soft-dependency philosophy as the rest of sandbox.nvim, and it degrades
-rather than erroring or notifying: to the bare engine name (`"docker"`) when the
-engine cannot answer, to `""` when no engine resolves. A statusline is not the
-place for an error popup.
+rather than erroring: to the bare engine name (`"docker"`) when the engine
+cannot answer. With no engine CLI installed at all it shows the fallback name
+`docker`, and the plugin's "No supported container engine" error notification
+is raised.
 
 ## Wiring it up
 
@@ -84,10 +85,9 @@ local one it could be tighter.
   [FEATURES/ENGINES.md](FEATURES/ENGINES.md).
 - `running` counts containers whose status maps to the running highlight group;
   `total` is every container the engine lists.
-- No engine resolved is an empty string; a daemon that does not answer shows
-  the bare engine name, without counts (`"docker"`). There is deliberately no
-  "error" state: a statusline that says something is wrong every redraw is
-  worse than one that says nothing.
+- A daemon that does not answer shows the bare engine name, without counts
+  (`"docker"`). The text is empty before the first answer is in. There is no
+  "error" text.
 
 For anything richer than a count, the list views are one keystroke away —
 [BINDINGS.md](BINDINGS.md#keymaps).

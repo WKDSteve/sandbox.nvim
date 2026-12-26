@@ -12,7 +12,8 @@ WSL installed.
 `list` shows all registered distros; `start`/`stop` start or terminate one
 by name; `exec` opens a shell in a distro or runs a one-off command inside
 it.
-- **Module:** `sandbox/adapters/wsl/{list,start,stop,exec_in}_distro.lua`
+- **Module:** `sandbox/adapters/wsl/list_distros.lua`,
+  `sandbox/adapters/wsl/{start,stop,exec_in}_distro.lua`
 - **Usercmds:** `:Sandbox wsl list`, `:Sandbox wsl start {name}`, `:Sandbox
   wsl stop {name}`, `:Sandbox wsl exec {name} [command...]`
 

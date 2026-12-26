@@ -53,13 +53,14 @@ installed is not.
 
 ## Per-project `.sandboxrc` override
 
-A `.sandboxrc` file with an `engine=docker` or `engine=podman` line, dropped
-in a repo's root, pins that repo to a specific engine regardless of the
+A `.sandboxrc` file with an `engine=docker`, `engine=podman` or
+`engine=nerdctl` line in the current working directory (only there) pins work
+from that directory to a specific engine regardless of the
 global/detected default — useful on a machine with more than one engine
 installed where one project specifically needs the other.
 
-- **Module:** `util/project_config.lua` (`read_engine_override`), consumed by `bindings/usrcmds/engine_commands.lua`
-- **Config:** a `.sandboxrc` in the repo root, `engine=docker|podman|nerdctl`
+- **Module:** `util/project_config.lua` (`read_engine_override`), consumed by `sandbox/init.lua` and `bindings/usrcmds/engine_commands.lua`
+- **Config:** a `.sandboxrc` in the current working directory, `engine=docker|podman|nerdctl`
 - **Usercmds:** `:Sandbox engine get` reports which source won
 - An `engine=` line whose value is not one of the three known engines (a
   typo, for example) is ignored, falling through to the next source in the

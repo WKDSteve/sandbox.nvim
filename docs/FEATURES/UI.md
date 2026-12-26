@@ -12,22 +12,23 @@ id/name — see CONTAINERS.md/IMAGES.md/VOLUMES_NETWORKS.md for the
 per-resource keymap tables. `opts.list_split` controls window placement
 (`"above"|"below"|"left"|"right"`), `opts.list_size` its width/height.
 - **Module:** `sandbox/ui/list_view.lua`,
-  `sandbox/ui/{image,volume,network}_list_view.lua`,
+  `sandbox/ui/image_list_view_{docker,podman}.lua`,
+  `sandbox/ui/{volume,network}_list_view.lua`,
   `sandbox/ui/list_actions.lua`
 - **Config:** `opts.list_split` (default `"left"`), `opts.list_size`
   (default `nil`, uses Neovim's default)
 
 ## Engine switch and filter from a list view
 
-Two buffer-local keys wired centrally in `list_actions.set_keymaps`, so every
-list view gets them:
+Two buffer-local keys wired centrally in `list_actions.set_keymaps`: `E` in
+every list view, `f` where the view supplies a filter.
 
-**`E`** cycles docker → podman → nerdctl for the session and re-renders.
+**`E`** cycles docker → podman → nerdctl for the session.
 Reaching `:Sandbox engine set podman` previously meant leaving the buffer,
 typing the command and re-opening — three steps for something you decide
-while looking at the very list that would change. Re-rendering matters: a
-list belongs to the engine that produced it, so leaving stale rows on screen
-after switching would be worse than not offering the key.
+while looking at the very list that would change. A list belongs to the engine
+that produced it: the container list is re-rendered, the image, volume and
+network lists keep their rows and refuse row actions until reloaded (`R`).
 
 The cycle order is a declared list, not `pairs` over the valid-engines set —
 cycling has to land in the same place every time. An engine whose CLI is not
@@ -42,7 +43,8 @@ empty query restores the full list; filtering always starts from the
 unfiltered set, so a second filter widens rather than compounding.
 
 `f` is offered only where the view supplies a `filter` callback, since
-narrowing means re-rendering and only the view knows how.
+narrowing means re-rendering and only the view knows how. Today that is the
+container list.
 
 A **bulk destructive confirmation names its items**
 (capped at ten, with an "… and N more" tail). It used to read "Remove 5
@@ -63,15 +65,16 @@ instead of a flat dump — `foldmethod=indent`, starting at `foldlevel=1`;
 
 ## Error view
 
-A dedicated scratch buffer for surfacing engine CLI errors that are too
-long or too structured for a single `vim.notify` line.
+A scratch buffer for an engine CLI error that is too long for a single
+`vim.notify` line. Used when `container list` fails.
 - **Module:** `sandbox/ui/error_view.lua`
 
 ## Progress indicator
 
-Surfaced while a long-running operation (pull/push/build/compose/prune) is in
-flight, styled per `opts.progress_style`. Backed by `lib.nvim` when present; a
-no-op without it. `"statusline"` draws nothing itself and instead publishes the
+Surfaced while the plugin waits for an engine command's output (for example
+pull, push, compose, prune or the devcontainer build), styled per
+`opts.progress_style`; [configuration.md](../configuration.md#integrations)
+says which commands show it. It is `lib.nvim`'s indicator. `"statusline"` draws nothing itself and instead publishes the
 text for your own statusline to read.
 - **Config:** `opts.progress_style` (default `"auto"`; one of
   `"auto"|"notify"|"statusline"|"fidget"|"float"|"kit"`)
@@ -86,8 +89,8 @@ to show continuously.
 It is called on every redraw, so it never blocks: it hands back the cached
 text immediately and, once that text is older than `opts.status_cache_ttl_ms`,
 kicks off a background refresh whose result lands in the cache for the next
-redraw. A failure is never an error: a daemon that does not answer leaves the
-bare engine name, and no engine at all gives `""`. A plain string with no hard dependency on any statusline plugin;
+redraw. A daemon that does not answer leaves the bare engine name
+([statusline.md](../statusline.md) has the case of no engine at all). A plain string with no hard dependency on any statusline plugin;
 `lualine_component` is an alias of `status`, there so a lualine section can
 name it directly.
 - **Module:** `sandbox/statusline.lua` (`M.status`, `M.lualine_component`)
