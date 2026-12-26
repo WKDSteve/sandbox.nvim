@@ -21,7 +21,7 @@
 --- on a hung daemon -- so `<Tab>` answers from a cache and never waits: a
 --- request for a listing older than `completion_cache_ttl_ms` starts one in the
 --- background and offers what is cached until it answers (nothing, before the
---- first answer). A late answer only fills the cache: no window, buffer or
+--- first answer, or once the cached names are older than five minutes). A late answer only fills the cache: no window, buffer or
 --- command line is touched.
 
 local composer = require("lib.nvim.bindings.usercmd.composer")
@@ -56,6 +56,9 @@ local list_cache = {}
 
 --- How long a background listing may run before it is killed, in ms.
 local LIST_TIMEOUT_MS = 10000
+
+--- Names older than this are not offered any more, in ms: what they name may be long gone.
+local STALE_MS = 5 * 60 * 1000
 
 --- The listing running for a cache key, so one is running at a time.
 ---@type table<string, { at: integer }>
@@ -92,7 +95,7 @@ end
 local function refresh(key, fetch, to_name)
   local now = vim.uv.now()
   local entry = list_cache[key]
-  if entry and (now - entry.at) < cache_ttl_ms() then
+  if entry and (now - entry.at) < math.min(cache_ttl_ms(), STALE_MS) then
     return
   end
   -- One that never answered (its parser raised, its pipes stayed open past the kill) is given up after its limit.
@@ -133,7 +136,10 @@ end
 ---@return string[]
 local function cached(key)
   local entry = key and list_cache[key]
-  return entry and entry.items or {}
+  if not entry or (vim.uv.now() - entry.at) > STALE_MS then
+    return {}
+  end
+  return entry.items
 end
 
 ---@internal

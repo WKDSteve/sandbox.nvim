@@ -118,4 +118,5 @@ you.
 `<Tab>` never waits for the engine: it offers the cached names and, when they
 are older than `completion_cache_ttl_ms`, lists again in the background. The
 first `<Tab>` of a session therefore offers no names yet; press it again once
-the engine has answered. A listing that does not answer is stopped after 10 s.
+the engine has answered. Names older than five minutes are not offered any more.
+A listing that does not answer is stopped after 10 s.

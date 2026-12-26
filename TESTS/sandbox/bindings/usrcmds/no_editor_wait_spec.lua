@@ -567,6 +567,33 @@ describe("user commands do not wait for the engine", function()
     remove_commands()
   end)
 
+  it("<Tab> offers no names older than five minutes, and lists again", function()
+    local prev_ttl, real_now = config.options.completion_cache_ttl_ms, vim.uv.now
+    config.options.completion_cache_ttl_ms = 60 * 60 * 1000 -- a long TTL does not keep old names alive
+    require("sandbox.bindings.usrcmds").setup()
+
+    candidates("VOLUME_NAME")
+    exit(1, 0, '{"Name":"sbx-vol"}\n')
+    settle(function()
+      return #candidates("VOLUME_NAME") > 0
+    end)
+
+    local ahead = 4 * 60 * 1000
+    vim.uv.now = function()
+      return real_now() + ahead
+    end
+    assert.are.same({ "sbx-vol" }, candidates("VOLUME_NAME"))
+    assert.are.equal(1, #spawned)
+
+    ahead = 6 * 60 * 1000
+    assert.are.same({}, candidates("VOLUME_NAME"))
+    assert.are.equal(2, #spawned, "old names are listed again")
+
+    vim.uv.now = real_now
+    config.options.completion_cache_ttl_ms = prev_ttl
+    remove_commands()
+  end)
+
   describe("engine detection", function()
     local utils
 
