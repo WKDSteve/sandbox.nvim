@@ -16,11 +16,13 @@
 --- `:Sandbox container start <id> --buffer`.
 ---
 --- <container-id>/<image-id>/<distro-name> args complete dynamically against
---- the live engine (docker/podman/wsl). Each list call shells out
---- synchronously (run_argv.run_blocking_captured) with no built-in caching,
---- so a naive per-keystroke <Tab> would shell out repeatedly -- results are
---- cached for `completion_cache_ttl_ms` per list kind, refreshed lazily on the next
---- completion request after expiry.
+--- the live engine (docker/podman/wsl). Neovim wants the candidates as a
+--- return value, and a list call is a daemon round-trip -- one that never ends
+--- on a hung daemon -- so `<Tab>` answers from a cache and never waits: a
+--- request for a listing older than `completion_cache_ttl_ms` starts one in the
+--- background and offers what is cached until it answers (nothing, before the
+--- first answer). A late answer only fills the cache: no window, buffer or
+--- command line is touched.
 
 local composer = require("lib.nvim.bindings.usercmd.composer")
 
@@ -52,55 +54,135 @@ end
 ---@type table<string, { items: string[], at: integer }>
 local list_cache = {}
 
+--- How long a background listing may run before it is killed, in ms.
+local LIST_TIMEOUT_MS = 10000
+
+--- The listing running for a cache key, so one is running at a time.
+---@type table<string, { at: integer }>
+local listing = {}
+
 ---@internal
---- PERF-46: the cache key must contain every parameter that influences the
---- result. `get_engine()` resolves through `vim.g.sandbox_engine`, the cwd's
---- `.sandboxrc` and the config -- none of which was part of the key before,
---- so switching engines (or `:cd`-ing into a repo that pins the other one)
---- kept handing back the previous engine's object names until the entry
---- aged out.
----@param key string
----@param fetch fun(): table[]
----@param to_name fun(item: table): string
----@return string[]
-local function cached_names(key, fetch, to_name)
-  local ok_engine, engine_name = pcall(function()
-    return require("sandbox").resolve_engine_name()
-  end)
-  local full_key = key .. ":" .. (ok_engine and tostring(engine_name) or "?")
-
-  local now = vim.uv.now()
-  local entry = list_cache[full_key]
-  if entry and (now - entry.at) < cache_ttl_ms() then
-    return entry.items
-  end
-
-  -- A misconfigured/unreachable engine makes get_engine()/list_*() call
-  -- vim.notify(ERROR) as a side effect -- fine on a real invocation, but
-  -- disruptive when it happens to fire while Neovim is computing <Tab>
-  -- candidates (getcompletion() surfaces it as a hard error to the caller
-  -- even though this function's own pcall below catches the Lua exception
-  -- cleanly). Silence notify for the duration of the fetch; completion
-  -- failures should degrade to "no candidates", not a visible error.
+--- Run `fn` with `vim.notify` silenced, and swallow what it raises.
+---
+--- A misconfigured/unreachable engine makes get_engine()/list_*() call
+--- vim.notify(ERROR) as a side effect -- fine on a real invocation, but
+--- disruptive when it happens to fire while Neovim is computing <Tab>
+--- candidates (getcompletion() surfaces it as a hard error to the caller);
+--- completion failures should degrade to "no candidates", not a visible error.
+---@param fn fun()
+---@return boolean ok
+local function quietly(fn)
   local saved_notify = vim.notify
   ---@diagnostic disable-next-line: duplicate-set-field
   vim.notify = function(...) end
-  local ok, items = pcall(fetch)
+  local ok = pcall(fn)
   vim.notify = saved_notify
-  if not ok or type(items) ~= "table" then
-    return (entry and entry.items) or {}
+  return ok
+end
+
+---@alias Sandbox.ListFetch fun(on_done: fun(items: table[]|nil, err: string|nil), opts: Sandbox.RunOpts)
+
+---@internal
+--- List again in the background, unless the entry of `key` is still fresh or a
+--- listing for it is already running. Only the cache is written when it answers.
+---@param key string
+---@param fetch Sandbox.ListFetch
+---@param to_name fun(item: table): string
+---@return nil
+local function refresh(key, fetch, to_name)
+  local now = vim.uv.now()
+  local entry = list_cache[key]
+  if entry and (now - entry.at) < cache_ttl_ms() then
+    return
+  end
+  -- One that never answered (its parser raised, its pipes stayed open past the kill) is given up after its limit.
+  local running = listing[key]
+  if running and (now - running.at) <= LIST_TIMEOUT_MS + 1000 then
+    return
   end
 
-  local names = {}
-  for _, item in ipairs(items) do
-    local ok_name, name = pcall(to_name, item)
-    if ok_name and type(name) == "string" and name ~= "" then
-      names[#names + 1] = name
+  local this = { at = now }
+  listing[key] = this
+  local ok = quietly(function()
+    fetch(function(items)
+      if listing[key] ~= this then
+        return
+      end
+      listing[key] = nil
+      if type(items) ~= "table" then
+        return -- failed: the names of the last answer stay
+      end
+      local names = {}
+      for _, item in ipairs(items) do
+        local ok_name, name = pcall(to_name, item)
+        if ok_name and type(name) == "string" and name ~= "" then
+          names[#names + 1] = name
+        end
+      end
+      list_cache[key] = { items = names, at = vim.uv.now() }
+      -- `progress = false`: a <Tab> must not paint an indicator.
+    end, { progress = false, timeout_ms = LIST_TIMEOUT_MS })
+  end)
+  if not ok and listing[key] == this then
+    listing[key] = nil
+  end
+end
+
+---@internal
+---@param key string|nil
+---@return string[]
+local function cached(key)
+  local entry = key and list_cache[key]
+  return entry and entry.items or {}
+end
+
+---@internal
+--- The names of an engine's objects for `<Tab>`, from the cache.
+---
+--- PERF-46: the cache key must contain every parameter that influences the
+--- result -- here which engine answers (`vim.g.sandbox_engine`, the cwd's
+--- `.sandboxrc`, the config, detection), so switching engines never offers the
+--- other one's names. While detection still has to ask, the probe runs in the
+--- background and the listing follows it: there is no engine to name yet.
+---@param kind string
+---@param usecase string module of the list use case
+---@param to_name fun(item: table): string
+---@param rows? fun(items: table[]): table[]
+---@return string[]
+local function engine_names(kind, usecase, to_name, rows)
+  local sandbox = require("sandbox")
+  local function key()
+    local name = sandbox.peek_engine_name()
+    return name and (kind .. ":" .. name) or nil
+  end
+
+  ---@type Sandbox.ListFetch
+  local function fetch(on_done, opts)
+    local engine = require("sandbox").get_engine()
+    if not engine then
+      return on_done(nil)
     end
+    require(usecase)(engine, function(items, err)
+      if rows and type(items) == "table" then
+        items = rows(items)
+      end
+      on_done(items, err)
+    end, opts)
   end
 
-  list_cache[full_key] = { items = names, at = now }
-  return names
+  quietly(function()
+    -- Runs at once when the engine is known. Otherwise it waits in line with the commands and the statusline
+    -- for the same probe, so it must not raise into them.
+    sandbox.when_engine_known(function()
+      quietly(function()
+        local k = key()
+        if k then
+          refresh(k, fetch, to_name)
+        end
+      end)
+    end)
+  end)
+  return cached(key())
 end
 
 ---@internal
@@ -114,18 +196,7 @@ composer.register_type("CONTAINER_ID", {
     return true, raw, nil
   end,
   complete = function(arg_lead)
-    -- Stays synchronous on purpose: Neovim's cmdline completion API wants the
-    -- candidate list as a return value, so there is nowhere for a callback to
-    -- deliver into. `cached_names` keeps it to one `ps -a` per TTL rather than
-    -- one per <Tab>. list_containers' optional on_done is deliberately not
-    -- passed here.
-    local names = cached_names("containers", function()
-      local engine = require("sandbox").get_engine()
-      if not engine then
-        return {}
-      end
-      return require("sandbox.core.usecases.containers.list_containers")(engine) or {}
-    end, function(c)
+    local names = engine_names("containers", "sandbox.core.usecases.containers.list_containers", function(c)
       return c.name
     end)
     return prefix(names, arg_lead)
@@ -138,14 +209,10 @@ composer.register_type("IMAGE_ID", {
     return true, raw, nil
   end,
   complete = function(arg_lead)
-    local names = cached_names("images", function()
-      local engine = require("sandbox").get_engine()
-      if not engine then
-        return {}
-      end
-      return require("sandbox.util.image_rows")(require("sandbox.core.usecases.images.list_images")(engine) or {})
-    end, function(img)
+    local names = engine_names("images", "sandbox.core.usecases.images.list_images", function(img)
       return require("sandbox.util.image_ref")(img.repository, img.tag, img.id)
+    end, function(items)
+      return require("sandbox.util.image_rows")(items)
     end)
     return prefix(names, arg_lead)
   end,
@@ -157,13 +224,7 @@ composer.register_type("VOLUME_NAME", {
     return true, raw, nil
   end,
   complete = function(arg_lead)
-    local names = cached_names("volumes", function()
-      local engine = require("sandbox").get_engine()
-      if not engine then
-        return {}
-      end
-      return require("sandbox.core.usecases.volumes.list_volumes")(engine) or {}
-    end, function(v)
+    local names = engine_names("volumes", "sandbox.core.usecases.volumes.list_volumes", function(v)
       return v.name
     end)
     return prefix(names, arg_lead)
@@ -176,13 +237,7 @@ composer.register_type("NETWORK_NAME", {
     return true, raw, nil
   end,
   complete = function(arg_lead)
-    local names = cached_names("networks", function()
-      local engine = require("sandbox").get_engine()
-      if not engine then
-        return {}
-      end
-      return require("sandbox.core.usecases.networks.list_networks")(engine) or {}
-    end, function(n)
+    local names = engine_names("networks", "sandbox.core.usecases.networks.list_networks", function(n)
       return n.name
     end)
     return prefix(names, arg_lead)
@@ -195,12 +250,13 @@ composer.register_type("DISTRO_NAME", {
     return true, raw, nil
   end,
   complete = function(arg_lead)
-    local names = cached_names("distros", function()
-      return require("sandbox.core.usecases.wsl.list_distros")(require("sandbox.adapters.wsl.engine")) or {}
+    -- WSL is not a container engine: nothing to detect, one cache entry.
+    refresh("distros", function(on_done, opts)
+      require("sandbox.core.usecases.wsl.list_distros")(require("sandbox.adapters.wsl.engine"), on_done, opts)
     end, function(d)
       return d.name
     end)
-    return prefix(names, arg_lead)
+    return prefix(cached("distros"), arg_lead)
   end,
 })
 
@@ -1009,7 +1065,8 @@ local NO_ENGINE = { ["compose services"] = true }
 --- than starting a second one, and the handler's own `get_engine()` then reads
 --- the kept answer. Once the answer is known (or with a pinned engine) the
 --- callback runs synchronously, so the route runs exactly as before.
---- `<Tab>` completion is not a route and stays synchronous.
+--- `<Tab>` completion is not a route: it answers from its cache (`engine_names`)
+--- and asks in the background.
 ---@param routes table[]
 ---@return table[] routes, changed in place
 local function after_engine(routes)

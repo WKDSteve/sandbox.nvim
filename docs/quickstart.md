@@ -16,8 +16,9 @@ cursor is the argument for the buffer-local keys described in
 :Sandbox engine set        " switch engine mid-session
 ```
 
-Every argument completes with `<Tab>`, resolved live against the running
-engine rather than from a frozen list.
+Every argument completes with `<Tab>`, listed by the running engine rather
+than from a frozen list. Names are fetched in the background: the first
+`<Tab>` offers none yet, the next one does.
 
 Verify your setup any time with:
 

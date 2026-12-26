@@ -9,9 +9,10 @@ local M = {}
 --- `wsl --list --verbose` outputs UTF-16 LE on Windows; `util.utf16` decodes it.
 ---@param on_done? fun(distros: WslDistro[]|nil, err: string|nil) Optional: when given, runs asynchronously
 ---       (with a progress indicator) and delivers exactly the values the synchronous form returns.
+---@param opts? Sandbox.RunOpts Only meaningful with `on_done`.
 ---@return WslDistro[]|nil distros
 ---@return string|nil err
-function M.list_distros(on_done)
+function M.list_distros(on_done, opts)
   local function finish(ok, output)
     output = require("sandbox.util.utf16").decode(output)
     if not ok then
@@ -43,7 +44,12 @@ function M.list_distros(on_done)
     return distros, nil
   end
 
-  return run_argv.captured({ "wsl", "--list", "--verbose" }, finish, on_done, { stdout_only = true })
+  return run_argv.captured(
+    { "wsl", "--list", "--verbose" },
+    finish,
+    on_done,
+    vim.tbl_extend("force", opts or {}, { stdout_only = true })
+  )
 end
 
 return M

@@ -17,8 +17,9 @@ return {
   -- The same optional `on_done` is accepted by the calls a user command waits
   -- on: start/rename/cp, the image/volume/network lists and registry logout.
   -- A `docker start` waits for the container to run, a `cp` for the copy --
-  -- seconds on a real daemon -- so the user commands pass it; `<Tab>`
-  -- completion cannot (it needs a return value) and does not.
+  -- seconds on a real daemon -- so the user commands pass it. `<Tab>`
+  -- completion passes it too and keeps the names in a cache; the list
+  -- functions take `_opts` (`progress = false`, `timeout_ms`) for that.
   --- @param _on_done? fun(containers: table[]|nil, err: string|nil)
   --- @param _opts? { progress?: boolean } Only meaningful with _on_done.
   --- @return table[]|nil containers, string|nil err
@@ -128,8 +129,9 @@ return {
 
   -- Image interfaces
   --- @param _on_done? fun(images: table[]|nil, err: string|nil)
+  --- @param _opts? Sandbox.RunOpts Only meaningful with _on_done.
   --- @return table[]|nil images, string|nil err
-  list_images = function(_on_done)
+  list_images = function(_on_done, _opts)
     error("list_images not implemented")
   end,
   --- Pull an image without blocking the UI thread.
@@ -165,8 +167,9 @@ return {
 
   -- Volume interfaces
   --- @param _on_done? fun(volumes: table[]|nil, err: string|nil)
+  --- @param _opts? Sandbox.RunOpts Only meaningful with _on_done.
   --- @return table[]|nil volumes, string|nil err
-  list_volumes = function(_on_done)
+  list_volumes = function(_on_done, _opts)
     error("list_volumes not implemented")
   end,
   --- @param name string
@@ -218,8 +221,9 @@ return {
 
   -- Network interfaces
   --- @param _on_done? fun(networks: table[]|nil, err: string|nil)
+  --- @param _opts? Sandbox.RunOpts Only meaningful with _on_done.
   --- @return table[]|nil networks, string|nil err
-  list_networks = function(_on_done)
+  list_networks = function(_on_done, _opts)
     error("list_networks not implemented")
   end,
   --- @param name string

@@ -10,22 +10,51 @@ local ok_env, spawn_env = pcall(require, "lib.nvim.cross.run.env")
 
 local M = {}
 
----`lib.nvim.cross.run_argv.run_blocking_captured` takes no opts (no env
----support), so route through `vim.system` directly with a completed env
----when both lib.nvim's env module and `vim.system` are available; fall
----back to the unenriched `run_argv` call otherwise (old Neovim without
----`vim.system`, or lib.nvim installed without the env submodule).
+---@class Sandbox.RunOpts
+---@field progress? boolean
+---@field stdout_only? boolean
+---@field input? string
+---@field timeout_ms? integer limit of the async path (none without it)
+---@field sync_timeout_ms? integer limit of the blocking path (default `M.SYNC_TIMEOUT_MS`)
+
+--- Longest the synchronous path waits for a command unless the caller names its own limit. The editor stands
+--- still for that long at most, where a daemon that hangs (rather than refuses) would otherwise hold it for good.
+M.SYNC_TIMEOUT_MS = 10000
+
+--- The synchronous limit of the commands whose duration grows with the data they move (`cp`, `load`, `save`,
+--- `wsl --export`/`--import`/`--set-version`).
+M.TRANSFER_TIMEOUT_MS = 30 * 60 * 1000
+
+---`lib.nvim.cross.run_argv.run_blocking_captured` takes no opts (no time
+---limit, no env), so route through `vim.system` directly, with a completed
+---env when lib.nvim's env module is installed; the unenriched `run_argv`
+---call is left for an old Neovim without `vim.system`, and has no limit.
+---
+---A command that is not finished within the limit is killed. `wait` allows the
+---same time once more for its pipes to close, so a command whose child keeps
+---them open holds the editor for up to twice the limit.
 ---@param cmd string[]
 ---@param input? string
+---@param timeout_ms? integer default `M.SYNC_TIMEOUT_MS`
 ---@return boolean ok
----@return string output
-function M.run_blocking_captured(cmd, input)
-  if ok_env and vim.system then
+---@return string output stdout; for a command stopped at the limit, a message that says so
+function M.run_blocking_captured(cmd, input, timeout_ms)
+  if vim.system then
+    local limit = timeout_ms or M.SYNC_TIMEOUT_MS
+    local spawn_opts = { text = true, stdin = input }
+    if ok_env then
+      spawn_opts = spawn_env.apply(spawn_opts)
+    end
     local sok, obj = pcall(function()
-      return vim.system(cmd, spawn_env.apply({ text = true, stdin = input })):wait()
+      return vim.system(cmd, spawn_opts):wait(limit)
     end)
     if not sok then
       return false, tostring(obj)
+    end
+    -- `wait` reports 124 for a process it killed at the limit, and nothing at all when the pipes outlived that.
+    if not obj or obj.code == 124 then
+      local name = vim.trim((cmd[1] or "") .. " " .. (cmd[2] or ""))
+      return false, ("%s: not finished within %g s, stopped"):format(name, limit / 1000)
     end
     return exit_code(obj) == 0, obj.stdout or ""
   end
@@ -156,9 +185,12 @@ end
 --- `opts.input` is written to the command's stdin, which is then closed, as
 --- `run_blocking_captured`'s second argument does (`registry login`'s
 --- `--password-stdin`: a secret never goes on the command line).
+--- `opts.timeout_ms` kills the command after that long (code 124). There is no
+--- limit without it: nothing waits for an async command, and `pull` or `build`
+--- take as long as they take.
 --- @param cmd string[]
 --- @param on_done fun(ok: boolean, output: string, code: integer)
---- @param opts? { progress?: boolean, stdout_only?: boolean, input?: string }
+--- @param opts? { progress?: boolean, stdout_only?: boolean, input?: string, timeout_ms?: integer }
 --- @return table handle with a `:stop()` method
 function M.run_async_captured(cmd, on_done, opts)
   local chunks = {}
@@ -182,7 +214,12 @@ function M.run_async_captured(cmd, on_done, opts)
     progress = start_progress(cmd)
   end
 
-  local spawn_opts = { stdout = collect_stdout, stderr = collect_stderr, stdin = opts and opts.input or nil }
+  local spawn_opts = {
+    stdout = collect_stdout,
+    stderr = collect_stderr,
+    stdin = opts and opts.input or nil,
+    timeout = opts and opts.timeout_ms or nil,
+  }
   if ok_env then
     spawn_opts = spawn_env.apply(spawn_opts)
   end
@@ -244,13 +281,13 @@ end
 --- This is what lets a user command stop freezing the editor for the whole
 --- daemon round-trip (380-640 ms per call measured, seconds for a `docker
 --- start` or a `wsl -d <distro>` that boots the distro) while callers that
---- need the value right away -- `<Tab>` completion -- keep calling without a
---- callback.
+--- need the value right away (the hover preview, scripts) keep calling without
+--- a callback.
 --- @param cmd string[]
 --- @param finish fun(ok: boolean, output: string): ...
 --- @param on_done? fun(...)
---- @param opts? { progress?: boolean, stdout_only?: boolean, input?: string } forwarded to `run_async_captured`;
----        `input` (stdin) reaches the blocking path too
+--- @param opts? Sandbox.RunOpts forwarded to `run_async_captured`; `input` (stdin) reaches the blocking path too,
+---        and `sync_timeout_ms` is the limit of that path alone
 --- @return ...
 function M.captured(cmd, finish, on_done, opts)
   if on_done then
@@ -259,7 +296,7 @@ function M.captured(cmd, finish, on_done, opts)
     end, opts)
     return
   end
-  return finish(M.run_blocking_captured(cmd, opts and opts.input))
+  return finish(M.run_blocking_captured(cmd, opts and opts.input, opts and opts.sync_timeout_ms))
 end
 
 --- The `finish` of a command whose only answer is success or failure:

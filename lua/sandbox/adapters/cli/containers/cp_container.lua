@@ -23,7 +23,12 @@ function Shared.new(bin)
   ---        returns.
   --- @return boolean ok, string|nil err
   function M.cp_container(src, dest, on_done)
-    return run_argv.captured({ bin, "cp", src, dest }, run_argv.ok_or_err, on_done)
+    return run_argv.captured(
+      { bin, "cp", src, dest },
+      run_argv.ok_or_err,
+      on_done,
+      { sync_timeout_ms = run_argv.TRANSFER_TIMEOUT_MS }
+    )
   end
 
   return M

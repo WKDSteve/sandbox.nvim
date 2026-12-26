@@ -85,9 +85,14 @@ spawn environment and the progress indicator are wired in.
 
 For a command a user waits on, take an optional `on_done` and use
 `run_argv.captured(argv, finish, on_done)`: `finish(ok, output)` parses, and
-its values are returned without `on_done` (for `<Tab>` completion, which needs
-a return value) or handed to `on_done` with it (for the user command, which
-must not freeze the editor for the daemon round-trip).
+its values are returned without `on_done` (the hover preview, scripts) or
+handed to `on_done` with it (user commands and `<Tab>` completion, which must
+not freeze the editor for the daemon round-trip).
+Without `on_done` a command is stopped after `run_argv.SYNC_TIMEOUT_MS` (10 s);
+one whose duration grows with the data it moves passes
+`{ sync_timeout_ms = run_argv.TRANSFER_TIMEOUT_MS }` (30 min). A list used by
+`<Tab>` also takes `opts` and forwards it, so the completion can ask for no
+progress indicator and a time limit (`progress = false`, `timeout_ms`).
 `run_argv.ok_or_err` is the `finish` of a command that only succeeds or fails;
 pass `{ stdout_only = true }` as the fourth argument when the output is parsed,
 so a daemon warning on stderr does not turn into a parse error, and

@@ -180,9 +180,10 @@ status_cache_ttl_ms ~
 completion_cache_ttl_ms ~
     Type: `integer`  Defaults: `3000` and `4000`
     How long a statusline reading (|sandbox-statusline|) and a `<Tab>`
-    completion listing stay cached. Both trade freshness against how often
-    the engine is asked: raise them for a slow daemon, lower them if a
-    stale reading annoys you.
+    completion listing count as fresh; an older one is shown once more
+    while it is asked for again in the background. Both trade freshness
+    against how often the engine is asked: raise them for a slow daemon,
+    lower them if a stale reading annoys you.
 
                                                       *sandbox-config-menu*
 menu ~
@@ -227,9 +228,9 @@ Every capability hangs off one user command, `:Sandbox`, with a short alias
 `:Sbx` (identical behavior, same routes). Sub-namespaces below are typed as
 `:Sandbox <namespace> <subcommand> [args...] [flags]`; both the namespace
 and subcommand name complete on <Tab>, as do container/image/volume/
-network/distro identifiers where a command takes one — resolved live
-against the active engine, cached briefly so repeated <Tab> presses don't
-shell out on every keystroke.
+network/distro identifiers where a command takes one — listed by the active
+engine in the background and cached briefly. <Tab> never waits for the
+engine, so the first one of a session offers no names yet: press it again.
 
 Where a subcommand's Args column shows `[--buffer|-b]`, appending `--buffer`
 (or `-b`) streams the CLI's raw stdout/stderr into a scrollable terminal

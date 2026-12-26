@@ -480,6 +480,93 @@ describe("user commands do not wait for the engine", function()
     assert.is_truthy(text:find("sbx-wsl", 1, true), text)
   end)
 
+  --- What `<Tab>` offers for an argument of the custom type `name`.
+  ---@param name string
+  ---@return string[]
+  local function candidates(name)
+    return require("lib.nvim.bindings.usercmd.composer.argtypes").get(name).complete("")
+  end
+
+  local function remove_commands()
+    pcall(vim.api.nvim_del_user_command, "Sandbox")
+    pcall(vim.api.nvim_del_user_command, "Sbx")
+  end
+
+  -- `<Tab>` needs its candidates as a return value: it answers from a cache and lists in the background.
+  it("<Tab> on a container id does not wait, and a late answer only fills the cache", function()
+    require("sandbox.bindings.usrcmds").setup()
+    local function tab()
+      return vim.fn.getcompletion("Sandbox container logs ", "cmdline")
+    end
+
+    assert.are.same({}, tab())
+    assert.are.equal(1, #spawned)
+    assert.are.equal("docker ps -a --format {{json .}}", table.concat(spawned[1].cmd, " "))
+    assert.are.equal(10000, spawned[1].opts.timeout, "a hung daemon must not keep the listing forever")
+    -- while it runs, <Tab> starts nothing more
+    assert.are.same({}, tab())
+    assert.are.equal(1, #spawned)
+
+    local windows, buffer = vim.api.nvim_list_wins(), vim.api.nvim_get_current_buf()
+    exit(1, 0, '{"ID":"c1","Names":"sbx-web","State":"running","Image":"alpine"}\n')
+    settle(function()
+      return #tab() > 0
+    end)
+
+    assert.are.same({ "sbx-web" }, tab())
+    assert.are.equal(1, #spawned, "a fresh listing is not asked for again")
+    assert.are.same({}, notices)
+    assert.are.same(windows, vim.api.nvim_list_wins())
+    assert.are.equal(buffer, vim.api.nvim_get_current_buf())
+    remove_commands()
+  end)
+
+  for _, kind in ipairs({
+    { type = "IMAGE_ID", out = '{"ID":"i1","Repository":"alpine","Tag":"edge"}\n', name = "alpine:edge" },
+    { type = "VOLUME_NAME", out = '{"Name":"sbx-vol","Driver":"local"}\n', name = "sbx-vol" },
+    { type = "NETWORK_NAME", out = '{"Name":"sbx-net","Driver":"bridge"}\n', name = "sbx-net" },
+    { type = "DISTRO_NAME", out = "  NAME  STATE  VERSION\n* sbx-wsl  Stopped  2\n", name = "sbx-wsl" },
+  }) do
+    it("<Tab> on a " .. kind.type .. " lists in the background, with a time limit", function()
+      require("sandbox.bindings.usrcmds").setup()
+
+      assert.are.same({}, candidates(kind.type))
+      assert.are.equal(1, #spawned)
+      assert.are.equal(10000, spawned[1].opts.timeout)
+
+      exit(1, 0, kind.out)
+      settle(function()
+        return #candidates(kind.type) > 0
+      end)
+      assert.are.same({ kind.name }, candidates(kind.type))
+      assert.are.same({}, notices)
+      remove_commands()
+    end)
+  end
+
+  it("a listing that fails keeps the names of the last one", function()
+    local prev_ttl = config.options.completion_cache_ttl_ms
+    config.options.completion_cache_ttl_ms = 0 -- every <Tab> lists again
+    require("sandbox.bindings.usrcmds").setup()
+
+    candidates("VOLUME_NAME")
+    exit(1, 0, '{"Name":"sbx-vol"}\n')
+    settle(function()
+      return #candidates("VOLUME_NAME") > 0
+    end)
+    local asked = #spawned
+    assert.are.equal(2, asked, "the <Tab> that saw the answer asked again")
+
+    exit(asked, 1)
+    vim.wait(50)
+    assert.are.same({ "sbx-vol" }, candidates("VOLUME_NAME"))
+    assert.are.equal(3, #spawned, "a failed listing does not block the next one")
+    assert.are.same({}, notices)
+
+    config.options.completion_cache_ttl_ms = prev_ttl
+    remove_commands()
+  end)
+
   describe("engine detection", function()
     local utils
 
@@ -519,6 +606,22 @@ describe("user commands do not wait for the engine", function()
       assert.are.equal("podman network create sbx-net", table.concat(spawned[4].cmd, " "))
       pcall(vim.api.nvim_del_user_command, "Sandbox")
       pcall(vim.api.nvim_del_user_command, "Sbx")
+    end)
+
+    it("<Tab> during detection returns at once and lists once the probe answered", function()
+      require("sandbox.bindings.usrcmds").setup()
+
+      assert.are.same({}, candidates("CONTAINER_ID"))
+      assert.are.equal(1, #spawned)
+      assert.are.equal("podman version", table.concat(spawned[1].cmd, " "))
+
+      exit(1, 0)
+      settle(function()
+        return #spawned == 2
+      end)
+      assert.are.equal("podman ps", table.concat(spawned[2].cmd, " "):sub(1, #"podman ps"))
+      assert.are.same({}, notices)
+      remove_commands()
     end)
 
     it("with no engine installed, a command reports it once, not once for the wait and once for the run", function()

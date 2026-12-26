@@ -32,8 +32,9 @@ connect *is* the cost), so it does not run at `setup()`: startup keeps the
 reaches for the engine. The answer is then remembered for the session.
 The probe runs in the background: a `:Sandbox` command that needs the engine
 starts once it is answered (a second command typed meanwhile joins the same
-probe), and the statusline shows nothing until then. Only `<Tab>` completion,
-which needs its candidates at once, still asks synchronously.
+probe), and the statusline shows nothing until then. `<Tab>` completion does
+not wait either: it offers the names it has cached and lists in the background,
+after the probe when that is still running.
 `:Sandbox engine reset` forgets it, which is what to run after starting a
 daemon mid-session.
 

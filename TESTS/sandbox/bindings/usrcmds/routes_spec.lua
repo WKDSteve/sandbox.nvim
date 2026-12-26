@@ -284,15 +284,24 @@ describe("bindings.usrcmds completion types", function()
         end
         return { name = "fake" }
       end,
+      -- the engine is pinned: known at once
+      peek_engine_name = function()
+        return "fake"
+      end,
+      when_engine_known = function(on_done)
+        on_done()
+      end,
     }
 
+    -- A use case that answers at once, as far as the cache is concerned. An answer that is still on its way is
+    -- no_editor_wait_spec's subject.
     local function usecase(kind, items)
-      return function()
+      return function(_, on_done)
         fetches[kind] = fetches[kind] + 1
         if opts.raise then
           error("boom")
         end
-        return items
+        on_done(items)
       end
     end
 
@@ -391,18 +400,18 @@ describe("bindings.usrcmds completion types", function()
   -- engine set` or a `.sandboxrc`-pinning `:cd`, until the entry aged out.
   it("keys the cache by the resolved engine, not just the list kind", function()
     install({ containers = { { name = "web" } } })
-    package.loaded["sandbox"].resolve_engine_name = function()
+    package.loaded["sandbox"].peek_engine_name = function()
       return "docker"
     end
 
     assert.are.same({ "web" }, types.CONTAINER_ID.complete(""))
 
-    package.loaded["sandbox"].resolve_engine_name = function()
+    package.loaded["sandbox"].peek_engine_name = function()
       return "podman"
     end
-    package.loaded["sandbox.core.usecases.containers.list_containers"] = function()
+    package.loaded["sandbox.core.usecases.containers.list_containers"] = function(_, on_done)
       fetches.containers = fetches.containers + 1
-      return { { name = "postgres" } }
+      on_done({ { name = "postgres" } })
     end
 
     assert.are.same({ "postgres" }, types.CONTAINER_ID.complete(""))

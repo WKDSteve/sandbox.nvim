@@ -9,8 +9,9 @@ local M = {}
 --- List all local podman images
 --- @param on_done? fun(images: table[]|nil, err: string|nil) Optional: when given, runs asynchronously (with a
 ---        progress indicator) and delivers exactly the values the synchronous form returns.
+--- @param opts? Sandbox.RunOpts Only meaningful with `on_done`.
 --- @return table[]|nil images, string|nil err
-function M.list_images(on_done)
+function M.list_images(on_done, opts)
   local function finish(ok, output)
     if not ok then
       return nil, output
@@ -24,7 +25,12 @@ function M.list_images(on_done)
     return result, nil
   end
 
-  return run_argv.captured({ "podman", "images", "--format", "json" }, finish, on_done, { stdout_only = true })
+  return run_argv.captured(
+    { "podman", "images", "--format", "json" },
+    finish,
+    on_done,
+    vim.tbl_extend("force", opts or {}, { stdout_only = true })
+  )
 end
 
 return M

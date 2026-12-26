@@ -23,7 +23,7 @@ function M.list()
 
   local usecase = require("sandbox.core.usecases.networks.list_networks")
   -- Asynchronous: the list is a daemon round-trip the editor must not wait
-  -- for. `<Tab>` completion calls the same usecase without a callback.
+  -- for. `<Tab>` completion calls the same usecase, into a cache.
   local on_answer = require("sandbox.ui.list_actions").on_answer
   usecase(
     engine,

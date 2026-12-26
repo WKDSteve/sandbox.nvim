@@ -13,7 +13,12 @@ local M = {}
 ---@return boolean ok
 ---@return string|nil err
 function M.import_distro(name, install_path, tar_path, on_done)
-  return run_argv.captured({ "wsl", "--import", name, install_path, tar_path }, run_argv.ok_or_err, on_done)
+  return run_argv.captured(
+    { "wsl", "--import", name, install_path, tar_path },
+    run_argv.ok_or_err,
+    on_done,
+    { sync_timeout_ms = run_argv.TRANSFER_TIMEOUT_MS }
+  )
 end
 
 return M

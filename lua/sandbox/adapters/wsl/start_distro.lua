@@ -17,7 +17,13 @@ function M.start_distro(name, on_done)
   -- WSL distros start implicitly when a command is executed inside them.
   -- Running `echo` is the canonical no-op start trigger. Booting a stopped
   -- distro takes seconds, which is why the user command passes `on_done`.
-  return run_argv.captured({ "wsl", "-d", name, "--", "echo" }, run_argv.ok_or_err, on_done)
+  -- A cold boot of the WSL VM can outlast the default limit of the synchronous path.
+  return run_argv.captured(
+    { "wsl", "-d", name, "--", "echo" },
+    run_argv.ok_or_err,
+    on_done,
+    { sync_timeout_ms = 60000 }
+  )
 end
 
 return M

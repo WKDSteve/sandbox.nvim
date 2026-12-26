@@ -48,7 +48,7 @@ local CONTRACT = {
 
   ["images.history_image"] = { method = "history_image", args = { "image", "on_done" } },
   ["images.inspect_image"] = { method = "inspect_image", args = { "image", "on_done" } },
-  ["images.list_images"] = { method = "list_images", args = { "on_done" } },
+  ["images.list_images"] = { method = "list_images", args = { "on_done", "opts" } },
   ["images.load_image"] = { method = "load_image", args = { "path", "on_done" } },
   ["images.prune_images"] = { method = "prune_images", args = { "on_done" } },
   ["images.pull_image"] = { method = "pull_image", args = { "name", "on_done" } },
@@ -61,7 +61,7 @@ local CONTRACT = {
   ["networks.create_network"] = { method = "create_network", args = { "name", "on_done" } },
   ["networks.disconnect_network"] = { method = "disconnect_network", args = { "network", "id", "on_done" } },
   ["networks.inspect_network"] = { method = "inspect_network", args = { "name", "on_done" } },
-  ["networks.list_networks"] = { method = "list_networks", args = { "on_done" } },
+  ["networks.list_networks"] = { method = "list_networks", args = { "on_done", "opts" } },
   ["networks.prune_networks"] = { method = "prune_networks", args = { "on_done" } },
   ["networks.remove_network"] = { method = "remove_network", args = { "name", "on_done" } },
 
@@ -70,7 +70,7 @@ local CONTRACT = {
 
   ["volumes.create_volume"] = { method = "create_volume", args = { "name", "on_done" } },
   ["volumes.inspect_volume"] = { method = "inspect_volume", args = { "name", "on_done" } },
-  ["volumes.list_volumes"] = { method = "list_volumes", args = { "on_done" } },
+  ["volumes.list_volumes"] = { method = "list_volumes", args = { "on_done", "opts" } },
   ["volumes.prune_volumes"] = { method = "prune_volumes", args = { "on_done" } },
   ["volumes.remove_volume"] = { method = "remove_volume", args = { "name", "on_done" } },
 
@@ -81,7 +81,7 @@ local CONTRACT = {
     args = { "name", "install_path", "tar_path", "on_done" },
     engine = "wsl",
   },
-  ["wsl.list_distros"] = { method = "list_distros", args = { "on_done" }, engine = "wsl" },
+  ["wsl.list_distros"] = { method = "list_distros", args = { "on_done", "opts" }, engine = "wsl" },
   ["wsl.set_default_distro"] = { method = "set_default_distro", args = { "name", "on_done" }, engine = "wsl" },
   ["wsl.set_version_distro"] = {
     method = "set_version_distro",

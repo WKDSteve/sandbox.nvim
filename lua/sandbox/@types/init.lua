@@ -20,7 +20,7 @@
 --- truncated message says where to read it.
 ---@field max_error_length integer|nil
 ---@field status_cache_ttl_ms integer|nil how long a statusline reading stays fresh, in ms (default 3000)
----@field completion_cache_ttl_ms integer|nil how long a completion listing stays cached, in ms (default 4000)
+---@field completion_cache_ttl_ms integer|nil how long a completion listing counts as fresh, in ms (default 4000)
 ---@field menu Sandbox.MenuOptions|nil
 ---@field keymaps Sandbox.Keymaps|false|nil list-view keymap overrides (default: nil, all defaults)
 

@@ -7,8 +7,9 @@
 
 return {
   --- @param _on_done? fun(distros: WslDistro[]|nil, err: string|nil) runs asynchronously when given
+  --- @param _opts? Sandbox.RunOpts Only meaningful with _on_done.
   --- @return WslDistro[]|nil distros, string|nil err
-  list_distros = function(_on_done)
+  list_distros = function(_on_done, _opts)
     error("list_distros not implemented")
   end,
   --- @param name string

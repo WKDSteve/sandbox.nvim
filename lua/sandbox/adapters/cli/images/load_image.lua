@@ -20,7 +20,12 @@ function Shared.new(bin)
   ---        progress indicator) and delivers exactly the values the synchronous form returns.
   --- @return boolean ok, string|nil err
   function M.load_image(path, on_done)
-    return run_argv.captured({ bin, "load", "-i", path }, run_argv.ok_or_err, on_done)
+    return run_argv.captured(
+      { bin, "load", "-i", path },
+      run_argv.ok_or_err,
+      on_done,
+      { sync_timeout_ms = run_argv.TRANSFER_TIMEOUT_MS }
+    )
   end
 
   return M

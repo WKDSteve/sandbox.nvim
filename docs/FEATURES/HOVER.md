@@ -89,6 +89,9 @@ Silence — no float. A stopped daemon and a missing image are different facts,
 and only one of them is known. Reporting "not pulled" because the engine could
 not be asked would be a confident wrong answer, which is worse than none.
 
+The preview waits for its answer, so a daemon that hangs holds the editor until
+the image listing is stopped after 10 s.
+
 ## Turning it off
 
 ```lua

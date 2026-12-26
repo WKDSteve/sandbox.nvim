@@ -6,8 +6,8 @@ alias: `:Sbx`), with ten sub-namespaces — `container`, `image`, `volume`,
 (only when `wsl.exe` is reachable) `wsl` — built on
 [`lib.nvim.bindings.usercmd.composer`](https://github.com/WKDSteve/lib.nvim) with
 `<Tab>` completion at every level: sub-namespace, subcommand name, then
-container/image/volume/distro names (resolved live from the active engine, cached
-briefly to avoid shelling out on every keystroke). No global keymaps or
+container/image/volume/distro names (listed by the active engine in the background
+and cached briefly; `<Tab>` never waits, so the first one offers no names yet). No global keymaps or
 autocmds — but see the [Keymaps](#keymaps) section below for the buffer-local
 keymaps carried by the list-view scratch buffers.
 

@@ -17,10 +17,11 @@ function Shared.new(bin)
 
   --- List all local images
   --- @param on_done? fun(...) Optional: when given, runs asynchronously (with a progress indicator) and
-  ---        delivers exactly the values the synchronous form returns. The user command passes it; `<Tab>`
-  ---        completion cannot (it needs the names as a return value) and stays synchronous.
+  ---        delivers exactly the values the synchronous form returns. The user command and `<Tab>`
+  ---        completion (which keeps the names in a cache) pass it.
+  --- @param opts? Sandbox.RunOpts Only meaningful with `on_done`.
   --- @return table[]|nil images, string|nil err
-  function M.list_images(on_done)
+  function M.list_images(on_done, opts)
     local function finish(ok, output)
       if not ok then
         return nil, output
@@ -49,7 +50,12 @@ function Shared.new(bin)
       return images, nil
     end
 
-    return run_argv.captured({ bin, "images", "--format", "{{json .}}" }, finish, on_done, { stdout_only = true })
+    return run_argv.captured(
+      { bin, "images", "--format", "{{json .}}" },
+      finish,
+      on_done,
+      vim.tbl_extend("force", opts or {}, { stdout_only = true })
+    )
   end
 
   return M

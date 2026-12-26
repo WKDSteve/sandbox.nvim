@@ -30,9 +30,10 @@ return {
   -- notification. The full text always goes to sandbox.logger; this only
   -- caps the popup.
   max_error_length = 200,
-  -- How long a statusline reading and a completion listing stay cached, in
-  -- ms. Both trade freshness against how often the engine is asked; raise
-  -- them for a slow daemon, lower them if a stale reading annoys you.
+  -- How long a statusline reading and a completion listing count as fresh,
+  -- in ms; an older one is shown once more while it is asked for again. Both
+  -- trade freshness against how often the engine is asked; raise them for a
+  -- slow daemon, lower them if a stale reading annoys you.
   status_cache_ttl_ms = 3000,
   completion_cache_ttl_ms = 4000,
   -- List-view keymaps. `false` binds none; a table overrides individual

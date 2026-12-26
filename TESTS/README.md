@@ -76,7 +76,8 @@ that *would* have been spawned.
 The one exception, stated rather than hidden: `TESTS/sandbox/util/run_argv_spec.lua`
 runs the real runner against a trivial command (that runner is the module under
 test), and `engine_utils_spec` fakes only the probe, never `vim.fn.executable`'s
-own lookup.
+own lookup. `util/run_argv_timeout_spec.lua` fakes `vim.system` for the engine
+CLIs and checks which time limit each path hands to the process.
 
 The test sheets (`TESTS/sheets/`) have three child editors: `_helpers.lua` replaces the runners inside the editor,
 `_real.lua` starts silent recording stand-ins for real, and `_engine.lua` puts `_engine.sh` on the PATH as `docker`,
