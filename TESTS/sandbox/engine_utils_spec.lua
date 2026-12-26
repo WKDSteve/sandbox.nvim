@@ -52,6 +52,25 @@ describe("sandbox.engine_utils", function()
     package.loaded["sandbox.engine_utils"] = nil
   end)
 
+  describe("peek_live_engine -- asked by a statusline on every redraw", function()
+    it("says nothing, and raises no error, when no engine CLI is installed", function()
+      local errors = 0
+      local real_notify = package.loaded["sandbox.notify"]
+      package.loaded["sandbox.notify"] = {
+        error = function()
+          errors = errors + 1
+        end,
+      }
+      fake({}, {})
+
+      assert.is_nil(engine_utils.peek_live_engine())
+      assert.is_nil(engine_utils.peek_live_engine())
+
+      package.loaded["sandbox.notify"] = real_notify
+      assert.are.equal(0, errors)
+    end)
+  end)
+
   describe("get_engine -- the cheap pick, PATH only", function()
     it("prefers podman over docker over nerdctl", function()
       fake({ podman = true, docker = true, nerdctl = true }, {})

@@ -30,37 +30,49 @@ return function(volumes)
   )
 
   local volume_cmds = require("sandbox.bindings.usrcmds.volume_commands")
-  list_actions.set_keymaps(bufnr, {
+  list_actions.set_keymaps(
+    bufnr,
     {
-      lhs = "<CR>",
-      desc = "inspect",
-      fn = function(v)
-        volume_cmds.inspect(v.name)
-      end,
+      {
+        lhs = "<CR>",
+        desc = "inspect",
+        fn = function(v)
+          volume_cmds.inspect(v.name)
+        end,
+      },
+      {
+        lhs = "i",
+        desc = "inspect",
+        fn = function(v)
+          volume_cmds.inspect(v.name)
+        end,
+      },
+      {
+        lhs = "D",
+        desc = "remove",
+        fn = function(v)
+          volume_cmds.remove(v.name)
+        end,
+      },
+      {
+        lhs = "R",
+        desc = "refresh list",
+        no_item = true,
+        fn = function()
+          volume_cmds.list()
+        end,
+      },
     },
+    volumes,
+    2,
     {
-      lhs = "i",
-      desc = "inspect",
-      fn = function(v)
-        volume_cmds.inspect(v.name)
-      end,
-    },
-    {
-      lhs = "D",
-      desc = "remove",
-      fn = function(v)
-        volume_cmds.remove(v.name)
-      end,
-    },
-    {
-      lhs = "R",
-      desc = "refresh list",
-      no_item = true,
-      fn = function()
+      surface = "volumes",
+      -- after an engine switch (E) the list has to be the new engine's
+      refresh = function()
         volume_cmds.list()
       end,
-    },
-  }, volumes, 2, { surface = "volumes" })
+    }
+  )
 
   list_actions.set_visual_bulk_actions(bufnr, {
     {

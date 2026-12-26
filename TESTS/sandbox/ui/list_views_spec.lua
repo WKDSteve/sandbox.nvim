@@ -246,6 +246,23 @@ describe("ui list views", function()
         assert.are.equal("list", call.fn)
         assert.are.equal(view.command_module, call.module)
       end)
+
+      it("lists again after E switched the engine", function()
+        package.loaded["sandbox.bindings.usrcmds.engine_commands"] = {
+          cycle = function()
+            return "podman", true
+          end,
+        }
+        local render = require(view.module)
+        render(view.items)
+
+        press("E")
+
+        local call = log[#log]
+        assert.is_not_nil(call, view.name .. ": E left the old engine's list on screen")
+        assert.are.equal("list", call.fn)
+        assert.are.equal(view.command_module, call.module)
+      end)
     end)
   end
 

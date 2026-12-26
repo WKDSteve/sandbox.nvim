@@ -36,37 +36,49 @@ return function(networks)
     return n.name or n.id
   end
 
-  list_actions.set_keymaps(bufnr, {
+  list_actions.set_keymaps(
+    bufnr,
     {
-      lhs = "<CR>",
-      desc = "inspect",
-      fn = function(n)
-        network_cmds.inspect(ref(n))
-      end,
+      {
+        lhs = "<CR>",
+        desc = "inspect",
+        fn = function(n)
+          network_cmds.inspect(ref(n))
+        end,
+      },
+      {
+        lhs = "i",
+        desc = "inspect",
+        fn = function(n)
+          network_cmds.inspect(ref(n))
+        end,
+      },
+      {
+        lhs = "D",
+        desc = "remove",
+        fn = function(n)
+          network_cmds.remove(ref(n))
+        end,
+      },
+      {
+        lhs = "R",
+        desc = "refresh list",
+        no_item = true,
+        fn = function()
+          network_cmds.list()
+        end,
+      },
     },
+    networks,
+    2,
     {
-      lhs = "i",
-      desc = "inspect",
-      fn = function(n)
-        network_cmds.inspect(ref(n))
-      end,
-    },
-    {
-      lhs = "D",
-      desc = "remove",
-      fn = function(n)
-        network_cmds.remove(ref(n))
-      end,
-    },
-    {
-      lhs = "R",
-      desc = "refresh list",
-      no_item = true,
-      fn = function()
+      surface = "networks",
+      -- after an engine switch (E) the list has to be the new engine's
+      refresh = function()
         network_cmds.list()
       end,
-    },
-  }, networks, 2, { surface = "networks" })
+    }
+  )
 
   list_actions.set_visual_bulk_actions(bufnr, {
     {

@@ -40,58 +40,70 @@ return function(images)
     return image_ref(img.repository, img.tag, img.id)
   end
 
-  list_actions.set_keymaps(bufnr, {
+  list_actions.set_keymaps(
+    bufnr,
     {
-      lhs = "<CR>",
-      desc = "inspect",
-      fn = function(img)
-        image_cmds.inspect(ref(img))
-      end,
+      {
+        lhs = "<CR>",
+        desc = "inspect",
+        fn = function(img)
+          image_cmds.inspect(ref(img))
+        end,
+      },
+      {
+        lhs = "i",
+        desc = "inspect",
+        fn = function(img)
+          image_cmds.inspect(ref(img))
+        end,
+      },
+      {
+        lhs = "h",
+        desc = "history",
+        fn = function(img)
+          image_cmds.history(ref(img))
+        end,
+      },
+      {
+        lhs = "t",
+        desc = "tag",
+        fn = function(img)
+          require("ui.kit").input({
+            title = "Tag " .. ref(img) .. " as: ",
+            on_submit = function(target)
+              if target and target ~= "" then
+                image_cmds.tag(ref(img), target)
+              end
+            end,
+          })
+        end,
+      },
+      {
+        lhs = "D",
+        desc = "remove",
+        fn = function(img)
+          image_cmds.remove(ref(img), shown.image(img.repository, img.tag))
+        end,
+      },
+      {
+        lhs = "R",
+        desc = "refresh list",
+        no_item = true,
+        fn = function()
+          image_cmds.list()
+        end,
+      },
     },
+    images,
+    0,
     {
-      lhs = "i",
-      desc = "inspect",
-      fn = function(img)
-        image_cmds.inspect(ref(img))
-      end,
-    },
-    {
-      lhs = "h",
-      desc = "history",
-      fn = function(img)
-        image_cmds.history(ref(img))
-      end,
-    },
-    {
-      lhs = "t",
-      desc = "tag",
-      fn = function(img)
-        require("ui.kit").input({
-          title = "Tag " .. ref(img) .. " as: ",
-          on_submit = function(target)
-            if target and target ~= "" then
-              image_cmds.tag(ref(img), target)
-            end
-          end,
-        })
-      end,
-    },
-    {
-      lhs = "D",
-      desc = "remove",
-      fn = function(img)
-        image_cmds.remove(ref(img), shown.image(img.repository, img.tag))
-      end,
-    },
-    {
-      lhs = "R",
-      desc = "refresh list",
-      no_item = true,
-      fn = function()
+      surface = "images",
+      -- after an engine switch (E) the list has to be the new engine's
+      refresh = function()
         image_cmds.list()
       end,
-    },
-  }, images, 0, { surface = "images" })
+    }
+  )
 
   list_actions.set_visual_bulk_actions(bufnr, {
     {

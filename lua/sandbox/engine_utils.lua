@@ -265,9 +265,15 @@ end
 ---
 --- For the ambient callers (the statusline) that must not start the probe in
 --- the foreground: nil means "ask `get_live_engine_async` and look again".
+--- With no engine CLI installed there is nothing to name either: nil, and no
+--- error, since a statusline asks on every redraw.
 --- @return Sandbox.Engine|nil
 function M.peek_live_engine()
-  for _, name in ipairs(M.installed()) do
+  local installed = M.installed()
+  if #installed == 0 then
+    return nil
+  end
+  for _, name in ipairs(installed) do
     local answer = responds[name]
     if answer == nil then
       return nil
