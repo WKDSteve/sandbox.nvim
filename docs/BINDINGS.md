@@ -279,7 +279,7 @@ The `[status]` prefix on each line is highlighted by state — green
 `Diagnostic{Ok,Error,Warn}`/`Comment` so it follows your colorscheme. Override
 any of the four groups (e.g. `:hi SandboxStatusRunning ...`) to customize.
 
-### Image list (`sandbox.nvim://image-list` / `sandbox.nvim://images`)
+### Image list (`sandbox.nvim://images`)
 
 | Key | Action |
 |---|---|

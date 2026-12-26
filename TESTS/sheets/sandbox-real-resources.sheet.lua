@@ -5,7 +5,7 @@
 
 ---{ the command after `:Sandbox `, the program, the words of its call in order, the buffer it leaves focused }
 local C = {
-  { "image list", "docker", "images", "sandbox.nvim://image-list" },
+  { "image list", "docker", "images", "sandbox.nvim://images" },
   { "image remove alpine:edge", "docker", "rmi alpine:edge" },
   { "image prune -b", "docker", "image prune", "sandbox.nvim://term/image-prune" },
   { "volume list", "docker", "volume ls", "sandbox.nvim://volume-list" },

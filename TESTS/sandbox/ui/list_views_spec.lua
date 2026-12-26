@@ -158,7 +158,7 @@ describe("ui list views", function()
     {
       name = "image_list_view_docker",
       module = "sandbox.ui.image_list_view_docker",
-      buffer = "sandbox.nvim://image-list",
+      buffer = "sandbox.nvim://images",
       header = 0,
       items = {
         { id = "i1", repository = "nginx", tag = "latest", size = "142MB" },
@@ -360,6 +360,24 @@ describe("ui list views", function()
 
     vim.hl = saved_hl
     assert.is_true(ok, "must not throw with vim.hl absent")
+  end)
+
+  -- E switches the engine and lists again: the other engine's view has to take the place of this one, not open
+  -- beside it and leave the old list standing.
+  it("the image views of both engines share one buffer", function()
+    require("sandbox.ui.image_list_view_docker")({ { id = "i1", repository = "nginx", tag = "latest" } })
+    local bufnr = vim.api.nvim_get_current_buf()
+    local wins = #vim.api.nvim_list_wins()
+
+    require("sandbox.ui.image_list_view_podman")({ { Id = "i2", Names = { "localhost/app:v2" }, Size = 1 } })
+    assert.are.equal(bufnr, vim.api.nvim_get_current_buf())
+    assert.are.equal(wins, #vim.api.nvim_list_wins())
+    assert.is_nil(table.concat(lines_of(bufnr), "\n"):find("nginx", 1, true))
+
+    log[#log] = nil
+    vim.api.nvim_win_set_cursor(0, { 3, 0 })
+    press("i")
+    assert.are.equal("localhost/app:v2", log[#log].args[1])
   end)
 
   it("the podman image view formats sizes and splits repo:tag at the last colon", function()

@@ -8,8 +8,7 @@ It is a plain Lua string with no hard dependency on any statusline plugin, the
 same soft-dependency philosophy as the rest of sandbox.nvim, and it degrades
 rather than erroring: to the bare engine name (`"docker"`) when the engine
 cannot answer. With no engine CLI installed at all it shows the fallback name
-`docker`, and the plugin's "No supported container engine" error notification
-is raised.
+`docker`, without a notification.
 
 ## Wiring it up
 

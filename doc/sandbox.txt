@@ -519,7 +519,7 @@ linked to a `Diagnostic{Ok,Error,Warn}`/`Comment` highlight group so it
 follows your colorscheme. Override any of the four directly, e.g. >vim
     :hi SandboxStatusRunning guifg=#00ff00
 <
-Image list (`sandbox.nvim://image-list` / `sandbox.nvim://images`): ~
+Image list (`sandbox.nvim://images`): ~
     <CR> / i    inspect
     h           history
     t           tag (prompts for target)
@@ -561,9 +561,8 @@ for |sandbox-config-status_cache_ttl_ms| so a statusline redrawing several
 times a second doesn't shell out on every call. The text is empty before the
 first answer is in; with a daemon that does not answer it is the bare engine
 name (`"docker"`). With no engine CLI installed at all it shows the fallback
-name `docker`, and the plugin's "No supported container engine" error
-notification is raised. It returns a plain string, with no hard dependency on
-any statusline plugin.
+name `docker`, without a notification. It returns a plain string, with no hard
+dependency on any statusline plugin.
 
 lualine: >lua
     require("lualine").setup({

@@ -5,8 +5,7 @@ Image management under `:Sandbox image <subcommand>` (alias `:Sbx image
 
 ## Image list view
 
-Opens a read-only scratch buffer (`sandbox.nvim://image-list` /
-`sandbox.nvim://images`) listing local images.
+Opens a read-only scratch buffer (`sandbox.nvim://images`) listing local images.
 - **Module:** `sandbox/ui/image_list_view_docker.lua`,
   `sandbox/ui/image_list_view_podman.lua`
 - **Usercmds:** `:Sandbox image list`

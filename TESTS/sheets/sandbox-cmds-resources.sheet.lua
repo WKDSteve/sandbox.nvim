@@ -6,7 +6,7 @@
 
 ---{ the command after `:Sandbox `, the argv the engine must see, how it is run, the buffer it leaves focused }
 local C = {
-  { "image list", "docker images --format {{json .}}", "async", "sandbox.nvim://image-list" },
+  { "image list", "docker images --format {{json .}}", "async", "sandbox.nvim://images" },
   { "image pull alpine --buffer", "docker pull alpine", "term", "sandbox.nvim://term/pull/alpine" },
   { "image push alpine:edge", "docker push alpine:edge", "async" },
   { "image tag alpine:edge my/alpine:1", "docker tag alpine:edge my/alpine:1", "async" },
@@ -86,7 +86,7 @@ local tail = {
   { lua = "_G.fresh()" },
   { wait = [[vim.fn.mode() == "n"]] },
   { keys = ":Sandbox image list<CR>" },
-  { wait = [[_G.bufname() == "sandbox.nvim://image-list" and _G.text():find("alpine", 1, true) ~= nil]] },
+  { wait = [[_G.bufname() == "sandbox.nvim://images" and _G.text():find("alpine", 1, true) ~= nil]] },
   { lua = [[vim.cmd("1"); _G.clear()]] },
   { keys = "h", note = "image list: h history" },
   {
@@ -101,7 +101,7 @@ local tail = {
   { input = "my/alpine:2<CR>" },
   { wait = [[_G.called("docker tag alpine:edge my/alpine:2") > 0]] },
   { lua = [[vim.cmd("stopinsert")]] },
-  { wait = [[vim.fn.mode() == "n" and _G.bufname() == "sandbox.nvim://image-list"]] },
+  { wait = [[vim.fn.mode() == "n" and _G.bufname() == "sandbox.nvim://images"]] },
   { lua = "_G.clear()" },
   { keys = "D", note = "D remove" },
   { wait = [[_G.saw("docker rmi alpine:edge")]] },
