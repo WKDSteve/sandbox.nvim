@@ -47,7 +47,8 @@ Requirements                                             *sandbox-requirements*
 - lib.nvim (https://github.com/WKDSteve/lib.nvim) — REQUIRED. The
   `:Sandbox`/`:Sbx` command tree is built on `lib.nvim.bindings.usercmd.composer`,
   and the buffer/window views under `lua/sandbox/ui/` depend on
-  `lib.nvim.window` directly. The plugin does not run without it.
+  `lib.nvim.window` directly, as do notifications and process calls. The
+  plugin does not run without it.
 - ui.nvim (https://github.com/WKDSteve/ui.nvim) — REQUIRED. `ui.contextmenu`
   and `ui.kit` (the right-click menu's item builders and renderer, plus
   `kit.input()`/`kit.confirm()`'s scripted prompts) are `require()`d
@@ -68,8 +69,9 @@ Requirements                                             *sandbox-requirements*
 ==============================================================================
 Setup                                                           *sandbox-setup*
 
-You must call `require("sandbox").setup({})` — even with an empty table —
-to initialize the plugin's configuration; nothing self-registers otherwise.
+The `:Sandbox` commands are registered by `plugin/commands.lua` as soon as
+the plugin loads; `require("sandbox").setup({})` applies your options and
+registers the hover preview. An empty table is enough.
 
 `version = "*"` loads the newest release tag; without that line lazy.nvim
 loads the `main` branch.
@@ -102,15 +104,15 @@ engine ~
     Explicitly pin the engine instead of relying on auto-detection.
     Overridden by a session-level |:Sandbox-engine-set| and by a
     per-project `.sandboxrc` file (a bare `engine=docker`/`engine=podman`/
-    `engine=nerdctl` line in the project root) — see
+    `engine=nerdctl` line, in the current working directory only) — see
     |sandbox-commands-engine| for the full precedence order.
 
                                           *sandbox-config-confirm_destructive*
 confirm_destructive ~
     Type: `boolean`  Default: `true`
     Ask for confirmation (via ui.nvim's `ui.kit.confirm`) before `remove`,
-    `prune`, or `kill`. Set to `false` to skip the prompt and act
-    immediately.
+    `prune`, `kill`, `compose down` or `wsl shutdown-all`. Set to `false` to
+    skip the prompt and act immediately.
 
                                                *sandbox-config-default_shell*
 default_shell ~
@@ -140,16 +142,13 @@ list_size ~
 progress_style ~
     Type: `"auto"|"notify"|"statusline"|"fidget"|"float"|"kit"`
     Default: `"auto"`
-    How to show that a long-running command is in flight. The commands
-    that never block the editor — `image pull`/`push`, the devcontainer
-    `build`, `compose up`/`down`/`restart` and the four `prune`
-    commands — can still run for minutes with no output of their own, so
-    each one gets a progress indicator labelled with the operation
-    (e.g. `docker pull nginx`).
-
-    Requires `lib.nvim`, which provides the indicator via its
-    `lib.nvim.progress` module. Without `lib.nvim` installed the option
-    is silently a no-op — the commands behave exactly as before.
+    Indicator while a command waits for the engine's captured output: the
+    lists, `inspect`/`history`/`logs`/`stats`/`top`, `image pull`/`push`/
+    `tag`/`save`/`load`, `prune`, volume/network create/connect, `compose`,
+    container `start`/`rename`/`cp`, `registry`, WSL management and the
+    devcontainer build. Not for `stop`/`kill`/`restart`/`pause`/`unpause`/
+    `remove`, `run`, `image build`, `exec` or `--buffer`. The indicator is
+    lib.nvim's `lib.nvim.progress`.
 
     `"auto"` prefers `fidget.nvim` when installed and falls back to
     `vim.notify`. `"statusline"` draws nothing and instead publishes the
@@ -213,9 +212,9 @@ keymaps ~
       },
     })
 <
-Per-project engine override: drop a `.sandboxrc` file with a single
-`engine=docker` (or `podman`/`nerdctl`) line in a repository's root to pin
-that repository to a specific engine regardless of the global default —
+Per-project engine override: a `.sandboxrc` file with an `engine=docker` (or
+`podman`/`nerdctl`) line in the current working directory (only there, no
+ancestor is searched) pins work from that directory to that engine —
 useful on a machine where different projects need different engines.
 
 ==============================================================================
@@ -356,9 +355,9 @@ registered.
 ------------------------------------------------------------------------------
 :Sandbox compose                                     *sandbox-commands-compose*
 
-Scoped to a `docker-compose.yml`/`compose.yml`/`podman-compose.yml`
-auto-detected in the cwd or an ancestor directory (`vim.fs.find`, the same
-lookup `docker compose`/`podman compose` themselves do). No id/name
+Scoped to a `docker-compose.yml`/`compose.yml`/`podman-compose.yml` (each
+also as `.yaml`) auto-detected by walking up from the cwd, like `docker
+compose`/`podman compose` do. No id/name
 argument on any subcommand — there is exactly one project per detected
 file, re-resolved on every call.
 
@@ -374,6 +373,8 @@ file, re-resolved on every call.
                                              are read; `q` stops it.
     logs-follow                              Stream the project's logs
                                              live; `q` stops following.
+    services                                 List the services declared
+                                             in the compose file.
 
 ------------------------------------------------------------------------------
 :Sandbox engine                                       *sandbox-commands-engine*
@@ -425,10 +426,11 @@ configured otherwise).
 Detects `.devcontainer/devcontainer.json` or `.devcontainer.json` in the
 cwd or an ancestor directory (JSONC: `//` and `/* */` comments and
 trailing commas are stripped before parsing) and offers to build/attach,
-similar to VS Code's Dev Containers extension. `build` pulls `image` or
-builds `build.dockerfile` (or delegates to |sandbox-commands-compose|'s
-`up` for a `dockerComposeFile` project), then runs it with the workspace
-bind-mounted at `workspaceFolder`, `forwardPorts` mapped, `containerEnv`
+similar to VS Code's Dev Containers extension. For a `dockerComposeFile`
+project `build` runs `compose up` on that file (the first one, if it is a
+list) and the compose file decides the rest. Otherwise it pulls `image` or
+builds `build.dockerfile`, then runs it with the workspace bind-mounted at
+`workspaceFolder`, `forwardPorts` (plain port numbers) mapped, `containerEnv`
 passed through, and `sleep infinity` as the command so it stays up for
 `attach` — the same override VS Code's own devcontainer CLI applies to
 images with no long-running default CMD. The container is named
@@ -444,7 +446,10 @@ commands (`postCreateCommand`, ...), or `remoteUser` support yet.
                                              from it.
     attach                                   Open a shell in the running
                                              devcontainer for the project
-                                             in cwd.
+                                             in cwd (for a
+                                             `dockerComposeFile` project it
+                                             only names `compose ps` and
+                                             `container exec`).
 
 ------------------------------------------------------------------------------
 :Sandbox wsl                                             *sandbox-commands-wsl*
@@ -483,17 +488,19 @@ act on the entry under the cursor without retyping its id/name into a new
 `:Sandbox` command. Press `?` inside any list buffer for a live reminder
 of its keymaps; `q` closes it.
 
-Four keys every list view shares: `q` closes it, `?` lists what is
-actually bound in that buffer, `E` cycles docker -> podman -> nerdctl for
-the session and re-renders, and `f` narrows the list — matching across
-every field of an entry, not just the rendered text, so `f redis` finds the
-container running that image. `f` is bound only where the view supplies a
-filter callback; the container list has it.
+Three keys every list view shares: `q` closes it, `?` lists what is
+actually bound in that buffer, and `E` cycles docker -> podman -> nerdctl
+for the session. After `E` the container list is re-rendered; the image,
+volume and network lists keep their rows and refuse row actions until you
+reload them with `R`. `f` narrows the list — matching across every field of
+an entry, not just the rendered text, so `f redis` finds the container
+running that image. `f` is bound only where the view supplies a filter
+callback, today the container list.
 
 Every key below is remappable via |sandbox-config-keymaps|. With
 telescope.nvim installed and `require("telescope").load_extension("sandbox")`
-called, `:Telescope sandbox containers|images|wsl` offers the same action
-set through a fuzzy finder instead.
+called, `:Telescope sandbox containers|images|wsl` offers the most used of
+these actions through a fuzzy finder instead.
 
 Container list (`sandbox.nvim://container-list`): ~
     <CR> / i    inspect            n    rename (prompts)
@@ -528,8 +535,8 @@ Volume list (`sandbox.nvim://volume-list`) and Network list
 Multi-select: select several lines in any Visual mode (`V`, `v`, `j`/`k`
 to extend, ...), then press the same key you'd use on a single line to
 apply it to every selected entry — `s`/`x`/`X`/`D` (start/stop/kill/
-remove) in the container list, `D` (remove) elsewhere. A destructive bulk
-action confirms once for the whole batch, not once per item.
+remove) in the container list, `D` (remove) elsewhere. `X` and `D` confirm
+once for the whole batch, not once per item; `s` and `x` do not ask.
 
 Inspect view (`sandbox.nvim://inspect/<id>`), opened by any `inspect`
 action above: renders the engine's metadata as a folded, indented
@@ -539,10 +546,10 @@ than a flat dump — `za`/`zo`/`zc` toggle sections, `q` closes the buffer.
 Set |sandbox-config-refresh_interval| in `setup({})` to have a visible
 list buffer re-run its `list` command on a timer instead of relying only
 on `R`/manually reopening it; refreshing pauses while the buffer isn't
-shown in any window. There is no global augroup for any of this — a
-buffer-local, one-shot `BufWipeout` autocmd per list/log-follow buffer
-stops its timer/job when that specific buffer is wiped, so nothing lingers
-after you close it.
+shown in any window. There are no global autocmds for any of this —
+buffer-local, one-shot autocmds (augroup `sandbox_ui`) stop the timer or log
+job when that specific buffer goes away, so nothing lingers after you close
+it.
 
 ==============================================================================
 Statusline                                                 *sandbox-statusline*
@@ -551,10 +558,12 @@ Statusline                                                 *sandbox-statusline*
 `require("sandbox.statusline").status()` returns an ambient
 `"engine (running/total)"` summary string (e.g. `"docker (2/5)"`), cached
 for |sandbox-config-status_cache_ttl_ms| so a statusline redrawing several
-times a second doesn't shell out on every call. It degrades instead of
-erroring: to the bare engine name (`"docker"`) when the daemon is down, to `""`
-when no engine is configured — plain string return with no
-hard dependency on any statusline plugin.
+times a second doesn't shell out on every call. The text is empty before the
+first answer is in; with a daemon that does not answer it is the bare engine
+name (`"docker"`). With no engine CLI installed at all it shows the fallback
+name `docker`, and the plugin's "No supported container engine" error
+notification is raised. It returns a plain string, with no hard dependency on
+any statusline plugin.
 
 lualine: >lua
     require("lualine").setup({
@@ -569,7 +578,8 @@ Health                                                           *sandbox-health
 sandbox.nvim integrates with Neovim's health-check system: >vim
     :checkhealth sandbox
 <
-Five checks, in order:
+The checks, in order (a missing lib.nvim or an invalid engine name stops
+the rest):
 
   1. The resolved engine — the one a command would actually use, session
      override and `.sandboxrc` included, not the configured default.
@@ -577,11 +587,14 @@ Five checks, in order:
   3. Whether it ANSWERS. A stopped daemon leaves the binary on `$PATH` and
      every call failing; when another installed engine does answer, the
      check names it and says how to switch.
-  4. WSL availability (informational — its absence is expected off
+  4. Options `setup()` rejected, and an unusable `refresh_interval` or
+     `list_size`.
+  5. WSL availability (informational — its absence is expected off
      Windows, and explains a missing `:Sandbox wsl`).
-  5. The state of the hover.nvim integration: disabled, not installed,
+  6. The state of the hover.nvim integration: disabled, not installed,
      registered, or installed-but-too-old to honour a request-only
      contribution.
+  7. Whether gitsuite.nvim and terminal.nvim are found (both optional).
 
 Then `lib.nvim`'s composer checks the registered `:Sandbox` routes.
 
