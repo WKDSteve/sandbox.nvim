@@ -88,10 +88,12 @@ end
 ---@return string
 function _G.is(engine, name)
   local path = ("%s/%s/c/%s"):format(_G.state, engine, name)
-  if vim.fn.filereadable(path) == 0 then
+  -- The stand-in is another process: it may delete the file between any check and the read.
+  local ok, lines = pcall(vim.fn.readfile, path)
+  if not ok then
     return ""
   end
-  return vim.split(vim.fn.readfile(path)[1] or "", "|", { plain = true })[2] or ""
+  return vim.split(lines[1] or "", "|", { plain = true })[2] or ""
 end
 
 ---@class Sandbox.Sheets.Call
