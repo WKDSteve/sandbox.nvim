@@ -21,8 +21,8 @@
 --- on a hung daemon -- so `<Tab>` answers from a cache and never waits: a
 --- request for a listing older than `completion_cache_ttl_ms` starts one in the
 --- background and offers what is cached until it answers (nothing, before the
---- first answer, or once the cached names are older than five minutes). A late answer only fills the cache: no window, buffer or
---- command line is touched.
+--- first answer, or once the cached names are older than five minutes). A late
+--- answer only fills the cache: no window, buffer or command line is touched.
 
 local composer = require("lib.nvim.bindings.usercmd.composer")
 
