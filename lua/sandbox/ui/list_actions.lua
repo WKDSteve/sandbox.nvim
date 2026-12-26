@@ -705,10 +705,6 @@ function M.on_answer(kind, fn)
     if not vim.api.nvim_buf_is_valid(buf) then
       return
     end
-    if kind == "images" and (engine == "podman") ~= (vim.b[buf].sandbox_engine == "podman") then
-      -- Podman's images have a buffer of their own: this answer is not for the list that asked.
-      return
-    end
     local win = vim.fn.win_findbuf(buf)[1]
     if vim.api.nvim_get_current_buf() == buf and vim.api.nvim_get_mode().mode:find("^[vV\22]") then
       -- Rows are being selected: the lines must not move under the selection. The next tick asks again.
