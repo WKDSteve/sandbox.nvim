@@ -27,8 +27,8 @@ terminal buffer instead of a single completion notify.
 
 Builds an image from a Dockerfile/Containerfile, streaming output into a
 terminal buffer. `path` defaults to `.`.
-- **Module:** `sandbox/core/usecases/images/` (build route),
-  `sandbox/bindings/usrcmds/image_commands.lua`
+- **Module:** `sandbox/bindings/usrcmds/container_commands_buffer.lua`
+  (`M.build`; the build has no use case of its own)
 - **Usercmds:** `:Sandbox image build {tag} [path]`
 
 ## Tag

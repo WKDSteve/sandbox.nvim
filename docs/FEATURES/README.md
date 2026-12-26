@@ -20,7 +20,7 @@ what `:Sandbox <Tab>` actually offers.
   inspect/remove/prune.
 - **[VOLUMES_NETWORKS.md](VOLUMES_NETWORKS.md)** — volumes and networks:
   list/create/remove/prune/inspect, plus network connect/disconnect.
-- **[COMPOSE.md](COMPOSE.md)** — `up`/`down`/`restart`/`ps`/`logs` for the
+- **[COMPOSE.md](COMPOSE.md)** — `up`/`down`/`restart`/`ps`/`logs`/`services` for the
   compose file auto-detected in cwd or an ancestor.
 - **[REGISTRY.md](REGISTRY.md)** — `login`/`logout` with the password piped
   via stdin, never argv.

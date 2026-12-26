@@ -2,9 +2,9 @@
 
 `:Sandbox compose <subcommand>` (alias `:Sbx compose ...`) operates on the
 `docker-compose.yml`/`compose.yml`/`podman-compose.yml` auto-detected in
-cwd or an ancestor directory via `vim.fs.find` — the same lookup `docker
-compose`/`podman compose` themselves do. There is no id/name argument since
-exactly one project exists per detected file.
+(each also as `.yaml`) auto-detected by walking up from the cwd, like `docker
+compose`/`podman compose` do. There is no id/name argument since exactly one
+project exists per detected file.
 
 ## Up/down/restart/ps/logs
 
@@ -29,11 +29,10 @@ containers go. `:Sandbox! compose down`, `down({ force = true })` in Lua and
 `opts.confirm_destructive = false` skip the question. Without a UI there is
 nobody to ask, and `down` refuses unless one of the three is given.
 
-Progress for `up` uses `opts.progress_style` when `lib.nvim` is present.
+The commands show the progress indicator styled per `opts.progress_style`.
 - **Config:** `opts.confirm_destructive` (default `true`) gates `down`;
   `opts.progress_style` (default `"auto"`; one of
-  `"auto"|"notify"|"statusline"|"fidget"|"float"|"kit"`, no-op without
-  `lib.nvim`)
+  `"auto"|"notify"|"statusline"|"fidget"|"float"|"kit"`)
 
 ## Services (declared, not running)
 

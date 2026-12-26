@@ -92,9 +92,9 @@ This is the deliberate difference to keep when diffing the two files.
 ## `:Sandbox compose <subcommand>` (alias: `:Sbx compose ...`)
 
 Scoped to a `docker-compose.yml`/`compose.yml`/`podman-compose.yml`
-auto-detected in the cwd or an ancestor directory (via `vim.fs.find`,
-same lookup `docker compose`/`podman compose` themselves do). No
-id/name argument — there is exactly one project per detected file.
+(each also as `.yaml`) auto-detected by walking up from the cwd, like `docker
+compose`/`podman compose` do. No id/name argument — there is exactly one
+project per detected file.
 
 | Subcommand | Args | Description |
 |---|---|---|
@@ -163,7 +163,7 @@ commands (`postCreateCommand`, ...), or `remoteUser` support yet.
 | Subcommand | Args | Description |
 |---|---|---|
 | `build` | — | Build/pull the devcontainer's image and start a container from it |
-| `attach` | — | Open a shell in the running devcontainer for the project in cwd |
+| `attach` | — | Open a shell in the running devcontainer for the project in cwd (not for `dockerComposeFile` projects: it names `compose ps` and `container exec` instead) |
 | `lazygit` | — | Open gitsuite.nvim's lazygit for the devcontainer's workspace (optional) |
 
 ## `:Sandbox wsl <subcommand>` (alias: `:Sbx wsl ...`)
@@ -208,12 +208,13 @@ irreversible. Capped at ten with an "… and N more" tail, because a prompt
 that scrolls is no better than no list.
 
 **Engine switch (`E`)** cycles docker → podman → nerdctl for the session and
-re-renders the list. Engines that are not installed are passed over; with no
+re-renders the container list. The image, volume and network lists keep their
+rows and refuse row actions until you reload them with `R`. Engines that are not installed are passed over; with no
 other one to go to, it says so and changes nothing. Reaching `:Sandbox engine set podman` previously meant
 leaving the buffer, typing the command and re-opening — three steps for
 something you decide while looking at the very list that would change.
 
-**Filter (`f`)** narrows the list to matching entries. `/` is Vim's own
+**Filter (`f`, container list only)** narrows the list to matching entries. `/` is Vim's own
 buffer search: it finds a line and leaves every other one on screen. `f`
 matches across every *field* of an entry — for a container that is name, id,
 status and image — so `f redis` finds the container running that image even
@@ -238,7 +239,7 @@ require("sandbox").setup({
 ```
 
 The sets are `list` (shared by every list), `containers`, `images`, `volumes`,
-`networks` and `inspect`. The Visual-mode bulk keys have sets of their own:
+`networks`, `inspect` and `logs`. The Visual-mode bulk keys have sets of their own:
 `containers_visual` (`start_selection`, `stop_selection`, `kill_selection`,
 `remove_selection`), and `images_visual`, `volumes_visual`, `networks_visual`
 (`remove_selection`).
@@ -313,8 +314,8 @@ toggle sections. `q` closes the buffer.
 
 ### Telescope picker
 
-`require("telescope").load_extension("sandbox")` registers the same action
-set as the list-view buffers, through a fuzzy finder instead of a
+`require("telescope").load_extension("sandbox")` offers the most used actions
+of the list views (and a WSL picker) through a fuzzy finder instead of a
 buffer-local keymap table:
 
 ```vim
@@ -328,21 +329,20 @@ picker relates to the list views it mirrors.
 
 ## Autocmds
 
-No global augroup — but two buffer-local, one-shot `BufWipeout` autocmds
-exist purely for cleanup, scoped to a single scratch buffer each rather
-than persisting globally:
+No global autocmds — but buffer-local, one-shot autocmds (in the augroup
+`sandbox_ui`) exist purely for cleanup, scoped to a single scratch buffer each:
 
-- `ui/list_actions.lua`: stops and closes a list view's `refresh_interval`
+- `ui/list_actions.lua` (`BufWipeout`): stops and closes a list view's `refresh_interval`
   timer (see [configuration.md](configuration.md)) when
   its buffer is wiped, so auto-refresh doesn't keep a `luv` timer running
   against a buffer that no longer exists.
 - `ui/log_reader.lua` (and `ui/log_stream_plain.lua`, the view for a lib.nvim
-  without the log reading copy): stops the log process when a `container
+  without the log reading copy), `BufUnload`: stops the log process when a `container
   logs-follow`, `compose logs` or `compose logs-follow` buffer is unloaded or
   wiped, so no background job runs on after the buffer is gone.
 
-Neither registers a `nvim_create_augroup` or listens outside its own
-buffer; both are `once = true` and self-remove after firing.
+None of them listens outside its own buffer; all are `once = true` and
+self-remove after firing.
 
 One more waits for hover.nvim: when `sandbox.hover.setup()` runs under
 lazy.nvim before hover.nvim is loaded, a `User LazyLoad` autocmd (ungrouped)

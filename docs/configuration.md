@@ -8,8 +8,8 @@ The authoritative list is
 [`lua/sandbox/config/DEFAULTS.lua`](../lua/sandbox/config/DEFAULTS.lua); this
 page says what each key is *for*.
 
-An unknown key (a typo like `lits_size`, or a misspelled `menu.enalbe`) is
-rejected before it is merged in, instead of sitting in the active config as an
+An unknown key (a typo like `lits_size`, or a misspelled `menu.enalbe`) or a
+value of the wrong type is rejected before it is merged in, instead of sitting in the active config as an
 inert field while the option you meant to set silently keeps its default —
 see [health.md](health.md#unknown-config-keys) for how that is reported.
 
@@ -26,8 +26,9 @@ its keep is in [FEATURES/ENGINES.md](FEATURES/ENGINES.md#automatic-engine-detect
 
 ### Per-project override: `.sandboxrc`
 
-A file named `.sandboxrc` in a repository's root, containing a single
-`engine=docker` (or `podman`/`nerdctl`) line, pins that repository to that
+A file named `.sandboxrc` in the current working directory (only there, no
+ancestor is searched), containing an `engine=docker` (or
+`podman`/`nerdctl`) line, pins work from that directory to that
 engine regardless of the global or detected default. Useful on a machine with
 more than one engine installed where one project specifically needs the other.
 
@@ -39,7 +40,7 @@ won.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `confirm_destructive` | `boolean` | `true` | Ask before `remove`/`prune`/`kill`/`compose down`. `false` acts immediately |
+| `confirm_destructive` | `boolean` | `true` | Ask before `remove`/`prune`/`kill`/`compose down`/`wsl shutdown-all`. `false` acts immediately |
 | `default_shell` | `string` | `"sh"` | Shell `:Sandbox container exec` uses when none is given |
 | `exec_target` | `"split"\|"terminal"` | `"split"` | Where `:Sandbox container exec` opens its session. `"terminal"` makes it a [terminal.nvim](https://github.com/WKDSteve/terminal.nvim) terminal named `sandbox:<container>` (hide, toggle, list, sessions); without terminal.nvim it warns once and uses the split |
 | `max_error_length` | `integer` | `200` | How much of an unrecognized adapter error reaches the notification. The full text always goes to `sandbox.logger`, and the truncated message says where to read it |
@@ -86,11 +87,11 @@ after a remap.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `progress_style` | `"auto"\|"notify"\|"statusline"\|"fidget"\|"float"\|"kit"` | `"auto"` | Indicator while a command waits for the engine: `pull`/`push`/`build`/`compose`/`prune`, container `start`/`rename`/`cp`, the image/volume/network lists, `registry logout`, `wsl list`/`start`/`stop` |
+| `progress_style` | `"auto"\|"notify"\|"statusline"\|"fidget"\|"float"\|"kit"` | `"auto"` | Indicator while a command waits for the engine's captured output: the lists, `inspect`/`history`/`logs`/`stats`/`top`, `pull`/`push`/`tag`/`save`/`load`/`prune`, volume/network create/connect, `compose`, container `start`/`rename`/`cp`, `registry`, WSL management, the devcontainer build. Not for `stop`/`kill`/`restart`/`pause`/`unpause`/`remove`, `run`, `image build`, `exec` and `--buffer` |
 | `hover` | `boolean` | `true` | Register the request-only image preview with [hover.nvim](https://github.com/WKDSteve/hover.nvim) |
 
-`progress_style` needs [lib.nvim](https://github.com/WKDSteve/lib.nvim) and
-is a silent no-op without it. `"auto"` prefers `fidget.nvim` when installed and
+The indicator is [lib.nvim](https://github.com/WKDSteve/lib.nvim)'s.
+`"auto"` prefers `fidget.nvim` when installed and
 falls back to `vim.notify`. `"statusline"` draws nothing and publishes the text
 for your own statusline to read via
 `require("lib.nvim.progress.styles.statusline").active()`. `"float"` and

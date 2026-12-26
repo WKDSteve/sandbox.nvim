@@ -13,19 +13,18 @@ restart), `l`/`L` (logs/logs-follow), `e` (exec), `<CR>`/`i` (inspect) all
 act on the entry *under the cursor* — the id never has to leave the buffer.
 The same shape applies to `image`/`volume`/`network list`. If you'd rather
 stay in a fuzzy-finder instead of a scratch buffer, `:Telescope sandbox
-containers|images|wsl` is the same action set through a different front
-end — pick whichever matches how you already navigate, not both at once
+containers|images|wsl` offers the most used of these actions through a
+different front end — pick whichever matches how you already navigate, not both at once
 for the same task.
 
 ## Multi-select before you reach for a shell loop
 
 Selecting several lines with `V`/`j`/`j`/... in a list buffer and then
 pressing `x` (or `D`, `X`, `s`) applies that action to every selected
-container in one confirmed batch. This is the direct replacement for `docker
-stop $(docker ps -q --filter ...)` — no shell quoting, one confirmation
-prompt for the whole batch instead of per-container, and it works
-identically for containers, volumes, and networks (whichever the current
-list buffer holds).
+container. This is the direct replacement for `docker
+stop $(docker ps -q --filter ...)` — no shell quoting. `X` and `D` ask once
+for the whole batch instead of per container (`s` and `x` do not ask), and `D`
+works the same way in the image, volume and network lists.
 
 ## `--buffer`/`-b` when you need to watch, not just know the result
 
@@ -34,8 +33,8 @@ container, `pull`/`prune` image) default to collapsing their result into a
 single `vim.notify`. Append `--buffer`/`-b` when the operation is slow or
 verbose enough that you want to watch it stream — `image build` and
 `image pull --buffer` are the two you'll reach for this on most; a
-one-line `stop` rarely needs it. `logs-follow` is the one command that's
-*always* streaming (no flag needed) — `q` in that buffer stops the
+one-line `stop` rarely needs it. `logs-follow` (container and compose) always
+streams, no flag needed — `q` in that buffer stops the
 follow and cleans up the background job on its own.
 
 ## Compose and devcontainer both key off cwd, not off a name you pass
@@ -132,7 +131,7 @@ every level by hand.
 ## WSL commands only exist if you're on the right machine
 
 `:Sandbox wsl ...` is registered conditionally, based on whether `wsl.exe`
-is reachable at `setup()` time — on Linux/macOS, or a Windows box without
+is reachable when the commands are registered — on Linux/macOS, or a Windows box without
 WSL, the subcommand tree simply isn't there, and `:Sandbox wsl<Tab>` will
 show nothing rather than erroring per-call. Don't build a keymap or script
 around `:Sandbox wsl` unless you know the target machine has WSL; check

@@ -19,10 +19,11 @@ Code's own devcontainer files commonly contain.
 `build` resolves the image one of two ways:
 - a plain `image` field is pulled directly, or `build.dockerfile` is built
   locally;
-- a `dockerComposeFile` project instead delegates to `:Sandbox compose up`.
+- for a `dockerComposeFile` project it runs `compose up` on that file (the
+  first one, if it is a list) and the compose file decides the rest.
 
-The resulting container is started with the workspace bind-mounted at
-`workspaceFolder`, `forwardPorts` mapped, `containerEnv` passed through, and
+Otherwise the resulting container is started with the workspace bind-mounted at
+`workspaceFolder`, `forwardPorts` (plain port numbers) mapped, `containerEnv` passed through, and
 `sleep infinity` as the command so it stays up for `attach` afterward —
 matching VS Code's own devcontainer CLI, which applies the same override
 for images with no long-running default `CMD`. The container is given a
@@ -47,7 +48,8 @@ other variable is passed on as written.
 
 `attach` opens a shell in the running devcontainer for the project detected
 in the current cwd, in the folder the project is mounted at (`workspaceFolder`,
-else `/workspaces/<basename>`).
+else `/workspaces/<basename>`). For a `dockerComposeFile` project it only warns
+and names `compose ps` and `container exec`.
 
 `lazygit` opens [gitsuite.nvim](https://github.com/WKDSteve/gitsuite.nvim)'s
 lazygit float for the devcontainer's `workspace_dir` -- the HOST directory

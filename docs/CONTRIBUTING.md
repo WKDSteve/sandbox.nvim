@@ -25,7 +25,8 @@ Clone the repository and either symlink it or add it to your runtime path.
 |---|---|
 | `lua/sandbox/core/ports/` | The interfaces every engine adapter fulfils |
 | `lua/sandbox/core/usecases/` | One operation each, over an injected engine |
-| `lua/sandbox/adapters/<engine>/` | Docker, Podman, nerdctl and WSL implementations |
+| `lua/sandbox/adapters/cli/` | The implementation shared by Docker, Podman and nerdctl |
+| `lua/sandbox/adapters/<engine>/` | Docker, Podman, nerdctl (delegations and overrides) and WSL |
 | `lua/sandbox/bindings/usrcmds/` | Handlers and the `:Sandbox` route tree (registered by `plugin/commands.lua`) |
 | `lua/sandbox/ui/` | List, inspect, log and error views |
 | `lua/sandbox/integrations/` | Bridges to other plugins (context-menu entries for ui.contextmenu) |
@@ -46,7 +47,8 @@ docker/podman/nerdctl/wsl binary, so no engine has to be installed.
 section: what is covered, which defects are pinned as regression assertions
 rather than fixed, and what is deliberately left out.
 [GitHub Actions](../.github/workflows/ci.yml) runs `stylua --check .`,
-`luacheck lua TESTS` and the full suite on every push and PR to `main` —
+`luacheck lua TESTS` and the full suite on every push to `main` (and to the
+`ci/**` check branches) and on every pull request —
 `TESTS/` is part of both lint gates, not only of the test job.
 
 ## Checking the docs for drift

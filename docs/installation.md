@@ -5,10 +5,8 @@
 - Neovim 0.11+
 - [`lib.nvim`](https://github.com/WKDSteve/lib.nvim) — **required**. The
   `:Sandbox`/`:Sbx` command layer is built on `lib.nvim.bindings.usercmd.composer`, and
-  the buffer/window views under `lua/sandbox/ui/` depend on it directly.
-  `sandbox.notify`/`sandbox.util.run_argv` fall back to plain
-  `vim.notify`/`vim.fn.system` without it, but the plugin as a whole does not
-  run.
+  the buffer/window views under `lua/sandbox/ui/` depend on it directly, as do
+  notifications and process calls.
 - [`ui.nvim`](https://github.com/WKDSteve/ui.nvim) — **required**.
   `ui.contextmenu`/`ui.kit` (the right-click menu's item builders and
   renderer, plus `kit.input()`'s scripted prompts) are `require()`d
@@ -87,9 +85,10 @@ On first use of a command:
 }
 ```
 
-`opts` is passed to `require("sandbox").setup()`, which has to run for anything
-to register — `opts = {}` is enough, and every option it accepts is in
-[configuration.md](configuration.md).
+`opts` is passed to `require("sandbox").setup()`. The commands are registered
+by `plugin/commands.lua` as soon as the plugin loads; `setup()` applies the
+options and registers the hover preview. `opts = {}` is enough, and every
+option it accepts is in [configuration.md](configuration.md).
 
 ## packer.nvim
 

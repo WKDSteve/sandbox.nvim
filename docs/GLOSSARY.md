@@ -14,7 +14,7 @@ more. How to use the commands is in [BINDINGS.md](BINDINGS.md).
 | --- | --- | --- |
 | **Engine** | The container CLI behind every command: Podman, Docker or nerdctl. One at a time is in use. | [ENGINES.md](FEATURES/ENGINES.md) |
 | **Engine detection** (the engine *answers*) | Without a pinned engine the plugin takes the first of Podman, Docker, nerdctl that is on `PATH` and whose daemon answers. | [ENGINES.md](FEATURES/ENGINES.md#automatic-engine-detection) |
-| **`.sandboxrc`** | A file in a repository with an `engine=` line that pins the engine for it. `:Sandbox engine set` overrides it for the session. | [ENGINES.md](FEATURES/ENGINES.md#per-project-sandboxrc-override) |
+| **`.sandboxrc`** | A file in the current working directory with an `engine=` line that pins the engine there. `:Sandbox engine set` overrides it for the session. | [ENGINES.md](FEATURES/ENGINES.md#per-project-sandboxrc-override) |
 | **List view** | A read-only scratch buffer of containers, images, volumes or networks. The keys act on the entry under the cursor, or on all selected lines. | [UI.md](FEATURES/UI.md#list-views) |
 | **Filter** (`f`) | Narrows a list view to matching entries, searching all fields and not only the shown text. Unlike `/`; currently the container list has it. | [UI.md](FEATURES/UI.md#engine-switch-and-filter-from-a-list-view) |
 | **Inspect view** | The engine's metadata of one object as a folded Lua table. | [UI.md](FEATURES/UI.md#inspect-view) |

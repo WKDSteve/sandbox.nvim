@@ -16,8 +16,8 @@ volumes.
 
 `create` makes a new named volume; `remove` deletes one; `prune` removes
 all unused volumes; `inspect` opens the folded metadata view.
-- **Module:** `sandbox/core/usecases/volumes/{create,remove,prune,
-  inspect}_volume.lua`
+- **Module:** `sandbox/core/usecases/volumes/{create,remove,inspect}_volume.lua`,
+  `prune_volumes.lua`
 - **Usercmds:** `:Sandbox volume create {name}`, `:Sandbox volume remove
   {name}`, `:Sandbox volume prune`, `:Sandbox volume inspect {name}`
 - **Config:** `opts.confirm_destructive` (default `true`) gates `remove`/
@@ -34,8 +34,8 @@ networks.
 ## Network create/remove/prune/inspect
 
 Same shape as volumes: `create`, `remove`, `prune`, `inspect`.
-- **Module:** `sandbox/core/usecases/networks/{create,remove,prune,
-  inspect}_network.lua`
+- **Module:** `sandbox/core/usecases/networks/{create,remove,inspect}_network.lua`,
+  `prune_networks.lua`
 - **Usercmds:** `:Sandbox network create {name}`, `:Sandbox network remove
   {name}`, `:Sandbox network prune`, `:Sandbox network inspect {name}`
 - **Config:** `opts.confirm_destructive` (default `true`) gates `remove`/
