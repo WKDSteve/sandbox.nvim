@@ -109,6 +109,7 @@ return {
     title = "A hover.nvim preview of an image reference: pulled or not, size, its containers; never automatic",
     docs = "docs/FEATURES/HOVER.md",
   },
+  -- No feature sheet: TESTS/sandbox/telescope/telescope_spec.lua runs headless.
   {
     id = "sandbox.telescope",
     title = "The telescope extension picks a container and acts on it",
