@@ -131,6 +131,7 @@ describe("usrcmds compose_commands", function()
   --- @param services_err string|nil
   local function with_file(found, services, services_err)
     package.loaded["sandbox.util.compose_file"] = {
+      listed = function() end,
       find = function()
         return found
       end,

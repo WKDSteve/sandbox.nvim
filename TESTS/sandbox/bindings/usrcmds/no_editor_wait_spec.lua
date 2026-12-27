@@ -119,6 +119,7 @@ describe("user commands do not wait for the engine", function()
       end
     end
     package.loaded["sandbox.util.compose_file"] = {
+      listed = function() end,
       find = function()
         return "/proj/compose.yml"
       end,

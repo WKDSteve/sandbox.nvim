@@ -368,7 +368,9 @@ A `~` at the start of a path on this machine (`cp`, `image save`/`load`/
 Scoped to a `docker-compose.yml`/`compose.yml`/`podman-compose.yml` (each
 also as `.yaml`) auto-detected by walking up from the cwd, like `docker
 compose`/`podman compose` do; an override file
-beside it is passed along. No id/name
+beside it is passed along. With `COMPOSE_FILE` set
+(environment, else the cwd's `.env`) the files it
+names are passed instead. No id/name
 argument on any subcommand — there is exactly one project per detected
 file, re-resolved on every call.
 

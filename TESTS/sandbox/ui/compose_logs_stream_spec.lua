@@ -49,6 +49,7 @@ describe("compose logs stream into their buffer", function()
     end
     package.loaded["sandbox.notify"] = { info = record("info"), warn = record("warn"), error = record("error") }
     package.loaded["sandbox.util.compose_file"] = {
+      listed = function() end,
       find = function()
         return "/proj/compose.yml"
       end,

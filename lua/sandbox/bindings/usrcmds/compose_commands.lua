@@ -18,7 +18,11 @@ local M = {}
 ---@internal
 ---@return string|nil
 local function require_file()
-  local file = compose_file.find()
+  local file, err = compose_file.find()
+  if err then
+    notify.warn(err)
+    return nil
+  end
   if not file then
     notify.warn("No docker-compose.yml/compose.yml/podman-compose.yml found in cwd or an ancestor directory")
     return nil
@@ -62,18 +66,21 @@ local function declared(file)
     local services, err = compose_file.services(file)
     return compose_file.project_name(file), services, err
   end
-  local base, err = compose_file.services(files[1])
-  local extra = compose_file.services(files[2])
-  local services = base or extra
-  if base and extra then
-    for _, name in ipairs(extra) do
-      if not vim.tbl_contains(base, name) then
-        base[#base + 1] = name
+  local services, err
+  for _, each in ipairs(files) do
+    local names, why = compose_file.services(each)
+    err = err or why
+    for _, name in ipairs(names or {}) do
+      services = services or {}
+      if not vim.tbl_contains(services, name) then
+        services[#services + 1] = name
       end
     end
-    table.sort(base)
   end
-  return compose_file.project_name(file, files[2]), services, err
+  if services then
+    table.sort(services)
+  end
+  return compose_file.project_name(files[1], vim.list_slice(files, 2)), services, err
 end
 
 ---@internal
@@ -82,7 +89,9 @@ end
 ---@return string
 local function down_question(file)
   local name, services = declared(file)
-  local lines = { name and ("Take down compose project '%s'?"):format(name) or "Take down this compose project?", file }
+  local lines = { name and ("Take down compose project '%s'?"):format(name) or "Take down this compose project?" }
+  local files = compose_override.with(file)
+  vim.list_extend(lines, type(files) == "table" and files or { files })
 
   local containers = "its containers"
   if services and #services > 0 then

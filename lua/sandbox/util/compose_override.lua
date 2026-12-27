@@ -24,6 +24,11 @@ local OVERRIDES = {
 ---@param path string  a file of `compose_file.find`
 ---@return string|string[] files `path`, or `{ path, override }`
 function M.with(path)
+  -- With `COMPOSE_FILE` set compose takes what it names, and no override of its own.
+  local listed = require("sandbox.util.compose_file").listed()
+  if listed then
+    return #listed == 1 and listed[1] or listed
+  end
   local base = vim.fs.basename(path)
   if not DEFAULTS[base] then
     return path

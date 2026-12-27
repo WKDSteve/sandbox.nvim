@@ -6,9 +6,14 @@
 compose`/`podman compose` do. There is no id/name argument since exactly one
 project exists per detected file. With several of them in one directory the
 one `docker compose` would take wins: `compose.yaml`, `compose.yml`,
-`docker-compose.yml`, `docker-compose.yaml`, then the `podman-compose` names.
+`docker-compose.yml`, `docker-compose.yaml`. The `podman-compose` names count
+only when none of these is anywhere up the tree.
 An override file beside it (`compose.override.yml`/`.yaml`,
 `docker-compose.override.yml`/`.yaml`) is passed along as compose would load it.
+With `COMPOSE_FILE` set (the environment, else the `.env` of the cwd;
+`COMPOSE_PATH_SEPARATOR` as in compose) exactly the files it names are passed,
+relative to the cwd. A file it names that is not there, or a variable in the
+`.env` line, stops the command: no other file is taken in its place.
 
 ## Up/down/restart/ps/logs
 
@@ -27,8 +32,8 @@ Both open in the log reading copy, like the logs of a container
 line as long as it is there; scroll up and the view stays where you read.
 
 `down` asks first, with "No" as the default. The question names the project
-(`COMPOSE_PROJECT_NAME` from the environment or the `.env`, the file's `name:`,
-else its directory, as compose does it), the file and the services whose
+(`COMPOSE_PROJECT_NAME` from the environment or a `.env`, the file's `name:`,
+else its directory, as compose does it), the files and the services whose
 containers go. `:Sandbox! compose down`, `down({ force = true })` in Lua and
 `opts.confirm_destructive = false` skip the question. Without a UI there is
 nobody to ask, and `down` refuses unless one of the three is given.
