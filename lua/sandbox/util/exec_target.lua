@@ -33,6 +33,30 @@ function M.buffer_name(container_id)
   return M.free_name("sandbox.nvim://exec/" .. container_id)
 end
 
+--- `sandbox:<container>`, or `... (2)`, `... (3)` while a terminal of that name still runs: `terminal.run` puts a new
+--- direct job in the place of the terminal of its name, which ended the session that was running there.
+---@param terminal table
+---@param container_id string
+---@return string
+local function terminal_name(terminal, container_id)
+  local running = {}
+  if type(terminal.list) == "function" then
+    local ok, handles = pcall(terminal.list)
+    for _, h in ipairs(ok and type(handles) == "table" and handles or {}) do
+      if not h.exited then
+        running[h.name] = true
+      end
+    end
+  end
+  local base = "sandbox:" .. container_id
+  local name, n = base, 1
+  while running[name] do
+    n = n + 1
+    name = ("%s (%d)"):format(base, n)
+  end
+  return name
+end
+
 --- Hand `args` to terminal.nvim when the option asks for it.
 ---@param args string[] The full argv, e.g. `{ "docker", "exec", "-it", id, "sh" }`
 ---@param container_id string
@@ -51,7 +75,7 @@ function M.open(args, container_id)
   end
   local started, err = terminal.run(args, {
     direct = true,
-    name = "sandbox:" .. container_id,
+    name = terminal_name(terminal, container_id),
     close = "never",
   })
   if started == false then

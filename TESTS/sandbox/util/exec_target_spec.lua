@@ -56,6 +56,32 @@ describe("sandbox.util.exec_target", function()
     assert.are.same({ direct = true, name = "sandbox:abc", close = "never" }, got.opts)
   end)
 
+  it("leaves a session that still runs: a second one gets a name of its own", function()
+    config.options.exec_target = "terminal"
+    -- as terminal.nvim does: a direct run takes the place of the terminal of its name
+    local terminals = {}
+    package.loaded["terminal"] = {
+      list = function()
+        return vim.tbl_values(terminals)
+      end,
+      run = function(argv, opts)
+        terminals[opts.name] = { name = opts.name, argv = argv }
+        return true
+      end,
+    }
+    exec_target.open({ "docker", "exec", "-it", "abc", "sh" }, "abc")
+    exec_target.open({ "docker", "exec", "abc", "env" }, "abc")
+    exec_target.open({ "docker", "exec", "-it", "abc", "bash" }, "abc")
+    assert.are.same("sh", terminals["sandbox:abc"].argv[5])
+    assert.are.same("env", terminals["sandbox:abc (2)"].argv[4])
+    assert.are.same("bash", terminals["sandbox:abc (3)"].argv[5])
+
+    -- an ended one gives its name back
+    terminals["sandbox:abc"].exited = true
+    exec_target.open({ "docker", "exec", "-it", "abc", "zsh" }, "abc")
+    assert.are.same("zsh", terminals["sandbox:abc"].argv[5])
+  end)
+
   it("falls back to the split with one warning when terminal.nvim is missing", function()
     config.options.exec_target = "terminal"
     package.loaded["terminal"] = nil

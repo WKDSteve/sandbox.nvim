@@ -157,7 +157,8 @@ rather than ours. All three engines spell it the same, and
 `TESTS/sandbox/adapters/exec_workdir_spec.lua` pins the ordering for each.
 
 - **Option:** `exec_target = "terminal"` runs the same argv as the job of a terminal.nvim terminal
-  named `sandbox:<container>` (`sandbox/util/exec_target.lua`); the default `"split"` opens a
+  named `sandbox:<container>` (`sandbox:<container> (2)` while that one still runs, so a second
+  session never ends the first; `sandbox/util/exec_target.lua`); the default `"split"` opens a
   vertical split.
 - **Module:** `sandbox/core/usecases/containers/exec_in_container.lua`,
   `sandbox/adapters/{docker,podman,nerdctl}/containers/exec_in_container.lua`
