@@ -127,9 +127,8 @@ describe("bindings.usrcmds: a destination with a space", function()
 
     it(route.label .. ": two words are one destination or nothing at all", function()
       local got = run(route.cmd:format("my backup"))
-      if got ~= "" then
-        assert.are.equal(route.call:format("my backup"), got)
-      end
+      -- asserted in both cases: a refusal starts nothing
+      assert.is_true(got == "" or got == route.call:format("my backup"), got)
     end)
   end
 end)
