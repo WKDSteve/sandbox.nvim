@@ -39,7 +39,7 @@ describe("bindings.usrcmds: a destination with a space", function()
   local function run(cmd)
     calls = {}
     -- A refusal may surface as an error of the command; the recorded calls are the verdict.
-    pcall(vim.cmd, cmd)
+    pcall(vim.api.nvim_command, cmd)
     return table.concat(calls, " ; ")
   end
 
