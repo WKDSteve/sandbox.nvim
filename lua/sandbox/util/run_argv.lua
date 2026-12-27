@@ -46,10 +46,10 @@ function M.run_blocking_captured(cmd, input, timeout_ms)
       spawn_opts = spawn_env.apply(spawn_opts)
     end
     local sok, obj = pcall(function()
-      return vim.system(require("sandbox.util.start_argv")(cmd), spawn_opts):wait(limit)
+      return require("sandbox.util.start_text").system(require("sandbox.util.start_argv")(cmd), spawn_opts):wait(limit)
     end)
     if not sok then
-      return false, tostring(obj)
+      return false, require("sandbox.util.start_text").text(obj)
     end
     -- `wait` reports 124 for a process it killed at the limit, and nothing at all when the pipes outlived that.
     if not obj or obj.code == 124 then
@@ -248,7 +248,7 @@ function M.run_async_captured(cmd, on_done, opts)
     -- than reporting a failed spawn through the exit callback -- without this,
     -- the progress indicator this function started above would sit in the
     -- statusline forever and `on_done` would never run.
-    local err = tostring(job)
+    local err = require("sandbox.util.start_text").text(job)
     if progress then
       progress:finish(progress_label(cmd) .. " failed to start (" .. err .. ")")
     end

@@ -139,7 +139,8 @@ return function(H)
     local root = vim.fs.dirname(vim.fs.dirname(vim.fs.normalize(helper)))
     local bare = {}
     for name, kind in vim.fs.dir(root, { depth = 8 }) do
-      if kind == "file" and name:find("%.lua$") then
+      -- `start_text` starts the argv its caller got from the helper
+      if kind == "file" and name:find("%.lua$") and name ~= "util/start_text.lua" then
         local lines = vim.fn.readfile(root .. "/" .. name)
         for i, line in ipairs(lines) do
           local code = line:gsub("%-%-.*$", "")

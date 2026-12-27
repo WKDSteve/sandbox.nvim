@@ -79,7 +79,9 @@ function M.open(args, container_id)
     close = "never",
   })
   if started == false then
-    require("sandbox.notify").warn(("terminal.nvim could not open the session: %s"):format(tostring(err)))
+    require("sandbox.notify").warn(
+      ("terminal.nvim could not open the session: %s"):format(require("sandbox.util.start_text").text(err))
+    )
     return false
   end
   return true

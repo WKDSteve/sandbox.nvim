@@ -68,7 +68,7 @@ return function(argv, on_lines, on_exit)
     -- spawn through the exit callback -- without this, the caller's `handle` assignment never
     -- completes, so it never binds `q` or the kill-handler on the buffer it already opened.
     vim.schedule(function()
-      on_exit(nil, tostring(job))
+      on_exit(nil, require("sandbox.util.start_text").text(job))
     end)
     return { stop = function() end }
   end

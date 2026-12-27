@@ -26,10 +26,10 @@ function M.exec_in_distro(name, command)
   -- `jobstart({ term = true })` replaces the deprecated `termopen`, but only
   -- exists from 0.11; older supported versions fall back to the old call.
   if vim.fn.has("nvim-0.11") == 1 then
-    vim.fn.jobstart(require("sandbox.util.start_argv")(args), { term = true })
+    require("sandbox.util.start_text").jobstart(require("sandbox.util.start_argv")(args), { term = true })
   else
     ---@diagnostic disable-next-line: deprecated
-    vim.fn.termopen(require("sandbox.util.start_argv")(args))
+    require("sandbox.util.start_text").termopen(require("sandbox.util.start_argv")(args))
   end
   -- After the start: a terminal job names its buffer term://..., a name set before it is lost.
   api.nvim_buf_set_name(buf, exec_target.free_name("sandbox://wsl/" .. name))

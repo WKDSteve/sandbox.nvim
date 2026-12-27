@@ -34,6 +34,6 @@ return function(cmd, on_done)
   })
   -- `on_exit` never runs for a job that did not start (0: invalid arguments, -1: cmd[1] is not executable).
   if not started or job_id <= 0 then
-    report(false, started and ("failed to start " .. cmd[1]) or tostring(job_id))
+    report(false, started and ("failed to start " .. cmd[1]) or require("sandbox.util.start_text").text(job_id))
   end
 end

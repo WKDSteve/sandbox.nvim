@@ -15,7 +15,7 @@ local M = {}
 --- The process spawner (`vim.system`). A field so specs can replace it.
 ---@type fun(cmd: string[], opts: table, on_exit?: fun(res: table)): table
 M.system = function(argv, opts, on_exit)
-  return vim.system(require("sandbox.util.start_argv")(argv), opts, on_exit)
+  return require("sandbox.util.start_text").system(require("sandbox.util.start_argv")(argv), opts, on_exit)
 end
 
 --- A name no running container has: one per call.
@@ -171,7 +171,12 @@ function M.run(bin, opts, on_line, on_exit)
     end)
   end)
   if not ok then
-    finish({ code = -1, timed_out = false, cancelled = false, error = tostring(spawn_err) })
+    finish({
+      code = -1,
+      timed_out = false,
+      cancelled = false,
+      error = require("sandbox.util.start_text").text(spawn_err),
+    })
     return { cancel = function() end }
   end
 

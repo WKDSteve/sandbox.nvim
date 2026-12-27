@@ -107,7 +107,9 @@ function M.responds(name)
   end
 
   local ok, result = pcall(function()
-    return vim.system(require("sandbox.util.start_argv")({ name, "version" }), { text = true }):wait(PROBE_TIMEOUT_MS)
+    return require("sandbox.util.start_text")
+      .system(require("sandbox.util.start_argv")({ name, "version" }), { text = true })
+      :wait(PROBE_TIMEOUT_MS)
   end)
   local answer = ok and type(result) == "table" and exit_code(result) == 0
   if p then
