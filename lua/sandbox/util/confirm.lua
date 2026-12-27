@@ -29,4 +29,20 @@ function M.destructive(prompt, on_confirm, opts)
   end, { kind = "danger" })
 end
 
+--- Run `write` at once when nothing is at `path`, else ask first: the engine CLIs write over a file without a word.
+--- With nobody to answer nothing is written.
+--- @param path string
+--- @param write fun()
+--- @param opts? { force?: boolean }
+function M.overwrite(path, write, opts)
+  if not vim.uv.fs_stat(path) then
+    write()
+    return
+  end
+  M.destructive("Overwrite the existing file?\n" .. path, write, {
+    force = opts and opts.force,
+    no_ui = "Not overwritten: " .. path .. " exists and nobody is there to answer (:Sandbox! overwrites)",
+  })
+end
+
 return M

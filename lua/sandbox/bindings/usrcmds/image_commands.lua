@@ -171,7 +171,8 @@ end
 --- Save (export) an image to a tarball on disk
 ---@param image string
 ---@param path string
-function M.save(image, path)
+---@param opts? { force?: boolean } `force`: overwrite a file that is there without asking
+function M.save(image, path, opts)
   if not image or image == "" or not path or path == "" then
     notify.warn("Usage: :Sandbox image save <image> <path>")
     return
@@ -186,17 +187,19 @@ function M.save(image, path)
   -- Asynchronous with a progress indicator (cancelling it ends the `save`): writing a large image
   -- takes as long as the disk needs, minutes for a multi-GB one.
   local usecase = require("sandbox.core.usecases.images.save_image")
-  usecase(engine, image, path, function(ok, err)
-    if not ok then
-      notify.error(
-        "Failed to save image " .. image .. ": " .. friendly_error(err),
-        { image = image, path = path, err = err }
-      )
-      return
-    end
+  confirm.overwrite(path, function()
+    usecase(engine, image, path, function(ok, err)
+      if not ok then
+        notify.error(
+          "Failed to save image " .. image .. ": " .. friendly_error(err),
+          { image = image, path = path, err = err }
+        )
+        return
+      end
 
-    notify.info("Image saved: " .. image .. " -> " .. path)
-  end)
+      notify.info("Image saved: " .. image .. " -> " .. path)
+    end)
+  end, opts)
 end
 
 --- Load (import) an image from a tarball on disk

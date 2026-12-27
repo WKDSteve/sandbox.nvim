@@ -592,9 +592,10 @@ local function image_routes()
         { name = "image", type = "IMAGE_ID" },
         { name = "path", type = "STRING", desc = "Tarball file to write the image to" },
       },
-      desc = "Save (export) an image to a tarball on disk",
+      desc = "Save (export) an image to a tarball on disk (asks before overwriting; :Sandbox! does not)",
+      bang = true,
       run = function(ctx)
-        image_cmds.save(ctx.args.image, ctx.args.path)
+        image_cmds.save(ctx.args.image, ctx.args.path, { force = ctx.bang })
       end,
     },
 
@@ -896,9 +897,10 @@ local function wsl_routes()
         { name = "name", type = "DISTRO_NAME" },
         { name = "path", type = "STRING", desc = "Destination .tar file to write" },
       },
-      desc = "Export a distro to a tarball on disk",
+      desc = "Export a distro to a tarball on disk (asks before overwriting; :Sandbox! does not)",
+      bang = true,
       run = function(ctx)
-        wsl_cmds.export(ctx.args.name, ctx.args.path)
+        wsl_cmds.export(ctx.args.name, ctx.args.path, { force = ctx.bang })
       end,
     },
 

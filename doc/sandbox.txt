@@ -319,7 +319,9 @@ registered.
                                              buffer); `path` defaults to
                                              `.`.
     save {image} {path}                      Save (export) an image to a
-                                             tarball on disk.
+                                             tarball on disk; asks before it
+                                             writes over a file (`:Sandbox!`
+                                             does not).
     load {path}                              Load (import) an image from a
                                              tarball on disk.
     history {image}                          Show an image's layer
@@ -488,7 +490,9 @@ existing and always failing.
     set-version {name} {1|2}                 Toggle a distro between
                                              WSL1/WSL2.
     export {name} {path}                     Export a distro to a tarball
-                                             on disk.
+                                             on disk; asks before it writes
+                                             over a file (`:Sandbox!` does
+                                             not).
     import {name} {install-path} {tar-path}  Import a distro from a
                                              tarball.
     shutdown-all                             Shut down the WSL2 VM and all

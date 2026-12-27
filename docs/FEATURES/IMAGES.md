@@ -39,6 +39,8 @@ Tags a local image with a new `repository:tag`.
 ## Save and load
 
 `save` exports an image to a tarball on disk; `load` imports one back in.
+`save` asks before it writes over a file ("No" is the default; `:Sandbox!` does
+not ask), and without a UI writes over none.
 - **Module:** `sandbox/core/usecases/images/{save,load}_image.lua`
 - **Usercmds:** `:Sandbox image save {image} {path}`, `:Sandbox image load
   {path}`

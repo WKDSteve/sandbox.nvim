@@ -166,7 +166,8 @@ end
 --- Export a distro to a tarball on disk (`wsl --export`)
 ---@param name string
 ---@param path string destination .tar file path
-function M.export(name, path)
+---@param opts? { force?: boolean } `force`: overwrite a file that is there without asking
+function M.export(name, path, opts)
   if not name or name == "" or not path or path == "" then
     notify.warn("Usage: :Sandbox wsl export <distro-name> <path>")
     return
@@ -175,14 +176,16 @@ function M.export(name, path)
   local wsl_engine = require("sandbox.adapters.wsl.engine")
   local usecase = require("sandbox.core.usecases.wsl.export_distro")
   path = host_path(path)
-  usecase(wsl_engine, name, path, function(ok, err)
-    if not ok then
-      notify.error("Failed to export WSL distro " .. name .. ": " .. friendly_error(err), { name = name, err = err })
-      return
-    end
+  confirm.overwrite(path, function()
+    usecase(wsl_engine, name, path, function(ok, err)
+      if not ok then
+        notify.error("Failed to export WSL distro " .. name .. ": " .. friendly_error(err), { name = name, err = err })
+        return
+      end
 
-    notify.info("WSL distro " .. name .. " exported to " .. path)
-  end)
+      notify.info("WSL distro " .. name .. " exported to " .. path)
+    end)
+  end, opts)
 end
 
 --- Import a distro from a tarball (`wsl --import`)

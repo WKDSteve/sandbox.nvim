@@ -29,7 +29,8 @@ between WSL1 and WSL2.
 ## Export and import
 
 `export` writes a distro to a tarball on disk; `import` creates a new
-distro from a tarball at a given install path.
+distro from a tarball at a given install path. `export` asks before it writes
+over a file, like `image save` ([IMAGES.md](IMAGES.md)).
 - **Module:** `sandbox/adapters/wsl/{export,import}_distro.lua`
 - **Usercmds:** `:Sandbox wsl export {name} {path}`, `:Sandbox wsl import
   {name} {install-path} {tar-path}`
