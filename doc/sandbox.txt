@@ -359,6 +359,9 @@ registered.
     prune                                    Remove all unused networks
                                              (confirms first).
 
+A `~` at the start of a path on this machine (`cp`, `image save`/`load`/
+`build`, `wsl export`/`import`) is the home directory.
+
 ------------------------------------------------------------------------------
 :Sandbox compose                                     *sandbox-commands-compose*
 

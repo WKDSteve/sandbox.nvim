@@ -15,6 +15,7 @@
 
 local notify = require("sandbox.notify")
 local confirm = require("sandbox.util.confirm")
+local host_path = require("sandbox.util.host_path")
 local M = {}
 
 ---@internal
@@ -174,7 +175,7 @@ function M.build(tag, path)
     notify.warn("Usage: :Sandbox image build <tag> [path]")
     return
   end
-  path = (path and path ~= "") and path or "."
+  path = (path and path ~= "") and host_path(path) or "."
   open_term_buffer("sandbox.nvim://term/build/" .. tag, { engine_name, "build", "-t", tag, path })
 end
 

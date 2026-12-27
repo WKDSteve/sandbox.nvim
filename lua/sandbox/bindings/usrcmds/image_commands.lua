@@ -12,6 +12,7 @@ local notify = require("sandbox.notify")
 local friendly_error = require("sandbox.util.friendly_error")
 local confirm = require("sandbox.util.confirm")
 local shown = require("sandbox.util.shown")
+local host_path = require("sandbox.util.host_path")
 local M = {}
 
 --- List all available images
@@ -181,6 +182,7 @@ function M.save(image, path)
     return
   end
 
+  path = host_path(path)
   -- Asynchronous with a progress indicator (cancelling it ends the `save`): writing a large image
   -- takes as long as the disk needs, minutes for a multi-GB one.
   local usecase = require("sandbox.core.usecases.images.save_image")
@@ -210,6 +212,7 @@ function M.load(path)
     return
   end
 
+  path = host_path(path)
   -- Asynchronous with a progress indicator, like `save`: a load reads the whole tarball.
   local usecase = require("sandbox.core.usecases.images.load_image")
   usecase(engine, path, function(ok, err)

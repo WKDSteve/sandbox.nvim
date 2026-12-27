@@ -12,6 +12,7 @@ local notify = require("sandbox.notify")
 local friendly_error = require("sandbox.util.friendly_error")
 local confirm = require("sandbox.util.confirm")
 local shown = require("sandbox.util.shown")
+local host_path = require("sandbox.util.host_path")
 local M = {}
 
 --- List all containers (running and stopped)
@@ -386,6 +387,7 @@ function M.cp(src, dest)
     return
   end
 
+  src, dest = host_path(src), host_path(dest)
   local usecase = require("sandbox.core.usecases.containers.cp_container")
   -- Asynchronous: a copy lasts as long as the tree is large.
   usecase(engine, src, dest, function(ok, err)

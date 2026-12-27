@@ -19,6 +19,7 @@ local notify = require("sandbox.notify")
 local friendly_error = require("sandbox.util.friendly_error")
 local confirm = require("sandbox.util.confirm")
 
+local host_path = require("sandbox.util.host_path")
 local M = {}
 
 ---@return boolean
@@ -173,6 +174,7 @@ function M.export(name, path)
 
   local wsl_engine = require("sandbox.adapters.wsl.engine")
   local usecase = require("sandbox.core.usecases.wsl.export_distro")
+  path = host_path(path)
   usecase(wsl_engine, name, path, function(ok, err)
     if not ok then
       notify.error("Failed to export WSL distro " .. name .. ": " .. friendly_error(err), { name = name, err = err })
@@ -195,6 +197,7 @@ function M.import(name, install_path, tar_path)
 
   local wsl_engine = require("sandbox.adapters.wsl.engine")
   local usecase = require("sandbox.core.usecases.wsl.import_distro")
+  install_path, tar_path = host_path(install_path), host_path(tar_path)
   usecase(wsl_engine, name, install_path, tar_path, function(ok, err)
     if not ok then
       notify.error("Failed to import WSL distro " .. name .. ": " .. friendly_error(err), { name = name, err = err })

@@ -89,6 +89,9 @@ This is the deliberate difference to keep when diffing the two files.
 | `disconnect` | `{network} {id}` | Disconnect a container from a network |
 | `prune` | — | Remove all unused networks |
 
+A `~` at the start of a path on this machine (`cp`, `image save`/`load`/`build`, `wsl export`/`import`) is the home
+directory.
+
 ## `:Sandbox compose <subcommand>` (alias: `:Sbx compose ...`)
 
 Scoped to a `docker-compose.yml`/`compose.yml`/`podman-compose.yml`
