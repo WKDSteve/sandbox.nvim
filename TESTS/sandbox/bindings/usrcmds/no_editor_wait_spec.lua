@@ -15,6 +15,14 @@
 -- waits fails, and it never exits by itself -- the test calls the exit callback by hand, which is the moment the
 -- command's answer may appear and not one tick before. Nothing real is started.
 ---@diagnostic disable: need-check-nil, duplicate-set-field
+-- argv as the plugin names it, not the full path it starts: that is planted_program_spec.lua's business
+package.loaded["sandbox.util.start_argv"] = nil
+package.preload["sandbox.util.start_argv"] = function()
+  return function(argv)
+    return argv
+  end
+end
+
 local ui_reset = require("TESTS.sandbox.helpers.ui_reset")
 
 ---@class NoWait.Spawn

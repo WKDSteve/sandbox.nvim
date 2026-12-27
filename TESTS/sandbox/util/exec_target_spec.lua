@@ -3,6 +3,14 @@
 -- terminal.nvim is not on this suite's runtimepath (a soft dependency), so a fake `terminal`
 -- module is injected where it is wanted.
 
+-- argv as the plugin names it, not the full path it starts: that is planted_program_spec.lua's business
+package.loaded["sandbox.util.start_argv"] = nil
+package.preload["sandbox.util.start_argv"] = function()
+  return function(argv)
+    return argv
+  end
+end
+
 describe("sandbox.util.exec_target", function()
   local exec_target = require("sandbox.util.exec_target")
   local config = require("sandbox.config")

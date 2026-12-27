@@ -3,6 +3,14 @@
 -- real is started.
 ---@diagnostic disable: need-check-nil, duplicate-set-field
 
+-- argv as the plugin names it, not the full path it starts: that is planted_program_spec.lua's business
+package.loaded["sandbox.util.start_argv"] = nil
+package.preload["sandbox.util.start_argv"] = function()
+  return function(argv)
+    return argv
+  end
+end
+
 local HALF_AN_HOUR = 30 * 60 * 1000
 
 describe("util.run_argv: time limits", function()

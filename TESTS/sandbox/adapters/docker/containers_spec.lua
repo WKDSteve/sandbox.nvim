@@ -2,6 +2,14 @@
 -- a fixture read, a uv handle -- this file must crash and name it. The nil
 -- guards LuaLS asks for below would hide the very failure it exists to report.
 ---@diagnostic disable: need-check-nil
+-- argv as the plugin names it, not the full path it starts: that is planted_program_spec.lua's business
+package.loaded["sandbox.util.start_argv"] = nil
+package.preload["sandbox.util.start_argv"] = function()
+  return function(argv)
+    return argv
+  end
+end
+
 local fake_run_argv = require("TESTS.sandbox.helpers.fake_run_argv")
 
 describe("adapters.docker.containers", function()

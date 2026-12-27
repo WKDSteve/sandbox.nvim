@@ -46,7 +46,7 @@ function M.run_blocking_captured(cmd, input, timeout_ms)
       spawn_opts = spawn_env.apply(spawn_opts)
     end
     local sok, obj = pcall(function()
-      return vim.system(cmd, spawn_opts):wait(limit)
+      return vim.system(require("sandbox.util.start_argv")(cmd), spawn_opts):wait(limit)
     end)
     if not sok then
       return false, tostring(obj)
@@ -223,7 +223,7 @@ function M.run_async_captured(cmd, on_done, opts)
   if ok_env then
     spawn_opts = spawn_env.apply(spawn_opts)
   end
-  local spawn_ok, job = pcall(vim.system, cmd, spawn_opts, function(obj)
+  local spawn_ok, job = pcall(vim.system, require("sandbox.util.start_argv")(cmd), spawn_opts, function(obj)
     local code = exit_code(obj)
     vim.schedule(function()
       -- A cancelled job also exits non-zero, but `request_cancel` already

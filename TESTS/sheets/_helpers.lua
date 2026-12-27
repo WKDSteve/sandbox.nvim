@@ -9,6 +9,14 @@
 -- refuse nothing else, so `_G.other_spawns` records what went past them and the sheets assert it stays empty.
 -- Which engines count as installed is `_G.installed`, not the PATH of the machine.
 
+-- argv as the plugin names it, not the full path it starts: that is planted_program_spec.lua's business
+package.loaded["sandbox.util.start_argv"] = nil
+package.preload["sandbox.util.start_argv"] = function()
+  return function(argv)
+    return argv
+  end
+end
+
 vim.opt.shortmess:append("I")
 vim.o.swapfile = false
 vim.o.hidden = true

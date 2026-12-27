@@ -26,6 +26,14 @@
 
 --- @param opts { results?: table<string, any[]>, no_engine?: boolean, answer?: boolean|nil, skip_confirm?: boolean }
 --- @return CommandsHarness
+-- argv as the plugin names it, not the full path it starts: that is planted_program_spec.lua's business
+package.loaded["sandbox.util.start_argv"] = nil
+package.preload["sandbox.util.start_argv"] = function()
+  return function(argv)
+    return argv
+  end
+end
+
 local function harness(opts)
   opts = opts or {}
   local H = { notices = {}, calls = {}, views = {}, confirms = {} }

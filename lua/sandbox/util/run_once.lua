@@ -14,7 +14,9 @@ local M = {}
 
 --- The process spawner (`vim.system`). A field so specs can replace it.
 ---@type fun(cmd: string[], opts: table, on_exit?: fun(res: table)): table
-M.system = vim.system
+M.system = function(argv, opts, on_exit)
+  return vim.system(require("sandbox.util.start_argv")(argv), opts, on_exit)
+end
 
 --- A name no running container has: one per call.
 local seq = 0

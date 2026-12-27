@@ -107,7 +107,7 @@ function M.responds(name)
   end
 
   local ok, result = pcall(function()
-    return vim.system({ name, "version" }, { text = true }):wait(PROBE_TIMEOUT_MS)
+    return vim.system(require("sandbox.util.start_argv")({ name, "version" }), { text = true }):wait(PROBE_TIMEOUT_MS)
   end)
   local answer = ok and type(result) == "table" and exit_code(result) == 0
   if p then
@@ -154,7 +154,7 @@ function M.probe(name, on_done)
   pending[name] = p
   local spawn_ok, job = pcall(
     vim.system,
-    { name, "version" },
+    require("sandbox.util.start_argv")({ name, "version" }),
     { text = true, timeout = PROBE_TIMEOUT_MS },
     function(obj)
       vim.schedule(function()

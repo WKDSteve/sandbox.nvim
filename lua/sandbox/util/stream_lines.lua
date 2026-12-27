@@ -50,7 +50,7 @@ return function(argv, on_lines, on_exit)
   end
 
   local over = false -- exited, or told to
-  local spawn_ok, job = pcall(vim.system, argv, spawn_opts, function(obj)
+  local spawn_ok, job = pcall(vim.system, require("sandbox.util.start_argv")(argv), spawn_opts, function(obj)
     over = true
     local rest = { stdout = collectors.stdout.flush(), stderr = collectors.stderr.flush() }
     vim.schedule(function()

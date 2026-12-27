@@ -73,7 +73,7 @@ function M.open(args, container_id)
     end
     return false
   end
-  local started, err = terminal.run(args, {
+  local started, err = terminal.run(require("sandbox.util.start_argv")(args), {
     direct = true,
     name = terminal_name(terminal, container_id),
     close = "never",
