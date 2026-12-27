@@ -93,7 +93,8 @@ This is the deliberate difference to keep when diffing the two files.
 
 Scoped to a `docker-compose.yml`/`compose.yml`/`podman-compose.yml`
 (each also as `.yaml`) auto-detected by walking up from the cwd, like `docker
-compose`/`podman compose` do. No id/name argument — there is exactly one
+compose`/`podman compose` do; an override file beside it
+(`compose.override.yml` and its spellings) is passed along. No id/name argument — there is exactly one
 project per detected file.
 
 | Subcommand | Args | Description |

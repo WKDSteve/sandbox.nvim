@@ -7,6 +7,8 @@ compose`/`podman compose` do. There is no id/name argument since exactly one
 project exists per detected file. With several of them in one directory the
 one `docker compose` would take wins: `compose.yaml`, `compose.yml`,
 `docker-compose.yml`, `docker-compose.yaml`, then the `podman-compose` names.
+An override file beside it (`compose.override.yml`/`.yaml`,
+`docker-compose.override.yml`/`.yaml`) is passed along as compose would load it.
 
 ## Up/down/restart/ps/logs
 

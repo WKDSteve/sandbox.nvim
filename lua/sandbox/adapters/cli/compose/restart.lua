@@ -11,14 +11,15 @@ local Shared = {}
 --- @return table the functions of this module
 function Shared.new(bin)
   local run_argv = require("sandbox.util.run_argv")
+  local compose_override = require("sandbox.util.compose_override")
 
   local M = {}
 
-  --- @param file string path to the compose file
+  --- @param file string|string[] path to the compose file, or several (merged in this order)
   --- @param on_done? fun(ok: boolean, err: string|nil)
   --- @return table handle with a `:stop()` method
   function M.restart(file, on_done)
-    return run_argv.run_async_captured({ bin, "compose", "-f", file, "restart" }, function(ok, output, code)
+    return run_argv.run_async_captured(compose_override.argv(bin, file, "restart"), function(ok, output, code)
       if not on_done then
         return
       end

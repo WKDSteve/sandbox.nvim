@@ -11,15 +11,16 @@ local Shared = {}
 --- @return table the functions of this module
 function Shared.new(bin)
   local run_argv = require("sandbox.util.run_argv")
+  local compose_override = require("sandbox.util.compose_override")
 
   local M = {}
 
-  --- @param file string path to the compose file
+  --- @param file string|string[] path to the compose file, or several (merged in this order)
   --- @param on_done? fun(lines: string[]|nil, err: string|nil) Optional: when given, runs asynchronously (with
   ---        a progress indicator) and delivers exactly the values the synchronous form returns.
   --- @return string[]|nil lines, string|nil err
   function M.ps(file, on_done)
-    return run_argv.captured({ bin, "compose", "-f", file, "ps" }, function(ok, output)
+    return run_argv.captured(compose_override.argv(bin, file, "ps"), function(ok, output)
       if not ok then
         return nil, output
       end

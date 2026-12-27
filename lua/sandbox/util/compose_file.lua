@@ -64,12 +64,15 @@ end
 --- then the `.env` beside the file), the file's top-level `name:`, the name of its directory in lower case without
 --- the characters a project name cannot have. A static read, for showing it to the user.
 ---@param path string
+---@param override? string  its override file, whose `name:` wins
 ---@return string|nil name nil when it cannot be told, e.g. a name made of variables
-function M.project_name(path)
+function M.project_name(path, override)
   local dir = vim.fs.dirname(vim.fs.normalize(vim.fn.fnamemodify(path, ":p"), { expand_env = false }))
   local name = vim.env.COMPOSE_PROJECT_NAME
   if not name or name == "" then
-    name = first_value(dir .. "/.env", "^%s*COMPOSE_PROJECT_NAME%s*=(.*)$") or first_value(path, "^name%s*:%s(.*)$")
+    name = first_value(dir .. "/.env", "^%s*COMPOSE_PROJECT_NAME%s*=(.*)$")
+      or (override and first_value(override, "^name%s*:%s(.*)$"))
+      or first_value(path, "^name%s*:%s(.*)$")
   end
   if not name then
     name = vim.fs.basename(dir):lower():gsub("[^%w_-]", ""):gsub("^[_-]+", "")

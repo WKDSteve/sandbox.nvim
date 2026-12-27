@@ -364,7 +364,8 @@ registered.
 
 Scoped to a `docker-compose.yml`/`compose.yml`/`podman-compose.yml` (each
 also as `.yaml`) auto-detected by walking up from the cwd, like `docker
-compose`/`podman compose` do. No id/name
+compose`/`podman compose` do; an override file
+beside it is passed along. No id/name
 argument on any subcommand — there is exactly one project per detected
 file, re-resolved on every call.
 

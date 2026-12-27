@@ -11,15 +11,16 @@ local Shared = {}
 --- @return table the functions of this module
 function Shared.new(bin)
   local run_argv = require("sandbox.util.run_argv")
+  local compose_override = require("sandbox.util.compose_override")
 
   local M = {}
 
-  --- @param file string path to the compose file
+  --- @param file string|string[] path to the compose file, or several (merged in this order)
   --- @param on_done? fun(lines: string[]|nil, err: string|nil) Optional: when given, runs asynchronously (with
   ---        a progress indicator) and delivers exactly the values the synchronous form returns.
   --- @return string[]|nil lines, string|nil err
   function M.logs(file, on_done)
-    return run_argv.captured({ bin, "compose", "-f", file, "logs" }, function(ok, output)
+    return run_argv.captured(compose_override.argv(bin, file, "logs"), function(ok, output)
       if not ok then
         return nil, output
       end
@@ -28,14 +29,14 @@ function Shared.new(bin)
   end
 
   --- Hand the logs over while the command runs, instead of all at once at its end.
-  --- @param file string path to the compose file
+  --- @param file string|string[] path to the compose file, or several (merged in this order)
   --- @param opts { follow?: boolean } `follow`: keep running and wait for new lines (`logs -f`)
   --- @param on_lines fun(lines: string[]) what the command wrote to stdout, as it comes
   --- @param on_exit fun(code: integer|nil, err: string|nil) `err` is what it wrote to stderr (a daemon
   ---        warning is there on success too), or why it did not start (`code` is nil then)
   --- @return Sandbox.StreamHandle
   function M.logs_stream(file, opts, on_lines, on_exit)
-    local argv = { bin, "compose", "-f", file, "logs" }
+    local argv = compose_override.argv(bin, file, "logs")
     if opts.follow then
       argv[#argv + 1] = "-f"
     end

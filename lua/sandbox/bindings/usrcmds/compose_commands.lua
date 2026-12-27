@@ -11,6 +11,7 @@
 local notify = require("sandbox.notify")
 local friendly_error = require("sandbox.util.friendly_error")
 local compose_file = require("sandbox.util.compose_file")
+local compose_override = require("sandbox.util.compose_override")
 local confirm = require("sandbox.util.confirm")
 local M = {}
 
@@ -37,7 +38,7 @@ function M.up()
   end
 
   local usecase = require("sandbox.core.usecases.compose.up")
-  usecase(engine, file, function(ok, err)
+  usecase(engine, compose_override.with(file), function(ok, err)
     if ok then
       notify.info("Compose project started: " .. file)
     else
@@ -50,14 +51,39 @@ end
 local MAX_SERVICES = 10
 
 ---@internal
+--- The project name and the services of `file` together with its override, which wins.
+---@param file string
+---@return string|nil name
+---@return string[]|nil services
+---@return string|nil err
+local function declared(file)
+  local files = compose_override.with(file)
+  if type(files) ~= "table" then
+    local services, err = compose_file.services(file)
+    return compose_file.project_name(file), services, err
+  end
+  local base, err = compose_file.services(files[1])
+  local extra = compose_file.services(files[2])
+  local services = base or extra
+  if base and extra then
+    for _, name in ipairs(extra) do
+      if not vim.tbl_contains(base, name) then
+        base[#base + 1] = name
+      end
+    end
+    table.sort(base)
+  end
+  return compose_file.project_name(file, files[2]), services, err
+end
+
+---@internal
 --- What `down` is about to do to the project of `file`.
 ---@param file string
 ---@return string
 local function down_question(file)
-  local name = compose_file.project_name(file)
+  local name, services = declared(file)
   local lines = { name and ("Take down compose project '%s'?"):format(name) or "Take down this compose project?", file }
 
-  local services = compose_file.services(file)
   local containers = "its containers"
   if services and #services > 0 then
     local shown = table.concat(services, ", ", 1, math.min(#services, MAX_SERVICES))
@@ -84,7 +110,7 @@ function M.down(opts)
 
   confirm.destructive(down_question(file), function()
     local usecase = require("sandbox.core.usecases.compose.down")
-    usecase(engine, file, function(ok, err)
+    usecase(engine, compose_override.with(file), function(ok, err)
       if ok then
         notify.info("Compose project stopped: " .. file)
       else
@@ -109,7 +135,7 @@ function M.restart()
   end
 
   local usecase = require("sandbox.core.usecases.compose.restart")
-  usecase(engine, file, function(ok, err)
+  usecase(engine, compose_override.with(file), function(ok, err)
     if ok then
       notify.info("Compose project restarted: " .. file)
     else
@@ -130,7 +156,7 @@ function M.ps()
   end
 
   local usecase = require("sandbox.core.usecases.compose.ps")
-  usecase(engine, file, function(lines, err)
+  usecase(engine, compose_override.with(file), function(lines, err)
     if not lines then
       notify.error("Failed to list compose services: " .. friendly_error(err), { file = file, err = err })
       return
@@ -151,7 +177,7 @@ function M.services()
     return
   end
 
-  local names, err = compose_file.services(file)
+  local _, names, err = declared(file)
   if not names then
     notify.error("Failed to read services from compose file: " .. tostring(err), { file = file, err = err })
     return
@@ -177,7 +203,7 @@ function M.logs(follow)
     return
   end
 
-  require("sandbox.ui.compose_logs_view")(engine, file, {
+  require("sandbox.ui.compose_logs_view")(engine, compose_override.with(file), {
     follow = follow,
     on_error = function(err)
       notify.error("Failed to get compose logs: " .. friendly_error(err), { file = file, err = err })
