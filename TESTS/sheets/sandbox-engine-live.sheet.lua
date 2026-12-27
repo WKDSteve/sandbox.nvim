@@ -24,12 +24,13 @@ return {
           vim.cmd("redrawstatus")
           return _G.on_screen(part)
         end
-        ---The buffers whose name starts with `name`, sorted.
+        local buf_name = dofile(_G.root .. "/TESTS/sandbox/helpers/buf_name.lua")
+        ---The buffers whose name starts with `name`, sorted: the names as the plugin gave them.
         function _G.buffers(name)
           local out = {}
           for _, b in ipairs(vim.api.nvim_list_bufs()) do
-            local full = vim.api.nvim_buf_get_name(b)
-            if vim.startswith(full, name) then out[#out + 1] = full end
+            local given = buf_name.of(b)
+            if vim.startswith(given, name) then out[#out + 1] = given end
           end
           table.sort(out)
           return out

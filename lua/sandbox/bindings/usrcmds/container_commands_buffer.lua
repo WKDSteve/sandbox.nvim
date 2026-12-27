@@ -20,8 +20,8 @@ local M = {}
 
 ---@internal
 local function open_term_buffer(name, cmd)
-  -- Reuse an existing buffer with the same name if still valid. Neovim before 0.12 makes a path of a name like
-  -- `sandbox.nvim://x` on Windows, so a buffer counts as well when its name is that path.
+  -- Reuse an existing buffer with the same name if still valid. Neovim before 0.12 makes a path below the working
+  -- directory of a name like `sandbox.nvim://x`, so a buffer counts as well when its name is that path.
   local full = vim.fn.fnamemodify(name, ":p")
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     local existing = vim.api.nvim_buf_get_name(buf)
