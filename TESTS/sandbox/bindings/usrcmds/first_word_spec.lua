@@ -10,6 +10,7 @@ local STUBBED = {
   "sandbox.bindings.usrcmds.image_commands",
   "sandbox.bindings.usrcmds.wsl_commands",
   "sandbox.bindings.usrcmds.container_commands",
+  "sandbox.bindings.usrcmds.compose_commands",
 }
 
 describe("bindings.usrcmds: a destination with a space", function()
@@ -56,7 +57,9 @@ describe("bindings.usrcmds: a destination with a space", function()
       end,
     }
     package.loaded["sandbox.bindings.usrcmds.image_commands"] = module({ save = record("save") })
-    package.loaded["sandbox.bindings.usrcmds.container_commands"] = module({ cp = record("cp") })
+    package.loaded["sandbox.bindings.usrcmds.container_commands"] =
+      module({ cp = record("cp"), remove = record("remove"), exec_once = record("exec_once") })
+    package.loaded["sandbox.bindings.usrcmds.compose_commands"] = module({ down = record("down") })
     package.loaded["sandbox.bindings.usrcmds.wsl_commands"] = module({
       export = record("export"),
       available = function()
@@ -80,6 +83,15 @@ describe("bindings.usrcmds: a destination with a space", function()
     { label = "wsl export", cmd = "Sbx wsl export distro %s", call = "export|distro|%s" },
     { label = "container cp", cmd = "Sbx container cp box:/f %s", call = "cp|box:/f|%s" },
   }
+
+  it("surplus words are refused and nothing runs", function()
+    assert.are.equal("remove|a|nil", run("Sbx container remove a"))
+    assert.are.equal("", run("Sbx container remove a b"))
+    assert.are.equal("", run("Sbx! compose down other"))
+    assert.are.equal("", run("Sbx container cp my file box:/f"))
+    -- the words of an exec are its command, not surplus
+    assert.are.equal(1, select(2, run("Sbx container exec-once box ls -a"):gsub("exec_once", "")))
+  end)
 
   for _, route in ipairs(routes) do
     it(route.label .. ": one word, an escaped space and quotes arrive whole (control)", function()

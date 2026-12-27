@@ -578,7 +578,13 @@ local function image_routes()
       path = { "image", "build" },
       args = {
         { name = "tag", type = "STRING", desc = "Tag to give the built image (repository[:tag])" },
-        { name = "path", type = "STRING", optional = true, desc = "Build context directory (default: cwd)" },
+        {
+          name = "path",
+          type = "STRING",
+          optional = true,
+          greedy = true,
+          desc = "Build context directory (default: cwd)",
+        },
       },
       desc = "Build an image from a Dockerfile/Containerfile (streams to a terminal buffer)",
       run = function(ctx)
@@ -590,7 +596,7 @@ local function image_routes()
       path = { "image", "save" },
       args = {
         { name = "image", type = "IMAGE_ID" },
-        { name = "path", type = "STRING", desc = "Tarball file to write the image to" },
+        { name = "path", type = "STRING", greedy = true, desc = "Tarball file to write the image to" },
       },
       desc = "Save (export) an image to a tarball on disk (asks before overwriting; :Sandbox! does not)",
       bang = true,
@@ -601,7 +607,7 @@ local function image_routes()
 
     {
       path = { "image", "load" },
-      args = { { name = "path", type = "STRING", desc = "Tarball file to load the image from" } },
+      args = { { name = "path", type = "STRING", greedy = true, desc = "Tarball file to load the image from" } },
       desc = "Load (import) an image from a tarball on disk",
       run = function(ctx)
         image_cmds.load(ctx.args.path)
@@ -895,7 +901,7 @@ local function wsl_routes()
       path = { "wsl", "export" },
       args = {
         { name = "name", type = "DISTRO_NAME" },
-        { name = "path", type = "STRING", desc = "Destination .tar file to write" },
+        { name = "path", type = "STRING", greedy = true, desc = "Destination .tar file to write" },
       },
       desc = "Export a distro to a tarball on disk (asks before overwriting; :Sandbox! does not)",
       bang = true,
@@ -1061,6 +1067,9 @@ end
 ---Routes that never ask the engine: they run at once, not behind its detection.
 local NO_ENGINE = { ["compose services"] = true }
 
+---Routes whose words after the first argument are the command to run.
+local FREE_TAIL = { ["container exec-once"] = true, ["wsl exec"] = true }
+
 ---@internal
 --- Run each route of `routes` only once the engine is known.
 ---
@@ -1109,6 +1118,12 @@ function M.setup()
   -- wsl_commands.lua, moved here since that file no longer self-registers.
   if wsl_cmds.available() then
     vim.list_extend(routes, wsl_routes())
+  end
+
+  -- A word no argument takes is refused instead of dropped: `compose down x` must not take
+  -- anything down, and `cp` must not use the first word of a path with blanks.
+  for _, route in ipairs(routes) do
+    route.strict = not FREE_TAIL[table.concat(route.path, " ")]
   end
 
   local spec = {
