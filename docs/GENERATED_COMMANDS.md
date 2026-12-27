@@ -15,7 +15,7 @@ sandbox.nvim: container, image, volume, network, compose, and WSL distro operati
 | `:Sandbox compose restart` | Restart the compose project detected in cwd |
 | `:Sandbox compose services` | List services declared in the compose file (static, no engine call) |
 | `:Sandbox compose up` | Start the compose project detected in cwd (detached) |
-| `:Sandbox container cp {src} {dest}` | Copy a file/directory between the host and a container (either side may be <id>:<path>) |
+| `:Sandbox container cp {src} {dest}` | Copy a file/directory between the host and a container (either side may be <id>:<path>; ! overwrites) |
 | `:Sandbox container exec {id:CONTAINER_ID} [{shell}] [workdir=<value>]` | Open a shell session inside a running container  [workdir=<path>] |
 | `:Sandbox container exec-once {id:CONTAINER_ID} [{command}] [workdir=<value>]` | Run a one-off command inside a container (non-interactive)  [workdir=<path>] |
 | `:Sandbox container inspect {id:CONTAINER_ID}` | Inspect detailed information about a container |
@@ -89,7 +89,7 @@ sandbox.nvim: container, image, volume, network, compose, and WSL distro operati
 | `:Sbx compose restart` | Restart the compose project detected in cwd |
 | `:Sbx compose services` | List services declared in the compose file (static, no engine call) |
 | `:Sbx compose up` | Start the compose project detected in cwd (detached) |
-| `:Sbx container cp {src} {dest}` | Copy a file/directory between the host and a container (either side may be <id>:<path>) |
+| `:Sbx container cp {src} {dest}` | Copy a file/directory between the host and a container (either side may be <id>:<path>; ! overwrites) |
 | `:Sbx container exec {id:CONTAINER_ID} [{shell}] [workdir=<value>]` | Open a shell session inside a running container  [workdir=<path>] |
 | `:Sbx container exec-once {id:CONTAINER_ID} [{command}] [workdir=<value>]` | Run a one-off command inside a container (non-interactive)  [workdir=<path>] |
 | `:Sbx container inspect {id:CONTAINER_ID}` | Inspect detailed information about a container |

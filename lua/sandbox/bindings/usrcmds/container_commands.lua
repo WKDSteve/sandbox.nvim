@@ -373,10 +373,48 @@ function M.top(id)
   end)
 end
 
---- Copy a file or directory between the host and a container
+--- Whether `docker cp` reads `path` as one on this machine: absolute, starting with a dot, or without a `:`
+--- (which would end the name of a container). `-` is a tar stream.
+---@param path string
+---@return boolean
+local function on_host(path)
+  if path == "-" then
+    return false
+  end
+  return path:find(":", 1, true) == nil or path:match("^%a:[/\\]") ~= nil or path:match("^[./\\]") ~= nil
+end
+
+--- What a copy out of a container would write over, or nil. A directory as `dest` takes the file under the name
+--- it has in the container; `<name>:<dir>/.` pours the content into `dest` itself.
+---@param src string
+---@param dest string
+---@return string|nil
+local function replaced_by_cp(src, dest)
+  if on_host(src) or not on_host(dest) then
+    return nil
+  end
+  local stat = vim.uv.fs_stat(dest)
+  if not stat then
+    return nil
+  end
+  if stat.type ~= "directory" then
+    return dest
+  end
+  local name = src:gsub("^[^:]*:", ""):gsub("[/\\]+$", ""):match("[^/\\]*$")
+  if name == "" or name == "." then
+    local handle = vim.uv.fs_scandir(dest)
+    return (handle and vim.uv.fs_scandir_next(handle)) and dest or nil
+  end
+  local inside = (dest:gsub("[/\\]+$", "")) .. "/" .. name
+  return vim.uv.fs_stat(inside) and inside or nil
+end
+
+--- Copy a file or directory between the host and a container. `docker cp` writes over files on this machine
+--- without a word, so that is asked first.
 ---@param src string either a host path or "<container-id>:<path>"
 ---@param dest string either a host path or "<container-id>:<path>"
-function M.cp(src, dest)
+---@param opts? { force?: boolean } `force`: overwrite without asking
+function M.cp(src, dest, opts)
   local engine = require("sandbox").get_engine()
   if not engine then
     return
@@ -389,18 +427,29 @@ function M.cp(src, dest)
 
   src, dest = host_path(src), host_path(dest)
   local usecase = require("sandbox.core.usecases.containers.cp_container")
-  -- Asynchronous: a copy lasts as long as the tree is large.
-  usecase(engine, src, dest, function(ok, err)
-    if not ok then
-      notify.error(
-        "Failed to copy " .. src .. " -> " .. dest .. ": " .. friendly_error(err),
-        { src = src, dest = dest, err = err }
-      )
-      return
-    end
+  local function copy()
+    -- Asynchronous: a copy lasts as long as the tree is large.
+    usecase(engine, src, dest, function(ok, err)
+      if not ok then
+        notify.error(
+          "Failed to copy " .. src .. " -> " .. dest .. ": " .. friendly_error(err),
+          { src = src, dest = dest, err = err }
+        )
+        return
+      end
 
-    notify.info("Copied: " .. src .. " -> " .. dest)
-  end)
+      notify.info("Copied: " .. src .. " -> " .. dest)
+    end)
+  end
+
+  local replaced = replaced_by_cp(src, dest)
+  if not replaced then
+    copy()
+    return
+  end
+  -- Absolute before asking: the answer comes later, maybe after a `:cd`.
+  dest = vim.fn.fnamemodify(dest, ":p")
+  require("sandbox.util.confirm").overwrite(vim.fn.fnamemodify(replaced, ":p"), copy, opts)
 end
 
 --- Interactively create and start a new container: prompts for image, name,

@@ -481,9 +481,14 @@ local function container_routes()
           desc = "Destination: host path, or <container>:<path> to copy into one",
         },
       },
-      desc = "Copy a file/directory between the host and a container (either side may be <id>:<path>)",
+      desc = "Copy a file/directory between the host and a container (either side may be <id>:<path>; ! overwrites)",
+      bang = true,
       run = function(ctx)
-        container_cmds.cp(ctx.args.src, ctx.args.dest)
+        if ctx.bang then
+          container_cmds.cp(ctx.args.src, ctx.args.dest, { force = true })
+        else
+          container_cmds.cp(ctx.args.src, ctx.args.dest)
+        end
       end,
     },
 

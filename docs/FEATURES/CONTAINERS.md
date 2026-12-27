@@ -179,6 +179,8 @@ the processes running inside the container.
 
 Copies a file or directory between the host and a container in either
 direction — either side of the `{src} {dest}` pair may be `<id>:<path>`.
+A copy out of a container asks before it writes over a file on this machine
+(`:Sandbox! container cp` does not). Files inside a container are not checked.
 - **Module:** `sandbox/core/usecases/containers/cp_container.lua`
 - **Usercmds:** `:Sandbox container cp {src} {dest}`
 
