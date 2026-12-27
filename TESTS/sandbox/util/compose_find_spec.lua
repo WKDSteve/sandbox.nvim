@@ -67,6 +67,21 @@ describe("compose_file.find", function()
     end)
   end
 
+  -- compose-go's DefaultFileNames: `down` on another file than `docker compose` takes down another project.
+  local ORDER = { "compose.yaml", "compose.yml", "docker-compose.yml", "docker-compose.yaml" }
+  for i = 1, #ORDER - 1 do
+    it("takes " .. ORDER[i] .. " before " .. ORDER[i + 1] .. ", as docker compose does", function()
+      in_tmpdir(function(dir)
+        touch(dir .. "/" .. ORDER[i + 1])
+        touch(dir .. "/" .. ORDER[i])
+
+        local found = compose_file.find() or ""
+
+        assert.are.equal(ORDER[i], vim.fs.basename(found))
+      end)
+    end)
+  end
+
   it("searches upward, so a subdirectory finds the project's file", function()
     in_tmpdir(function(dir)
       touch(dir .. "/compose.yml")

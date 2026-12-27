@@ -4,11 +4,12 @@
 --- look for themselves. Also a static peek at what it declares
 --- (`M.services`), entirely separate from asking an engine.
 
+-- In `docker compose`'s own order: with two of them in one directory the command must act on the file compose would.
 local CANDIDATES = {
+  "compose.yaml",
+  "compose.yml",
   "docker-compose.yml",
   "docker-compose.yaml",
-  "compose.yml",
-  "compose.yaml",
   "podman-compose.yml",
   "podman-compose.yaml",
 }

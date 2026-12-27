@@ -4,7 +4,9 @@
 `docker-compose.yml`/`compose.yml`/`podman-compose.yml` auto-detected in
 (each also as `.yaml`) auto-detected by walking up from the cwd, like `docker
 compose`/`podman compose` do. There is no id/name argument since exactly one
-project exists per detected file.
+project exists per detected file. With several of them in one directory the
+one `docker compose` would take wins: `compose.yaml`, `compose.yml`,
+`docker-compose.yml`, `docker-compose.yaml`, then the `podman-compose` names.
 
 ## Up/down/restart/ps/logs
 
