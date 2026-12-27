@@ -59,16 +59,25 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
   end
 
   if config.dockerComposeFile then
-    local file = config.dockerComposeFile
-    if type(file) == "table" then
-      file = file[1]
+    local listed = config.dockerComposeFile
+    if type(listed) ~= "table" then
+      listed = { listed }
     end
-    file = text_of(file)
-    if not file then
+    -- Every file of a list: the later ones override the first.
+    local files = {}
+    for _, entry in ipairs(listed) do
+      local file = text_of(entry)
+      if not file then
+        files = {}
+        break
+      end
+      files[#files + 1] = resolve(config_dir, file)
+    end
+    if #files == 0 then
       on_done(false, "devcontainer.json: dockerComposeFile must be a string (or array of strings)")
       return
     end
-    compose_engine.up(resolve(config_dir, file), on_done)
+    compose_engine.up(#files == 1 and files[1] or files, on_done)
     return
   end
 

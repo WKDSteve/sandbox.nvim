@@ -83,7 +83,7 @@ describe("core.usecases.devcontainer.build", function()
       assert.is_nil(engine_log.pulled)
     end)
 
-    it("takes the first file when the key is a list", function()
+    it("passes every file of a list, in its order", function()
       local build = load_usecase()
       local engine = fake_engine()
       local compose, compose_log = fake_compose()
@@ -98,7 +98,11 @@ describe("core.usecases.devcontainer.build", function()
         function() end
       )
 
-      assert.are.equal(WORKSPACE .. "/.devcontainer/base.yml", compose_log.up_file)
+      -- the later files override the first: without them the services run with the wrong settings
+      assert.are.same(
+        { WORKSPACE .. "/.devcontainer/base.yml", WORKSPACE .. "/.devcontainer/override.yml" },
+        compose_log.up_file
+      )
     end)
 
     it("hands the caller's callback straight to compose up", function()

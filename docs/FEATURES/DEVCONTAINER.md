@@ -19,8 +19,8 @@ Code's own devcontainer files commonly contain.
 `build` resolves the image one of two ways:
 - a plain `image` field is pulled directly, or `build.dockerfile` is built
   locally;
-- for a `dockerComposeFile` project it runs `compose up` on that file (the
-  first one, if it is a list) and the compose file decides the rest.
+- for a `dockerComposeFile` project it runs `compose up` on that file (on all
+  of them, in their order, if it is a list) and the compose files decide the rest.
 
 Otherwise the resulting container is started with the workspace bind-mounted at
 `workspaceFolder`, `forwardPorts` (plain port numbers) mapped, `containerEnv` passed through, and
