@@ -5,7 +5,7 @@
 ---   * every file of `docker/` has a shared module of the same name under `cli/`, and every engine has the same
 ---     set of files (the old spelling `inspect_containers` of podman is gone);
 ---   * an engine file delegates (`require("sandbox.adapters.cli.…").new("<engine>")`) unless it is listed here
----     as an override, and an override is a real difference (podman's flag, its JSON, its terminal);
+---     as an override, and an override is a real difference (podman's JSON, its terminal);
 ---   * the shared module builds for the binary it is given (`new("x")` puts `x` in the argv, not `docker`).
 
 local fake_run_argv = require("TESTS.sandbox.helpers.fake_run_argv")
@@ -15,7 +15,6 @@ local ENGINES = { "docker", "podman", "nerdctl" }
 -- Where an engine's CLI is not the docker CLI. Anything not listed delegates.
 local OVERRIDES = {
   podman = {
-    ["containers.stop_container"] = true, -- `--timeout 1`, not `--time=1`
     ["containers.list_containers"] = true, -- one JSON array, not a line per container
     ["images.list_images"] = true, -- the same for images
     ["containers.exec_in_container"] = true, -- the terminal is set up in a different order

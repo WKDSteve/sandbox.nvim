@@ -12,11 +12,12 @@ local Shared = {}
 function Shared.new(bin)
   local M = {}
 
-  --- Stop a specific container
+  --- Stop a specific container. No `--time`/`--timeout`: the container's own grace period applies (`--stop-timeout`,
+  --- else 10 s), after which the engine kills the process -- after one second a database was still writing.
   --- @param container_id string: ID or name of the container to stop
   --- @param on_done? fun(ok: boolean, err: string|nil)
   function M.stop_container(container_id, on_done)
-    require("sandbox.util.job_action")({ bin, "stop", "--time=1", container_id }, on_done)
+    require("sandbox.util.job_action")({ bin, "stop", container_id }, on_done)
   end
 
   return M

@@ -88,7 +88,7 @@ function M.stop(id)
     notify.warn("Usage: :Sandbox container stop <container-id> --buffer")
     return
   end
-  open_term_buffer("sandbox.nvim://term/stop/" .. id, { engine_name, "stop", "--time=1", id })
+  open_term_buffer("sandbox.nvim://term/stop/" .. id, { engine_name, "stop", id })
 end
 
 --- Kill a container, streaming output into a terminal buffer

@@ -33,7 +33,7 @@ return {
     { wait = [[_G.called("docker start " .. _G.id("sbx-db")) == 1]] },
     { lua = [[_G.row("sbx-web")]] },
     { keys = "x" },
-    { wait = [[_G.called("docker stop --time=1 " .. _G.id("sbx-web")) == 1]] },
+    { wait = [[_G.called("docker stop " .. _G.id("sbx-web")) == 1]] },
     { keys = "R", note = "refresh: the states changed behind the list" },
     { wait = [[_G.text():find("[running] sbx-db", 1, true) and _G.text():find("[exited] sbx-web", 1, true)]] },
     { lua = [[_G.row("sbx-db")]] },

@@ -709,7 +709,7 @@ describe("usrcmds container_commands_buffer", function()
     {
       fn = "stop",
       args = { "abc123" },
-      argv = { "docker", "stop", "--time=1", "abc123" },
+      argv = { "docker", "stop", "abc123" },
       buf = "term/stop/abc123",
     },
     { fn = "kill", args = { "abc123" }, argv = { "docker", "kill", "abc123" }, buf = "term/kill/abc123" },

@@ -32,7 +32,7 @@ describe("adapters.docker.containers", function()
     assert.are.equal("no such container", err)
   end)
 
-  it("stop_container builds `docker stop --time=1 <id>` via jobstart and calls on_done", function()
+  it("stop_container builds `docker stop <id>` via jobstart and calls on_done", function()
     fake_run_argv.reload({ "sandbox.adapters.docker.containers.stop_container" })
     local M = require("sandbox.adapters.docker.containers.stop_container")
 
@@ -52,7 +52,7 @@ describe("adapters.docker.containers", function()
     vim.wait(50)
 
     vim.fn.jobstart = orig_jobstart
-    assert.are.same({ "docker", "stop", "--time=1", "abc123" }, captured_cmd)
+    assert.are.same({ "docker", "stop", "abc123" }, captured_cmd)
     assert.is_true(done_ok)
     assert.is_nil(done_err)
   end)

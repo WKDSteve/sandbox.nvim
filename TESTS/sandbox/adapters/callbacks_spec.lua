@@ -10,8 +10,8 @@
 -- families differ only in argv (which `argv_matrix_spec` checks per engine);
 -- their callback bodies are byte-identical, so running the same eight
 -- callback cases three times would buy nothing but runtime. The two places
--- where podman really does differ -- `stop`'s flag spelling and the `ps`/
--- `images` output format -- are covered where they live, in
+-- where podman really does differ -- the `ps`/`images` output format -- are
+-- covered where they live, in
 -- `argv_matrix_spec` and `parsing_spec`.
 ---@diagnostic disable: need-check-nil
 local fake_run_argv = require("TESTS.sandbox.helpers.fake_run_argv")

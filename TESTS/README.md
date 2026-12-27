@@ -92,7 +92,7 @@ and environment, so a sheet can check on the screen what a command changed. `san
 every engine aggregator (docker, podman, nerdctl) plus the WSL engine and
 asserts the exact argv, including paths with spaces, a registry host with a
 port, and a stdin-only password. This is where the places podman is *not* a
-rename of docker are pinned: `stop --timeout 1` vs `--time=1`, and
+rename of docker are pinned:
 `ps`/`images --format json` vs the Go template. `adapters/callbacks_spec.lua`
 covers what comes back afterwards (exit 0 / exit N / stderr / no stderr / no
 callback at all), and `adapters/parsing_spec.lua` covers every list and inspect

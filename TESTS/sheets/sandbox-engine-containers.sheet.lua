@@ -35,7 +35,7 @@ local steps = {
   { wait = [[_G.on_screen("[running] db (")]] },
   { hl = { text = "[running]", group = "DiagnosticOk" }, note = "the color moved with the state" },
   {
-    expect = [[_G.did({ { "docker", "stop", "--time=1", _G.id("web") }, { "docker", "start", _G.id("db") } })]],
+    expect = [[_G.did({ { "docker", "stop", _G.id("web") }, { "docker", "start", _G.id("db") } })]],
     note = "exactly these two calls",
   },
 

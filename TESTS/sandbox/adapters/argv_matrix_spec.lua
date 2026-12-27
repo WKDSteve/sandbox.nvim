@@ -5,9 +5,8 @@
 -- proves docker/podman/nerdctl expose the same method *names*, and
 -- `long_running_spec` proves one member of each family reaches `run_argv` --
 -- neither looks at what the other two engines put in the argv. Podman is not
--- a rename of docker: `podman stop` takes `--timeout 1` where docker takes
--- `--time=1`, and `podman ps`/`podman images` want `--format json` where
--- docker wants a Go template. Exactly those four are the cases a
+-- a rename of docker: `podman ps`/`podman images` want `--format json` where
+-- docker wants a Go template. Exactly those are the cases a
 -- name-level parity check cannot see, and each of them fails at runtime
 -- against the real CLI, on the user's machine, not here.
 --
@@ -208,12 +207,9 @@ local CASES = {
       api.engine.stop_container("abc123")
     end,
     argv = function(e)
-      -- podman's `stop` has no `--time=`; it spells the same thing
-      -- `--timeout <n>` as two argv elements.
-      if e == "podman" then
-        return { e, "stop", "--timeout", "1", "abc123" }
-      end
-      return { e, "stop", "--time=1", "abc123" }
+      -- No time limit of our own: the container has one (`--stop-timeout`, else 10 s), and after it the engine
+      -- kills the process, mid-write for a database.
+      return { e, "stop", "abc123" }
     end,
   },
   {
