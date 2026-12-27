@@ -61,6 +61,7 @@ describe("bindings.usrcmds: a destination with a space", function()
       module({ cp = record("cp"), remove = record("remove"), exec_once = record("exec_once") })
     package.loaded["sandbox.bindings.usrcmds.compose_commands"] = module({ down = record("down") })
     package.loaded["sandbox.bindings.usrcmds.wsl_commands"] = module({
+      import = record("import"),
       export = record("export"),
       available = function()
         return true
@@ -91,6 +92,30 @@ describe("bindings.usrcmds: a destination with a space", function()
     assert.are.equal("", run("Sbx container cp my file box:/f"))
     -- the words of an exec are its command, not surplus
     assert.are.equal(1, select(2, run("Sbx container exec-once box ls -a"):gsub("exec_once", "")))
+  end)
+
+  -- The wording is lib.nvim's (a newer one shows the whole call), so only the advice to quote is asked for.
+  it("a refusal says how to write a path with blanks", function()
+    local notes = {}
+    local notify = vim.notify
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.notify = function(msg)
+      notes[#notes + 1] = tostring(msg)
+    end
+    local ok, err = pcall(function()
+      for _, cmd in ipairs({ "Sbx container cp my file box:/f", "Sbx wsl import deb C:/my dir x.tar" }) do
+        notes = {}
+        assert.are.equal("", run(cmd))
+        vim.wait(20)
+        local text = table.concat(notes, "\n")
+        assert(
+          text:lower():find("quote", 1, true) or text:find('"', 1, true),
+          ("%s: no advice in %q"):format(cmd, text)
+        )
+      end
+    end)
+    vim.notify = notify
+    assert(ok, err)
   end)
 
   for _, route in ipairs(routes) do
