@@ -18,7 +18,7 @@ return function(cmd, on_done)
   end
 
   local stderr_lines = {}
-  local started, job_id = pcall(vim.fn.jobstart, cmd, {
+  local started, job_id = pcall(vim.fn.jobstart, require("sandbox.util.start_argv")(cmd), {
     stderr_buffered = true,
     on_stderr = function(_, data)
       vim.list_extend(stderr_lines, data or {})

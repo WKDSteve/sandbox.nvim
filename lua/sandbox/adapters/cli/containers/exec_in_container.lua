@@ -45,10 +45,10 @@ function Shared.new(bin)
     -- `jobstart({ term = true })` replaces the deprecated `termopen`, but only
     -- exists from 0.11; older supported versions fall back to the old call.
     if vim.fn.has("nvim-0.11") == 1 then
-      vim.fn.jobstart(args, { term = true })
+      vim.fn.jobstart(require("sandbox.util.start_argv")(args), { term = true })
     else
       ---@diagnostic disable-next-line: deprecated
-      vim.fn.termopen(args)
+      vim.fn.termopen(require("sandbox.util.start_argv")(args))
     end
     vim.api.nvim_buf_set_name(buf, require("sandbox.util.exec_target").buffer_name(container_id))
     vim.bo[buf].bufhidden = "wipe"

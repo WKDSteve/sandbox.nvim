@@ -36,10 +36,10 @@ local function open_term_buffer(name, cmd)
   -- `jobstart({ term = true })` replaces the deprecated `termopen`, but only
   -- exists from 0.11; older supported versions fall back to the old call.
   if vim.fn.has("nvim-0.11") == 1 then
-    vim.fn.jobstart(cmd, { term = true })
+    vim.fn.jobstart(require("sandbox.util.start_argv")(cmd), { term = true })
   else
     ---@diagnostic disable-next-line: deprecated
-    vim.fn.termopen(cmd)
+    vim.fn.termopen(require("sandbox.util.start_argv")(cmd))
   end
   -- After the start: a terminal job names its buffer term://..., a name set before it is lost.
   vim.api.nvim_buf_set_name(buf, name)

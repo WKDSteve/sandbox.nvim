@@ -37,7 +37,7 @@ function Shared.new(bin)
     local stdout_lines = {}
     local stderr_lines = {}
 
-    local job_id = vim.fn.jobstart(cmd, {
+    local job_id = vim.fn.jobstart(require("sandbox.util.start_argv")(cmd), {
       stdout_buffered = true,
       stderr_buffered = true,
       on_stdout = function(_, data)

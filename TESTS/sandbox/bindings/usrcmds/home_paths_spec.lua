@@ -4,6 +4,14 @@
 -- Nothing is spawned: the engines and use cases are recorders.
 ---@diagnostic disable: need-check-nil
 
+-- argv as the plugin names it, not the full path it starts: that is planted_program_spec.lua's business
+package.loaded["sandbox.util.start_argv"] = nil
+package.preload["sandbox.util.start_argv"] = function()
+  return function(argv)
+    return argv
+  end
+end
+
 describe("host paths that start with ~", function()
   local calls, saved
 

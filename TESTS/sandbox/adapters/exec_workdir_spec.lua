@@ -11,6 +11,14 @@
 -- inside the container instead of to the engine, which fails in a way that
 -- looks like the command's own error rather than ours.
 
+-- argv as the plugin names it, not the full path it starts: that is planted_program_spec.lua's business
+package.loaded["sandbox.util.start_argv"] = nil
+package.preload["sandbox.util.start_argv"] = function()
+  return function(argv)
+    return argv
+  end
+end
+
 describe("adapters.*.containers.exec_in_container workdir", function()
   local real_termopen, real_jobstart, real_cmd, real_feedkeys
   local captured
