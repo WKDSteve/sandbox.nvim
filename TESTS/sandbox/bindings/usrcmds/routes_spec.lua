@@ -656,7 +656,7 @@ describe("bindings.usrcmds dispatch through the real composer", function()
   it("keeps a path with a space intact when it is the last argument", function()
     vim.cmd("Sandbox image save nginx:latest /tmp/my\\ image.tar")
 
-    assert.are.same({ "nginx:latest", "/tmp/my image.tar" }, last("save").args)
+    assert.are.same({ "nginx:latest", "/tmp/my image.tar", { force = false } }, last("save").args)
   end)
 
   it("passes the ! of compose down on, and only then", function()
@@ -675,7 +675,7 @@ describe("bindings.usrcmds dispatch through the real composer", function()
     assert.are.same({ "web", { "sh", "-c", "echo 'a  b'; ls $HOME" } }, last("exec_once").args)
 
     vim.cmd([[Sandbox image save nginx:latest "/tmp/my image.tar"]])
-    assert.are.same({ "nginx:latest", "/tmp/my image.tar" }, last("save").args)
+    assert.are.same({ "nginx:latest", "/tmp/my image.tar", { force = false } }, last("save").args)
 
     vim.cmd([[Sandbox container cp web:/a C:\Users\x\new]])
     assert.are.same({ "web:/a", [[C:\Users\x\new]] }, last("cp").args)

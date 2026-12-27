@@ -43,6 +43,10 @@ local function harness(opts)
   }
 
   package.loaded["sandbox.util.confirm"] = {
+    -- what is at the paths of these specs is nobody's: overwrite_spec has the question
+    overwrite = function(_, write)
+      write()
+    end,
     destructive = function(prompt, on_confirm)
       H.confirms[#H.confirms + 1] = prompt
       if opts.skip_confirm or opts.answer ~= false then
