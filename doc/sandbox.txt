@@ -120,6 +120,12 @@ default_shell ~
     Shell used by `:Sandbox container exec` when no shell is given
     explicitly.
 
+                                                *sandbox-config-exec_target*
+exec_target ~
+    Type: `"split"|"terminal"`  Default: `"split"`
+    Where `:Sandbox container exec` opens its session; see
+    `docs/configuration.md` in the repository.
+
                                             *sandbox-config-refresh_interval*
 refresh_interval ~
     Type: `integer|nil`  Default: `nil`
@@ -451,6 +457,10 @@ commands (`postCreateCommand`, ...), or `remoteUser` support yet.
                                              `dockerComposeFile` project it
                                              only names `compose ps` and
                                              `container exec`).
+    lazygit                                  Open gitsuite.nvim's lazygit
+                                             for the workspace (optional),
+                                             see
+                                             `docs/FEATURES/DEVCONTAINER.md`.
 
 ------------------------------------------------------------------------------
 :Sandbox wsl                                             *sandbox-commands-wsl*
