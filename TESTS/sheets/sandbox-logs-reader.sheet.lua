@@ -39,7 +39,7 @@ return {
     -- read in one piece
     { keys = ":Sandbox container logs sbx-web<CR>", note = "the log of a container" },
     {
-      wait = [[_G.only_call("docker logs sbx-web", "async") and _G.bufname() == "sandbox.nvim://logs/sbx-web"]],
+      wait = [[_G.only_call("docker logs sbx-web", "async") and _G.bufname() == "sandbox://logs/sbx-web"]],
       note = "one call of the engine, and the log is in the buffer of the container",
     },
     {
@@ -72,12 +72,12 @@ return {
       note = "the stack trace shows as a row of its three frames",
     },
     { keys = "q", note = "close the log" },
-    { wait = [[_G.buf("sandbox.nvim://logs/sbx-web") == nil]], note = "the buffer is gone" },
+    { wait = [[_G.buf("sandbox://logs/sbx-web") == nil]], note = "the buffer is gone" },
 
     -- followed
     { lua = "_G.fresh(); _G.kills = 0" },
     { keys = ":Sandbox container logs-follow sbx-web<CR>", note = "the same log, followed" },
-    { wait = [[_G.only_call("docker logs -f sbx-web", "system") and _G.bufname() == "sandbox.nvim://logs/sbx-web"]] },
+    { wait = [[_G.only_call("docker logs -f sbx-web", "system") and _G.bufname() == "sandbox://logs/sbx-web"]] },
     {
       wait = [[_G.text():find("connection refused", 1, true) ~= nil]],
       timeout = 10000,
@@ -87,7 +87,7 @@ return {
     { expect = [[_G.kills == 0]], note = "the process still runs" },
     { keys = "q", note = "q stops following" },
     {
-      wait = [[_G.kills > 0 and _G.buf("sandbox.nvim://logs/sbx-web") == nil]],
+      wait = [[_G.kills > 0 and _G.buf("sandbox://logs/sbx-web") == nil]],
       note = "the process was stopped and the buffer is gone",
     },
     { expect = [[#_G.other_spawns == 0 or error(vim.inspect(_G.other_spawns))]], note = "no real process" },

@@ -6,7 +6,7 @@
 --- @param container_id string: ID or name of the container
 return function(lines, container_id)
   local bufnr = require("lib.nvim.window").open_named_scratch(
-    "sandbox.nvim://logs/" .. container_id,
+    "sandbox://logs/" .. container_id,
     lines,
     { filetype = "log", split = "left" }
   )

@@ -523,7 +523,11 @@ telescope.nvim installed and `require("telescope").load_extension("sandbox")`
 called, `:Telescope sandbox containers|images|wsl` offers the most used of
 these actions through a fuzzy finder instead.
 
-Container list (`sandbox.nvim://container-list`): ~
+The plugin's buffers are named `sandbox://...`, so an autocommand of your own
+matches them with the pattern `sandbox://*`. The names were
+`sandbox.nvim://...` before; a pattern with the old scheme no longer matches.
+
+Container list (`sandbox://container-list`): ~
     <CR> / i    inspect            n    rename (prompts)
     s           start              D    remove (confirm)
     x           stop               l    logs
@@ -540,15 +544,15 @@ linked to a `Diagnostic{Ok,Error,Warn}`/`Comment` highlight group so it
 follows your colorscheme. Override any of the four directly, e.g. >vim
     :hi SandboxStatusRunning guifg=#00ff00
 <
-Image list (`sandbox.nvim://images`): ~
+Image list (`sandbox://images`): ~
     <CR> / i    inspect
     h           history
     t           tag (prompts for target)
     D           remove (confirm)
     R           refresh list
 
-Volume list (`sandbox.nvim://volume-list`) and Network list
-(`sandbox.nvim://network-list`) both carry: ~
+Volume list (`sandbox://volume-list`) and Network list
+(`sandbox://network-list`) both carry: ~
     <CR> / i    inspect
     D           remove (confirm)
     R           refresh list
@@ -559,7 +563,7 @@ apply it to every selected entry — `s`/`x`/`X`/`D` (start/stop/kill/
 remove) in the container list, `D` (remove) elsewhere. `X` and `D` confirm
 once for the whole batch, not once per item; `s` and `x` do not ask.
 
-Inspect view (`sandbox.nvim://inspect/<id>`), opened by any `inspect`
+Inspect view (`sandbox://inspect/<id>`), opened by any `inspect`
 action above: renders the engine's metadata as a folded, indented
 `vim.inspect`-style Lua table (`foldmethod=indent`, `foldlevel=1`) rather
 than a flat dump — `za`/`zo`/`zc` toggle sections, `q` closes the buffer.

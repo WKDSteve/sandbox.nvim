@@ -1,6 +1,6 @@
 -- A second `container exec` (or `exec-once`) on the same container while the first session's buffer is still open.
 --
--- Every session buffer was named `sandbox.nvim://exec/<id>`, so the second `nvim_buf_set_name` raised E95: the
+-- Every session buffer was named `sandbox://exec/<id>`, so the second `nvim_buf_set_name` raised E95: the
 -- command reported "Failed to exec in container" and, for docker and nerdctl, left the job it had already started
 -- running in an unnamed terminal. A second shell into the same container is an ordinary thing to want; it gets the
 -- next free name instead.
@@ -42,7 +42,7 @@ describe("adapters.*.containers.exec_in_container, a second session", function()
     M.exec_in_distro("Debian", { "ls" })
 
     local name = require("TESTS.sandbox.helpers.buf_name").of(vim.api.nvim_get_current_buf())
-    assert.are.equal("sandbox.nvim://wsl/Debian (2)", name)
+    assert.are.equal("sandbox://wsl/Debian (2)", name)
   end)
 
   for _, engine in ipairs({ "docker", "podman", "nerdctl" }) do
@@ -56,9 +56,9 @@ describe("adapters.*.containers.exec_in_container, a second session", function()
       local third = vim.api.nvim_get_current_buf()
 
       assert.are.equal(3, started)
-      assert.are.equal("sandbox.nvim://exec/web", require("TESTS.sandbox.helpers.buf_name").of(first))
-      assert.are.equal("sandbox.nvim://exec/web (2)", require("TESTS.sandbox.helpers.buf_name").of(second))
-      assert.are.equal("sandbox.nvim://exec/web (3)", require("TESTS.sandbox.helpers.buf_name").of(third))
+      assert.are.equal("sandbox://exec/web", require("TESTS.sandbox.helpers.buf_name").of(first))
+      assert.are.equal("sandbox://exec/web (2)", require("TESTS.sandbox.helpers.buf_name").of(second))
+      assert.are.equal("sandbox://exec/web (3)", require("TESTS.sandbox.helpers.buf_name").of(third))
     end)
   end
 end)

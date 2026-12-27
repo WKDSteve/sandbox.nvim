@@ -374,8 +374,7 @@ function _G.text(buf)
   return table.concat(vim.api.nvim_buf_get_lines(buf or 0, 0, -1, false), "\n")
 end
 
----The buffer named `name` (exactly; on Neovim before 0.12 on Windows the path it makes of a `sandbox.nvim://x` name
----counts), or nil.
+---The buffer named `name` (exactly, or a path that ends in it), or nil.
 ---@param name string
 ---@return integer|nil
 function _G.buf(name)
@@ -389,12 +388,11 @@ function _G.buf(name)
   end
 end
 
----The current buffer's name. Neovim before 0.12 makes a path of `sandbox.nvim://x` on Windows
----(`<cwd>\sandbox.nvim:\x`): the name is given back as the scratch buffers were named.
+---The current buffer's name, from `sandbox://` on: the name as the scratch buffers were named.
 ---@return string
 function _G.bufname()
   local name = vim.api.nvim_buf_get_name(0):gsub("\\", "/")
-  local at = name:find("sandbox.nvim://", 1, true)
+  local at = name:find("sandbox://", 1, true)
   return at and name:sub(at) or vim.api.nvim_buf_get_name(0)
 end
 
@@ -479,7 +477,7 @@ end
 ---@param name string
 ---@return boolean
 function _G.row(name)
-  local b = _G.buf("sandbox.nvim://container-list")
+  local b = _G.buf("sandbox://container-list")
   local win = b and vim.fn.bufwinid(b)
   if not win or win == -1 then
     error("the container list is not shown", 0)
@@ -497,7 +495,7 @@ end
 ---The highlight group on the `[status]` prefix of each row of the container list, in row order.
 ---@return string[]
 function _G.status_groups()
-  local b = _G.buf("sandbox.nvim://container-list")
+  local b = _G.buf("sandbox://container-list")
   local ns = vim.api.nvim_create_namespace("sandbox_container_status")
   local out = {}
   for _, m in ipairs(vim.api.nvim_buf_get_extmarks(b, ns, 0, -1, { details = true })) do

@@ -63,11 +63,11 @@ return {
     },
     { lua = [[_G.fresh()]] },
     { keys = ":Sandbox container logs-follow sbx-test-run<CR>" },
-    { wait = [[_G.bufname() == "sandbox.nvim://logs/sbx-test-run" and _G.text():find("tick%-%d") ~= nil]] },
+    { wait = [[_G.bufname() == "sandbox://logs/sbx-test-run" and _G.text():find("tick%-%d") ~= nil]] },
     {
       lua = [[_G.last_tick = function()
         local n = -1
-        for t in _G.buftext("sandbox.nvim://logs/sbx-test-run"):gmatch("tick%-(%d+)") do
+        for t in _G.buftext("sandbox://logs/sbx-test-run"):gmatch("tick%-(%d+)") do
           n = math.max(n, tonumber(t))
         end
         return n
@@ -80,11 +80,11 @@ return {
       note = "new lines arrive without running the command again",
     },
     { keys = "q", note = "stop the follow" },
-    { wait = [[_G.buftext("sandbox.nvim://logs/sbx-test-run") == ""]] },
+    { wait = [[_G.buftext("sandbox://logs/sbx-test-run") == ""]] },
     { keys = ":Sandbox container logs-follow sbx-test-run<CR>" },
-    { wait = [[_G.bufname() == "sandbox.nvim://logs/sbx-test-run"]] },
+    { wait = [[_G.bufname() == "sandbox://logs/sbx-test-run"]] },
     { keys = ":bwipeout<CR>", note = "the BufWipeout safety net" },
-    { wait = [[_G.buftext("sandbox.nvim://logs/sbx-test-run") == ""]] },
+    { wait = [[_G.buftext("sandbox://logs/sbx-test-run") == ""]] },
     { lua = [[_G.fresh()]] },
     { keys = ":Sandbox container top sbx-test-run<CR>" },
     {

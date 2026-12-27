@@ -58,7 +58,7 @@ leave open, given a Visual selection is easy to get a line wrong.
 ## Inspect view
 
 Renders a container/image/volume/network's engine metadata as a folded,
-indented `vim.inspect`-style Lua table (`sandbox.nvim://inspect/<id>`)
+indented `vim.inspect`-style Lua table (`sandbox://inspect/<id>`)
 instead of a flat dump — `foldmethod=indent`, starting at `foldlevel=1`;
 `za`/`zo`/`zc` toggle sections, `q` closes.
 - **Module:** `sandbox/ui/inspect_view.lua`

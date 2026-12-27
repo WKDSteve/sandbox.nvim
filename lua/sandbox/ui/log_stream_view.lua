@@ -18,7 +18,7 @@ function M.release(bufnr)
   require("sandbox.ui.log_stream_plain").release(bufnr)
 end
 
----@param name string # part of the buffer name behind `sandbox.nvim://logs/`
+---@param name string # part of the buffer name behind `sandbox://logs/`
 ---@param opts Sandbox.LogStreamOpts # `header` is the first line of the plain buffer; the reading copy has its own
 ---@param start fun(append: fun(lines: string[]), finish: fun(last_line?: string)): Sandbox.StreamHandle
 ---@return integer bufnr

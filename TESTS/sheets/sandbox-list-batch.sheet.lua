@@ -27,7 +27,7 @@ return {
     { keys = [[:lua require("sandbox.config").options.refresh_interval = nil<CR>]] },
 
     { keys = ":Sandbox container list<CR>" },
-    { wait = [[_G.bufname() == "sandbox.nvim://container-list" and _G.text() ~= ""]] },
+    { wait = [[_G.bufname() == "sandbox://container-list" and _G.text() ~= ""]] },
     { lua = [[_G.row("sbx-cache"); _G.clear()]] },
     { keys = "Vj", note = "two stopped containers" },
     { keys = "D" },

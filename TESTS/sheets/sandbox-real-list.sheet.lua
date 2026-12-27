@@ -15,7 +15,7 @@ return {
     { lua = "_G.m = _G.mark()" },
     { keys = ":Sandbox container list<CR>" },
     {
-      wait = [[_G.ran("docker", "ps -a", _G.m) and _G.bufname() == "sandbox.nvim://container-list"]],
+      wait = [[_G.ran("docker", "ps -a", _G.m) and _G.bufname() == "sandbox://container-list"]],
       note = "docker ps -a fills the list",
     },
     { lua = "_G.m = _G.mark()" },

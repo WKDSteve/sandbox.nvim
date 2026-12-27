@@ -1,12 +1,12 @@
 --- Test helper: the name of a buffer as the plugin gave it.
 ---
---- Neovim before 0.12 turns the name `sandbox.nvim://x/y` into a path on Windows
---- (`<cwd>\sandbox.nvim:\x\y`). The name the plugin set is the part from
---- `sandbox.nvim://` on, with the separators unified; any other name is given back as it is.
+--- The name the plugin set is the part from `sandbox://` on, with the separators
+--- unified, so a directory in front of it does not count; any other name is given
+--- back as it is. A spec about the raw name asks `nvim_buf_get_name` itself.
 
 local M = {}
 
-local SCHEME = "sandbox.nvim://"
+local SCHEME = "sandbox://"
 
 --- @param name string A buffer name.
 --- @return string

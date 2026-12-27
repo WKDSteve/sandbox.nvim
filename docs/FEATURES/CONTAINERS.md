@@ -8,11 +8,11 @@ The full container lifecycle, exposed under `:Sandbox container <subcommand>`
 - **Tab:** true
 - **Module:** `sandbox/ui/list_view.lua`
 - **Usercmds:** `:Sandbox container list`
-- **Keymaps:** buffer-local, in the `sandbox.nvim://container-list` scratch
+- **Keymaps:** buffer-local, in the `sandbox://container-list` scratch
   buffer only
 
 `:Sandbox container list` opens a buffer-local, read-only scratch buffer
-(`sandbox.nvim://container-list`) listing every container, running and
+(`sandbox://container-list`) listing every container, running and
 stopped, with a `[status]` prefix highlighted by state — green
 (`SandboxStatusRunning`), red (`SandboxStatusStopped`), yellow
 (`SandboxStatusPaused`), comment-colored (`SandboxStatusOther`) — linked to
@@ -188,7 +188,7 @@ A copy out of a container asks before it writes over a file on this machine
 
 Renders a container's (or image's/volume's/network's) engine metadata as a
 folded, indented `vim.inspect`-style Lua table in a scratch buffer
-(`sandbox.nvim://inspect/<id>`) instead of a flat JSON dump —
+(`sandbox://inspect/<id>`) instead of a flat JSON dump —
 `foldmethod=indent`, starting at `foldlevel=1`; use `za`/`zo`/`zc` to toggle
 sections, `q` to close.
 - **Module:** `sandbox/ui/inspect_view.lua`

@@ -70,7 +70,7 @@ local function get()
       local made = logview.create({
         name = "sandbox",
         notify = "[sandbox]",
-        scheme = "sandbox.nvim",
+        scheme = "sandbox",
         config = settings,
         actions = {
           quit = { desc = "stop the log and close it", run = quit },
@@ -94,8 +94,8 @@ end
 ---@field max_lines? integer # lines kept; the oldest fall out and a row says how many (default: the view's 5000)
 ---@field max_bytes? integer # bytes kept (default: the view's 2 MiB)
 
---- Open the reading copy `sandbox.nvim://logs/<name>` and fill it while the process runs.
----@param name string # part of the buffer name behind `sandbox.nvim://logs/`
+--- Open the reading copy `sandbox://logs/<name>` and fill it while the process runs.
+---@param name string # part of the buffer name behind `sandbox://logs/`
 ---@param opts Sandbox.LogReaderOpts
 ---@param start fun(append: fun(lines: string[]), finish: fun(last_line?: string)): Sandbox.StreamHandle
 ---@return integer bufnr

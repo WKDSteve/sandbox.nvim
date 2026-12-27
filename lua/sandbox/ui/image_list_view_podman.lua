@@ -49,7 +49,7 @@ return function(images)
 
   local list_opts = list_actions.window_opts()
   local bufnr = require("lib.nvim.window").open_named_scratch(
-    "sandbox.nvim://images",
+    "sandbox://images",
     lines,
     { filetype = "markdown", split = list_opts.split, size = list_opts.size, modifiable = false }
   )

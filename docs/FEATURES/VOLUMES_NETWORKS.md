@@ -6,7 +6,7 @@ Volume and network management under `:Sandbox volume <subcommand>` /
 
 ## Volume list view
 
-Read-only scratch buffer (`sandbox.nvim://volume-list`) listing all local
+Read-only scratch buffer (`sandbox://volume-list`) listing all local
 volumes.
 - **Module:** `sandbox/ui/volume_list_view.lua`
 - **Usercmds:** `:Sandbox volume list`
@@ -25,7 +25,7 @@ all unused volumes; `inspect` opens the folded metadata view.
 
 ## Network list view
 
-Read-only scratch buffer (`sandbox.nvim://network-list`) listing all local
+Read-only scratch buffer (`sandbox://network-list`) listing all local
 networks.
 - **Module:** `sandbox/ui/network_list_view.lua`
 - **Usercmds:** `:Sandbox network list`

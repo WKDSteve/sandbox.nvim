@@ -65,17 +65,17 @@ return {
     },
     { expect = [[not _G.on_screen("Downloaded newer image")]], note = "the rest is still to come" },
     { wait = [[_G.on_screen("Downloaded newer image")]] },
-    { expect = [[vim.deep_equal(_G.buffers("sandbox.nvim://term/"), { "sandbox.nvim://term/pull/busybox" })]] },
+    { expect = [[vim.deep_equal(_G.buffers("sandbox://term/"), { "sandbox://term/pull/busybox" })]] },
     { lua = [[_G.set("docker", "slow", nil); _G.fresh()]] },
 
     { keys = ":Sandbox container start web --buffer<CR>" },
-    { wait = [[#_G.buffers("sandbox.nvim://term/start/web") == 1]] },
+    { wait = [[#_G.buffers("sandbox://term/start/web") == 1]] },
     { lua = [[_G.first = vim.api.nvim_get_current_buf(); vim.wait(300); vim.cmd("stopinsert")]] },
     { wait = [[vim.fn.mode() ~= "t"]] },
     { keys = ":Sandbox container start web --buffer<CR>" },
     { wait = [[vim.api.nvim_get_current_buf() ~= _G.first and vim.bo.buftype == "terminal"]] },
     {
-      expect = [[vim.deep_equal(_G.buffers("sandbox.nvim://term/"), { "sandbox.nvim://term/start/web" })
+      expect = [[vim.deep_equal(_G.buffers("sandbox://term/"), { "sandbox://term/start/web" })
         and not vim.api.nvim_buf_is_valid(_G.first)]],
       note = "a second call replaces the buffer",
     },
@@ -83,13 +83,13 @@ return {
 
     { keys = ":Sandbox container exec web<CR>" },
     { wait = [[_G.on_screen("inside web at /")]] },
-    { expect = [[vim.deep_equal(_G.buffers("sandbox.nvim://exec/"), { "sandbox.nvim://exec/web" })]] },
+    { expect = [[vim.deep_equal(_G.buffers("sandbox://exec/"), { "sandbox://exec/web" })]] },
     { lua = [[vim.wait(200); vim.cmd("stopinsert")]] },
     { wait = [[vim.fn.mode() ~= "t"]] },
     { keys = ":Sandbox container exec web<CR>" },
     {
-      wait = [[vim.deep_equal(_G.buffers("sandbox.nvim://exec/"),
-        { "sandbox.nvim://exec/web", "sandbox.nvim://exec/web (2)" })]],
+      wait = [[vim.deep_equal(_G.buffers("sandbox://exec/"),
+        { "sandbox://exec/web", "sandbox://exec/web (2)" })]],
       note = "a second shell stands beside the open one: replacing it would end what runs there",
     },
     { lua = [[vim.wait(300); _G.fresh()]] },

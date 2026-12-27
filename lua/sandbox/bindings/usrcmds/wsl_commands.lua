@@ -48,7 +48,7 @@ function M.list()
 
     -- Finds the buffer of an earlier call: a second one of the same name is E95.
     require("lib.nvim.window").open_named_scratch(
-      "sandbox.nvim://wsl-list",
+      "sandbox://wsl-list",
       lines,
       { filetype = "log", split = "left", modifiable = false }
     )

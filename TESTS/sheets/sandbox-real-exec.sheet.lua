@@ -5,11 +5,11 @@
 
 ---{ the command after `:Sandbox `, the program, the words of its call in order, the buffer it leaves focused }
 local C = {
-  { "container exec sbx-web", "docker", "exec sbx-web sh", "sandbox.nvim://exec/sbx-web" },
-  { "container exec sbx-web bash workdir=/tmp", "docker", "exec /tmp sbx-web bash", "sandbox.nvim://exec/sbx-web" },
+  { "container exec sbx-web", "docker", "exec sbx-web sh", "sandbox://exec/sbx-web" },
+  { "container exec sbx-web bash workdir=/tmp", "docker", "exec /tmp sbx-web bash", "sandbox://exec/sbx-web" },
   { "container exec-once sbx-web ls -la", "docker", "exec sbx-web ls -la" },
   { "engine set podman" },
-  { "container exec sbx-web", "podman", "exec sbx-web", "sandbox.nvim://exec/sbx-web" },
+  { "container exec sbx-web", "podman", "exec sbx-web", "sandbox://exec/sbx-web" },
 }
 
 local steps = {

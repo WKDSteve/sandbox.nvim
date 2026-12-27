@@ -15,17 +15,17 @@ return {
     { lua = "_G.fresh(); _G.m = _G.mark()" },
     { keys = ":Sandbox container logs sbx-web<CR>" },
     {
-      wait = [[_G.ran("docker", "logs sbx-web", _G.m) and _G.bufname() == "sandbox.nvim://logs/sbx-web"]],
+      wait = [[_G.ran("docker", "logs sbx-web", _G.m) and _G.bufname() == "sandbox://logs/sbx-web"]],
       note = "logs: one docker logs, its own buffer",
     },
     { lua = "_G.fresh(); _G.m = _G.mark()" },
     { keys = ":Sandbox container logs-follow sbx-web<CR>" },
     {
-      wait = [[_G.ran("docker", "logs -f sbx-web", _G.m) and _G.bufname() == "sandbox.nvim://logs/sbx-web"]],
+      wait = [[_G.ran("docker", "logs -f sbx-web", _G.m) and _G.bufname() == "sandbox://logs/sbx-web"]],
       note = "logs-follow: docker logs -f streams into the buffer",
     },
     { keys = "q", note = "q closes the follow" },
-    { wait = [[_G.bufname() ~= "sandbox.nvim://logs/sbx-web"]] },
+    { wait = [[_G.bufname() ~= "sandbox://logs/sbx-web"]] },
   },
   manual = { "against a real engine: logs-follow shows new lines live and q stops the docker process" },
 }

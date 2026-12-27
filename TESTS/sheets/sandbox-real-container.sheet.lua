@@ -16,8 +16,8 @@ local C = {
   { "container rename sbx-web sbx-new", "docker", "rename sbx-web sbx-new" },
   { "container remove sbx-db", "docker", "rm sbx-db" },
   { "container prune", "docker", "container prune" },
-  { "container start sbx-db --buffer", "docker", "start sbx-db", "sandbox.nvim://term/start/sbx-db" },
-  { "container prune -b", "docker", "container prune", "sandbox.nvim://term/prune" },
+  { "container start sbx-db --buffer", "docker", "start sbx-db", "sandbox://term/start/sbx-db" },
+  { "container prune -b", "docker", "container prune", "sandbox://term/prune" },
   { "engine set podman" },
   { "container stop sbx-web", "podman", "stop sbx-web" },
 }

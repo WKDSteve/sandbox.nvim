@@ -22,7 +22,7 @@ live route table, and diff it against this file to catch drift.
 | `list` | — | List all containers (running and stopped) |
 | `logs` | `{id}` | Show logs for a container |
 | `logs-follow` | `{id}` | Stream a container's logs live (`logs -f`); `q` in the buffer stops following |
-| `exec` | `{id} [shell] [workdir=<path>]` | Open an interactive shell inside a container. `workdir=` becomes the engine's `-w`. A second session on the same container opens beside the first (`sandbox.nvim://exec/<id> (2)`) |
+| `exec` | `{id} [shell] [workdir=<path>]` | Open an interactive shell inside a container. `workdir=` becomes the engine's `-w`. A second session on the same container opens beside the first (`sandbox://exec/<id> (2)`) |
 | `exec-once` | `{id} [workdir=<path>] [command...]` | Run a one-off command and show the output; non-interactive, so no `-it` (a shell session is `exec`) |
 | `start` | `{id} [--buffer\|-b]` | Start a container |
 | `stop` | `{id} [--buffer\|-b]` | Stop a container, with its own grace period (`--stop-timeout`, else 10 s) |
@@ -264,7 +264,7 @@ in `setup({})` to disable the trigger alone. Wired centrally in
 the entry builder), so this applies uniformly to every list type below
 without per-list wiring.
 
-### Container list (`sandbox.nvim://container-list`)
+### Container list (`sandbox://container-list`)
 
 | Key | Action | Key | Action |
 |---|---|---|---|
@@ -283,7 +283,7 @@ The `[status]` prefix on each line is highlighted by state — green
 `Diagnostic{Ok,Error,Warn}`/`Comment` so it follows your colorscheme. Override
 any of the four groups (e.g. `:hi SandboxStatusRunning ...`) to customize.
 
-### Image list (`sandbox.nvim://images`)
+### Image list (`sandbox://images`)
 
 | Key | Action |
 |---|---|
@@ -293,7 +293,7 @@ any of the four groups (e.g. `:hi SandboxStatusRunning ...`) to customize.
 | `D` | remove |
 | `R` | refresh list |
 
-### Volume list (`sandbox.nvim://volume-list`)
+### Volume list (`sandbox://volume-list`)
 
 | Key | Action |
 |---|---|
@@ -301,7 +301,7 @@ any of the four groups (e.g. `:hi SandboxStatusRunning ...`) to customize.
 | `D` | remove |
 | `R` | refresh list |
 
-### Network list (`sandbox.nvim://network-list`)
+### Network list (`sandbox://network-list`)
 
 | Key | Action |
 |---|---|
@@ -309,7 +309,7 @@ any of the four groups (e.g. `:hi SandboxStatusRunning ...`) to customize.
 | `D` | remove |
 | `R` | refresh list |
 
-### Inspect view (`sandbox.nvim://inspect/<id>`)
+### Inspect view (`sandbox://inspect/<id>`)
 
 Opened by any `inspect` action above. Renders the engine's metadata as a
 folded, indented `vim.inspect`-style Lua table (`foldmethod=indent`,
@@ -332,6 +332,10 @@ See [integrations.md](integrations.md#telescope-picker-extension) for how the
 picker relates to the list views it mirrors.
 
 ## Autocmds
+
+The plugin's buffers are named `sandbox://...`, so an autocommand of your own
+matches them with the pattern `sandbox://*`. The names were
+`sandbox.nvim://...` before; a pattern with the old scheme no longer matches.
 
 No global autocmds — but buffer-local, one-shot autocmds (in the augroup
 `sandbox_ui`) exist purely for cleanup, scoped to a single scratch buffer each:

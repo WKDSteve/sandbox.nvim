@@ -104,11 +104,11 @@ function _G.noted(text)
   return false
 end
 
----The current buffer's name from `sandbox.nvim://` on (Neovim before 0.12 makes a path of it on Windows).
+---The current buffer's name, from `sandbox://` on.
 ---@return string
 function _G.bufname()
   local name = vim.api.nvim_buf_get_name(0):gsub("\\", "/")
-  local at = name:find("sandbox.nvim://", 1, true)
+  local at = name:find("sandbox://", 1, true)
   return at and name:sub(at) or name
 end
 

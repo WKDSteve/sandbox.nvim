@@ -71,7 +71,7 @@ end
 local function shown()
   local names = {}
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    if require("TESTS.sandbox.helpers.buf_name").of(buf) == "sandbox.nvim://container-list" then
+    if require("TESTS.sandbox.helpers.buf_name").of(buf) == "sandbox://container-list" then
       for _, line in ipairs(vim.api.nvim_buf_get_lines(buf, 0, -1, false)) do
         names[#names + 1] = line:match("%] (%S+) ")
       end
@@ -363,7 +363,7 @@ describe("a list loaded again while a float has the focus", function()
     press("y")
     vim.wait(100)
     assert.are.same({ "id-b" }, ids)
-    assert.are.equal("sandbox.nvim://container-list", require("TESTS.sandbox.helpers.buf_name").of(0))
+    assert.are.equal("sandbox://container-list", require("TESTS.sandbox.helpers.buf_name").of(0))
   end)
 
   it("removes no neighbour when the container of the question is gone", function()

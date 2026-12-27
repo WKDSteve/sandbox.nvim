@@ -24,13 +24,13 @@ function M.free_name(base)
   return name
 end
 
---- The name of a new exec session's split buffer: `sandbox.nvim://exec/<id>`, or `... (2)`, `... (3)` while a session
+--- The name of a new exec session's split buffer: `sandbox://exec/<id>`, or `... (2)`, `... (3)` while a session
 --- on the same container is still open. Every session had the same name, so a second `exec` on a container raised
 --- E95 and reported a failed exec although its shell had started.
 ---@param container_id string
 ---@return string
 function M.buffer_name(container_id)
-  return M.free_name("sandbox.nvim://exec/" .. container_id)
+  return M.free_name("sandbox://exec/" .. container_id)
 end
 
 --- `sandbox:<container>`, or `... (2)`, `... (3)` while a terminal of that name still runs: `terminal.run` puts a new

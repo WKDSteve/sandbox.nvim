@@ -36,7 +36,7 @@ return {
     { keys = ":Sandbox volume create sbx-test-vol<CR>" },
     { wait = [[_G.exists("volume", "sbx-test-vol")]], timeout = 60000 },
     { keys = ":Sandbox volume list<CR>" },
-    { wait = [[_G.bufname() == "sandbox.nvim://volume-list" and _G.row("sbx-test-vol") ~= nil]], timeout = 60000 },
+    { wait = [[_G.bufname() == "sandbox://volume-list" and _G.row("sbx-test-vol") ~= nil]], timeout = 60000 },
     { lua = [[_G.go("sbx-test-vol")]] },
     { keys = "i" },
     {
@@ -45,7 +45,7 @@ return {
       note = "the engine's real metadata (its mount point)",
     },
     { keys = "q" },
-    { wait = [[_G.bufname() == "sandbox.nvim://volume-list"]] },
+    { wait = [[_G.bufname() == "sandbox://volume-list"]] },
     { lua = [[_G.go("sbx-test-vol")]] },
     { keys = "D", note = "remove (no question: confirm_destructive = false)" },
     { wait = [[not _G.exists("volume", "sbx-test-vol")]], timeout = 60000 },
@@ -56,7 +56,7 @@ return {
     { wait = [[_G.exists("network", "sbx-test-net")]], timeout = 60000 },
     { keys = ":Sandbox network list<CR>" },
     {
-      wait = [[_G.bufname() == "sandbox.nvim://network-list" and _G.row("sbx-test-net") ~= nil]],
+      wait = [[_G.bufname() == "sandbox://network-list" and _G.row("sbx-test-net") ~= nil]],
       timeout = 60000,
       note = "the row carries the network's name (podman's own JSON keys)",
     },

@@ -43,14 +43,14 @@ return {
     },
     { lua = [[_G.fresh()]] },
     { keys = ":Sandbox image list<CR>" },
-    { wait = [[_G.bufname() == "sandbox.nvim://images" and _G.row("sbx-test-img") ~= nil]], timeout = 60000 },
+    { wait = [[_G.bufname() == "sandbox://images" and _G.row("sbx-test-img") ~= nil]], timeout = 60000 },
     { lua = [[_G.go("sbx-test-img")]] },
     { input = "t", note = "tag the image under the cursor" },
     { wait = [[_G.asks("as:")]] },
     { input = "sbx-test-img:second<CR>" },
     { wait = [[_G.exists("image", "sbx-test-img:second")]], timeout = 60000 },
     { lua = [[vim.cmd("stopinsert")]] },
-    { wait = [[_G.bufname() == "sandbox.nvim://images"]] },
+    { wait = [[_G.bufname() == "sandbox://images"]] },
     { keys = "R" },
     {
       wait = [[(function()

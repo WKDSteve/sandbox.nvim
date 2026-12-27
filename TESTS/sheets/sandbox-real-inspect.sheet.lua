@@ -5,9 +5,9 @@
 
 ---{ the command after `:Sandbox `, the program, the words of its call in order, the buffer it leaves focused }
 local C = {
-  { "container inspect sbx-web", "docker", "inspect sbx-web", "sandbox.nvim://inspect/sbx-web" },
-  { "container stats sbx-web", "docker", "stats sbx-web", "sandbox.nvim://logs/stats/sbx-web" },
-  { "container top sbx-web", "docker", "top sbx-web", "sandbox.nvim://logs/top/sbx-web" },
+  { "container inspect sbx-web", "docker", "inspect sbx-web", "sandbox://inspect/sbx-web" },
+  { "container stats sbx-web", "docker", "stats sbx-web", "sandbox://logs/stats/sbx-web" },
+  { "container top sbx-web", "docker", "top sbx-web", "sandbox://logs/top/sbx-web" },
   { "container cp sbx-web:/etc/hostname ./h.txt", "docker", "cp sbx-web:/etc/hostname ./h.txt" },
 }
 

@@ -34,7 +34,7 @@ return {
     { keys = ":Sandbox engine set podman<CR>" },
     { keys = ":Sandbox container list<CR>" },
     {
-      wait = [[_G.bufname() == "sandbox.nvim://container-list" and _G.row("sbx-test-c") ~= nil]],
+      wait = [[_G.bufname() == "sandbox://container-list" and _G.row("sbx-test-c") ~= nil]],
       timeout = 60000,
     },
     {
@@ -46,7 +46,7 @@ return {
     { lua = [[_G.go("sbx-test-a")]] },
     { keys = "x", note = "stop the container under the cursor" },
     { wait = [[_G.state("sbx-test-a") == "exited"]], timeout = 60000 },
-    { wait = [[_G.bufname() == "sandbox.nvim://container-list"]] },
+    { wait = [[_G.bufname() == "sandbox://container-list"]] },
     { keys = "R", note = "refresh" },
     { wait = [[_G.status_hl("sbx-test-a") == "SandboxStatusStopped"]], timeout = 60000 },
     { lua = [[_G.go("sbx-test-a")]] },
@@ -66,7 +66,7 @@ return {
       note = "the engine's real metadata of that container",
     },
     { keys = "q" },
-    { wait = [[_G.bufname() == "sandbox.nvim://container-list"]] },
+    { wait = [[_G.bufname() == "sandbox://container-list"]] },
     { lua = [[_G.go("sbx-test-a")]] },
     { keys = "l", note = "logs" },
     { wait = [[_G.text():find("sbx-hello-from-a", 1, true) ~= nil]], timeout = 60000, note = "its real output" },

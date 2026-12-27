@@ -25,7 +25,7 @@ return function(networks)
 
   local list_opts = list_actions.window_opts()
   local bufnr = require("lib.nvim.window").open_named_scratch(
-    "sandbox.nvim://network-list",
+    "sandbox://network-list",
     lines,
     { filetype = "log", split = list_opts.split, size = list_opts.size, modifiable = false }
   )

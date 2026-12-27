@@ -143,7 +143,7 @@ function _G.terminals()
   return table.concat(out, "\n")
 end
 
----The text of the buffer named `sandbox.nvim://<suffix>` (any buffer whose name holds it), "" when there is none.
+---The text of the buffer named `sandbox://<suffix>` (any buffer whose name holds it), "" when there is none.
 ---@param part string
 ---@return string
 function _G.buftext(part)

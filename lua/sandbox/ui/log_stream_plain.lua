@@ -23,7 +23,7 @@ end
 ---@field header string # first line of the buffer
 ---@field replace_header? boolean # the first real line takes the header's place
 
----@param name string # part of the buffer name behind `sandbox.nvim://logs/`
+---@param name string # part of the buffer name behind `sandbox://logs/`
 ---@param opts Sandbox.LogStreamOpts
 ---@param start fun(append: fun(lines: string[]), finish: fun(last_line?: string)): Sandbox.StreamHandle
 ---@return integer bufnr
@@ -31,7 +31,7 @@ function M.open(name, opts, start)
   local list_actions = require("sandbox.ui.list_actions")
   local list_opts = list_actions.window_opts()
   local bufnr = require("lib.nvim.window").open_named_scratch(
-    "sandbox.nvim://logs/" .. name,
+    "sandbox://logs/" .. name,
     { opts.header },
     { filetype = "log", split = list_opts.split, size = list_opts.size }
   )

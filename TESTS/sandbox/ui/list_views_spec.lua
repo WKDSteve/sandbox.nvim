@@ -122,7 +122,7 @@ describe("ui list views", function()
     {
       name = "list_view (containers)",
       module = "sandbox.ui.list_view",
-      buffer = "sandbox.nvim://container-list",
+      buffer = "sandbox://container-list",
       header = 0,
       items = {
         { id = "aaaaaaaaaaaabbbb", name = "web", status = "running", image = "nginx" },
@@ -134,7 +134,7 @@ describe("ui list views", function()
     {
       name = "volume_list_view",
       module = "sandbox.ui.volume_list_view",
-      buffer = "sandbox.nvim://volume-list",
+      buffer = "sandbox://volume-list",
       header = 2,
       items = {
         { name = "data", driver = "local", mountpoint = "/var/lib/data" },
@@ -146,7 +146,7 @@ describe("ui list views", function()
     {
       name = "network_list_view",
       module = "sandbox.ui.network_list_view",
-      buffer = "sandbox.nvim://network-list",
+      buffer = "sandbox://network-list",
       header = 2,
       items = {
         { id = "n1", name = "bridge", driver = "bridge", scope = "local" },
@@ -158,7 +158,7 @@ describe("ui list views", function()
     {
       name = "image_list_view_docker",
       module = "sandbox.ui.image_list_view_docker",
-      buffer = "sandbox.nvim://images",
+      buffer = "sandbox://images",
       header = 0,
       items = {
         { id = "i1", repository = "nginx", tag = "latest", size = "142MB" },
@@ -170,7 +170,7 @@ describe("ui list views", function()
     {
       name = "image_list_view_podman",
       module = "sandbox.ui.image_list_view_podman",
-      buffer = "sandbox.nvim://images",
+      buffer = "sandbox://images",
       header = 2,
       items = {
         { Id = "i1", Names = { "docker.io/library/nginx:latest" }, Size = 142000000 },

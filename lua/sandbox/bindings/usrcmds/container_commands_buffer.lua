@@ -20,12 +20,10 @@ local M = {}
 
 ---@internal
 local function open_term_buffer(name, cmd)
-  -- Reuse an existing buffer with the same name if still valid. Neovim before 0.12 makes a path of a name like
-  -- `sandbox.nvim://x` on Windows, so a buffer counts as well when its name is that path.
-  local full = vim.fn.fnamemodify(name, ":p")
+  -- Reuse an existing buffer with the same name if still valid. A `sandbox://` name is a URL, which Neovim keeps as
+  -- given in every directory: a scheme with a dot would not be one before 0.12.
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    local existing = vim.api.nvim_buf_get_name(buf)
-    if vim.api.nvim_buf_is_valid(buf) and (existing == name or existing == full) then
+    if vim.api.nvim_buf_is_valid(buf) and vim.api.nvim_buf_get_name(buf) == name then
       vim.api.nvim_buf_delete(buf, { force = true })
       break
     end
@@ -75,7 +73,7 @@ function M.start(id)
     notify.warn("Usage: :Sandbox container start <container-id> --buffer")
     return
   end
-  open_term_buffer("sandbox.nvim://term/start/" .. id, { engine_name, "start", id })
+  open_term_buffer("sandbox://term/start/" .. id, { engine_name, "start", id })
 end
 
 --- Stop a container, streaming output into a terminal buffer
@@ -89,7 +87,7 @@ function M.stop(id)
     notify.warn("Usage: :Sandbox container stop <container-id> --buffer")
     return
   end
-  open_term_buffer("sandbox.nvim://term/stop/" .. id, { engine_name, "stop", id })
+  open_term_buffer("sandbox://term/stop/" .. id, { engine_name, "stop", id })
 end
 
 --- Kill a container, streaming output into a terminal buffer
@@ -104,7 +102,7 @@ function M.kill(id)
     return
   end
   confirm.destructive("Kill container " .. id .. "?", function()
-    open_term_buffer("sandbox.nvim://term/kill/" .. id, { engine_name, "kill", id })
+    open_term_buffer("sandbox://term/kill/" .. id, { engine_name, "kill", id })
   end)
 end
 
@@ -119,7 +117,7 @@ function M.restart(id)
     notify.warn("Usage: :Sandbox container restart <container-id> --buffer")
     return
   end
-  open_term_buffer("sandbox.nvim://term/restart/" .. id, { engine_name, "restart", id })
+  open_term_buffer("sandbox://term/restart/" .. id, { engine_name, "restart", id })
 end
 
 --- Remove a container, streaming output into a terminal buffer
@@ -134,7 +132,7 @@ function M.remove(id)
     return
   end
   confirm.destructive("Remove container " .. id .. "?", function()
-    open_term_buffer("sandbox.nvim://term/remove/" .. id, { engine_name, "rm", id })
+    open_term_buffer("sandbox://term/remove/" .. id, { engine_name, "rm", id })
   end)
 end
 
@@ -145,7 +143,7 @@ function M.prune()
     return
   end
   confirm.destructive("Prune all stopped containers?", function()
-    open_term_buffer("sandbox.nvim://term/prune", { engine_name, "container", "prune", "-f" })
+    open_term_buffer("sandbox://term/prune", { engine_name, "container", "prune", "-f" })
   end)
 end
 
@@ -160,7 +158,7 @@ function M.pull(name)
     notify.warn("Usage: :Sandbox image pull <image-name> --buffer")
     return
   end
-  open_term_buffer("sandbox.nvim://term/pull/" .. name, { engine_name, "pull", name })
+  open_term_buffer("sandbox://term/pull/" .. name, { engine_name, "pull", name })
 end
 
 --- Build an image from a Dockerfile/Containerfile, streaming output into a terminal buffer
@@ -176,7 +174,7 @@ function M.build(tag, path)
     return
   end
   path = (path and path ~= "") and host_path(path) or "."
-  open_term_buffer("sandbox.nvim://term/build/" .. tag, { engine_name, "build", "-t", tag, path })
+  open_term_buffer("sandbox://term/build/" .. tag, { engine_name, "build", "-t", tag, path })
 end
 
 --- Prune dangling images, streaming output into a terminal buffer
@@ -186,7 +184,7 @@ function M.image_prune()
     return
   end
   confirm.destructive("Prune all dangling images?", function()
-    open_term_buffer("sandbox.nvim://term/image-prune", { engine_name, "image", "prune", "-f" })
+    open_term_buffer("sandbox://term/image-prune", { engine_name, "image", "prune", "-f" })
   end)
 end
 

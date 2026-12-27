@@ -51,12 +51,12 @@ local tail = {
   { keys = ":Sandbox compose ps<CR>" },
   {
     wait = [[_G.ran("podman", "compose -f", _G.m) and _G.ran("podman", "ps", _G.m)
-    and _G.bufname() == "sandbox.nvim://logs/compose-ps"]],
+    and _G.bufname() == "sandbox://logs/compose-ps"]],
     note = "compose ps: the list lands in a view",
   },
   { lua = "_G.fresh(); _G.m = _G.mark()" },
   { keys = ":Sandbox compose logs<CR>" },
-  { wait = [[_G.ran("podman", "logs", _G.m) and _G.bufname() == "sandbox.nvim://logs/compose-logs"]] },
+  { wait = [[_G.ran("podman", "logs", _G.m) and _G.bufname() == "sandbox://logs/compose-logs"]] },
   { lua = [[_G.fresh(); vim.cmd.cd(vim.fn.fnameescape(_G.root)); _G.m = _G.mark()]] },
 
   { input = ":Sandbox registry login ghcr.io<CR>", note = "input: keys would end its insert mode" },

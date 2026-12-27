@@ -7,7 +7,7 @@
 local C = {
   { "wsl list", "wsl", "--list --verbose" },
   { "wsl start sbx-wsl", "wsl", "-d sbx-wsl" },
-  { "wsl exec sbx-wsl", "wsl", "-d sbx-wsl", "sandbox.nvim://wsl/sbx-wsl" },
+  { "wsl exec sbx-wsl", "wsl", "-d sbx-wsl", "sandbox://wsl/sbx-wsl" },
   { "wsl stop sbx-wsl", "wsl", "--terminate sbx-wsl" },
 }
 

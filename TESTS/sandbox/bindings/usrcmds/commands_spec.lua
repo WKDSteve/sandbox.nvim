@@ -744,7 +744,7 @@ describe("usrcmds container_commands_buffer", function()
 
       assert.are.same(case.argv, captured)
       assert.are.equal(
-        "sandbox.nvim://" .. case.buf,
+        "sandbox://" .. case.buf,
         require("TESTS.sandbox.helpers.buf_name").of(vim.api.nvim_get_current_buf())
       )
     end)
@@ -779,7 +779,7 @@ describe("usrcmds container_commands_buffer", function()
 
     local matching = 0
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-      if require("TESTS.sandbox.helpers.buf_name").of(buf) == "sandbox.nvim://term/start/abc123" then
+      if require("TESTS.sandbox.helpers.buf_name").of(buf) == "sandbox://term/start/abc123" then
         matching = matching + 1
       end
     end

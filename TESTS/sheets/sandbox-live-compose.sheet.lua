@@ -83,7 +83,7 @@ return {
       note = "logs-follow: the lines are there while the process still runs",
     },
     { keys = "q", note = "q stops it and closes the buffer" },
-    { wait = [[vim.fn.bufnr("sandbox.nvim://logs/compose-logs") == -1]] },
+    { wait = [[vim.fn.bufnr("sandbox://logs/compose-logs") == -1]] },
     { keys = ":Sandbox compose down<CR>" },
     { wait = [[_G.noted("Compose project stopped")]], timeout = 300000 },
     { expect = [[#_G.project() == 0]], note = "stopped and removed, not just stopped" },
