@@ -86,11 +86,11 @@ end
 ---@internal
 --- What `down` is about to do to the project of `file`.
 ---@param file string
+---@param files string|string[]  what is handed to `-f`
 ---@return string
-local function down_question(file)
+local function down_question(file, files)
   local name, services = declared(file)
   local lines = { name and ("Take down compose project '%s'?"):format(name) or "Take down this compose project?" }
-  local files = compose_override.with(file)
   vim.list_extend(lines, type(files) == "table" and files or { files })
 
   local containers = "its containers"
@@ -117,9 +117,11 @@ function M.down(opts)
     return
   end
 
-  confirm.destructive(down_question(file), function()
+  -- Once: the dialog answers later, and `COMPOSE_FILE` of another cwd must not replace what it named.
+  local files = compose_override.with(file)
+  confirm.destructive(down_question(file, files), function()
     local usecase = require("sandbox.core.usecases.compose.down")
-    usecase(engine, compose_override.with(file), function(ok, err)
+    usecase(engine, files, function(ok, err)
       if ok then
         notify.info("Compose project stopped: " .. file)
       else

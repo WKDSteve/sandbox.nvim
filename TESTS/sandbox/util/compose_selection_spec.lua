@@ -116,6 +116,42 @@ describe("the compose files docker compose would take", function()
     end)
   end)
 
+  it("are for `down` the ones the question named, whatever changed while it was open", function()
+    project({ ["a.yml"] = Y, ["b.yml"] = Y }, ".", function(dir)
+      local asked, taken
+      local fakes = {
+        ["sandbox"] = {
+          get_compose_engine = function()
+            return {}
+          end,
+        },
+        ["sandbox.util.confirm"] = {
+          destructive = function(question, go)
+            asked = question
+            vim.env.COMPOSE_FILE = "b.yml"
+            go()
+          end,
+        },
+        ["sandbox.core.usecases.compose.down"] = function(_, files)
+          taken = files
+        end,
+      }
+      local before = {}
+      for name, fake in pairs(fakes) do
+        before[name], package.loaded[name] = package.loaded[name], fake
+      end
+      package.loaded["sandbox.bindings.usrcmds.compose_commands"] = nil
+      vim.env.COMPOSE_FILE = "a.yml"
+      require("sandbox.bindings.usrcmds.compose_commands").down()
+      for name in pairs(fakes) do
+        package.loaded[name] = before[name]
+      end
+      package.loaded["sandbox.bindings.usrcmds.compose_commands"] = nil
+      assert.is_truthy(asked:find("a.yml", 1, true), asked)
+      assert.are.equal(dir .. "/a.yml", (taken:gsub("\\", "/")))
+    end)
+  end)
+
   it("name the project after the .env of the cwd before that of the project", function()
     local files = {
       ["compose.yaml"] = Y,
