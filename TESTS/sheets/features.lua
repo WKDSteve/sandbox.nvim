@@ -122,6 +122,7 @@ return {
     title = "The statusline component shows 'engine (running/total)', cached for its TTL",
     docs = "docs/FEATURES/UI.md",
   },
+  -- No feature sheet of its own: sandbox-statusline-docs.sheet.lua runs :Sandbox docs generate.
   {
     id = "sandbox.docs-generate",
     title = ":Sandbox docs generate writes the route tables of docs/BINDINGS.md from the registered routes",
