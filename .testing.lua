@@ -20,7 +20,7 @@ return {
   -- Environment variables the specs read; a child editor inherits an allowlist only (never secrets).
   -- HOVER_NVIM_DIR: the way hover.nvim reaches the test sheets from the worktree of `ci commit`, where it is no
   -- sibling (TESTS/minimal_init.lua finds it, only the hover sheet puts it on its runtimepath).
-  env_allow = { "HOVER_NVIM_DIR" },
+  env_allow = { "HOVER_NVIM_DIR", "TELESCOPE_NVIM_DIR", "PLENARY_NVIM_DIR" },
   -- All test sheets run in one spec file, one child editor each: the defaults of 10 s per case and 60 s per file
   -- are reached under load (fileops, 2026-11-07).
   timeouts = { case_ms = 30000, file_ms = 300000 },

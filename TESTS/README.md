@@ -183,11 +183,11 @@ unreachable, because its only caller checks first.
   annotations, no runtime code.
 - **`lua/sandbox/telescope/*.lua` and `lua/telescope/_extensions/sandbox.lua`**
   no longer belong here — see "The telescope.nvim front-end" above. Only the
-  actual rendering of a picker (`pickers.new({}, ...):find()`) stays
-  untested, on the same basis as every other real-UI seam in this suite: it
-  needs telescope.nvim actually drawing something, which is neither a
-  dependency of this plugin nor a CI checkout (only testing.nvim, lib.nvim and
-  ui.nvim are).
+  actual rendering of a picker (`pickers.new({}, ...):find()`) is left to the
+  sheet `sandbox-telescope-live`: it needs telescope.nvim actually drawing
+  something, which is neither a dependency of this plugin nor a CI checkout
+  (only testing.nvim, lib.nvim and ui.nvim are), so the sheet is a reported
+  skip where telescope.nvim is not installed.
 - **`plugin/commands.lua`, `plugin/health.lua`** — a one-line load guard and a
   `runtime`/`helptags` shim; neither is sourced under
   `-u TESTS/minimal_init.lua` anyway.
