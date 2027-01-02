@@ -113,7 +113,7 @@ return function(engine, compose_engine, engine_name, config, workspace_dir, cont
   if build and build.dockerfile and not dockerfile_name then
     on_done(false, "devcontainer.json: build.dockerfile must be a string")
   elseif dockerfile_name then
-    local build_context = text_of(build.context) or "."
+    local build_context = text_of((build --[[@as table]]).context) or "."
     -- Both are relative to the devcontainer.json, the Dockerfile not to the
     -- context: `"context": ".."` with the Dockerfile beside the json is common.
     local context = resolve(config_dir, build_context)

@@ -166,7 +166,7 @@ end
 --- Export a distro to a tarball on disk (`wsl --export`)
 ---@param name string
 ---@param path string destination .tar file path
----@param opts? { force?: boolean } `force`: overwrite a file that is there without asking
+---@param opts? Sandbox.OverwriteOpts `force`: overwrite a file that is there without asking
 function M.export(name, path, opts)
   if not name or name == "" or not path or path == "" then
     notify.warn("Usage: :Sandbox wsl export <distro-name> <path>")

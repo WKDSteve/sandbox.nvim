@@ -10,7 +10,7 @@ local ok_env, spawn_env = pcall(require, "lib.nvim.cross.run.env")
 
 local M = {}
 
----@class Sandbox.RunOpts
+---@class Sandbox.ExecOpts
 ---@field progress? boolean
 ---@field stdout_only? boolean
 ---@field input? string
@@ -258,6 +258,8 @@ function M.run_async_captured(cmd, on_done, opts)
     return { stop = function() end }
   end
 
+  job = job --[[@as vim.SystemObj]]
+
   local function stop()
     job:kill("sigterm")
   end
@@ -286,7 +288,7 @@ end
 --- @param cmd string[]
 --- @param finish fun(ok: boolean, output: string): ...
 --- @param on_done? fun(...)
---- @param opts? Sandbox.RunOpts forwarded to `run_async_captured`; `input` (stdin) reaches the blocking path too,
+--- @param opts? Sandbox.ExecOpts forwarded to `run_async_captured`; `input` (stdin) reaches the blocking path too,
 ---        and `sync_timeout_ms` is the limit of that path alone
 --- @return ...
 function M.captured(cmd, finish, on_done, opts)

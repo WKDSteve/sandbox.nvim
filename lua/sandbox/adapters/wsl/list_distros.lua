@@ -9,7 +9,7 @@ local M = {}
 --- `wsl --list --verbose` outputs UTF-16 LE on Windows; `util.utf16` decodes it.
 ---@param on_done? fun(distros: WslDistro[]|nil, err: string|nil) Optional: when given, runs asynchronously
 ---       (with a progress indicator) and delivers exactly the values the synchronous form returns.
----@param opts? Sandbox.RunOpts Only meaningful with `on_done`.
+---@param opts? Sandbox.ExecOpts Only meaningful with `on_done`.
 ---@return WslDistro[]|nil distros
 ---@return string|nil err
 function M.list_distros(on_done, opts)

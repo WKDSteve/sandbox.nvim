@@ -129,7 +129,7 @@ return {
 
   -- Image interfaces
   --- @param _on_done? fun(images: table[]|nil, err: string|nil)
-  --- @param _opts? Sandbox.RunOpts Only meaningful with _on_done.
+  --- @param _opts? Sandbox.ExecOpts Only meaningful with _on_done.
   --- @return table[]|nil images, string|nil err
   list_images = function(_on_done, _opts)
     error("list_images not implemented")
@@ -167,7 +167,7 @@ return {
 
   -- Volume interfaces
   --- @param _on_done? fun(volumes: table[]|nil, err: string|nil)
-  --- @param _opts? Sandbox.RunOpts Only meaningful with _on_done.
+  --- @param _opts? Sandbox.ExecOpts Only meaningful with _on_done.
   --- @return table[]|nil volumes, string|nil err
   list_volumes = function(_on_done, _opts)
     error("list_volumes not implemented")
@@ -221,7 +221,7 @@ return {
 
   -- Network interfaces
   --- @param _on_done? fun(networks: table[]|nil, err: string|nil)
-  --- @param _opts? Sandbox.RunOpts Only meaningful with _on_done.
+  --- @param _opts? Sandbox.ExecOpts Only meaningful with _on_done.
   --- @return table[]|nil networks, string|nil err
   list_networks = function(_on_done, _opts)
     error("list_networks not implemented")

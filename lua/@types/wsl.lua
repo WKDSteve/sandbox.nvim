@@ -8,8 +8,10 @@
 ---Delivers the outcome of a WSL command run asynchronously: `ok`, and the error when it failed.
 ---@alias WslDone fun(ok: boolean, err: string|nil)
 
+---@alias WslListDone fun(distros: WslDistro[]|nil, err: string|nil)
+
 ---@class WslEngine
----@field list_distros fun(on_done?: fun(distros: WslDistro[]|nil, err: string|nil)): WslDistro[]|nil, string|nil
+---@field list_distros fun(on_done?: WslListDone, opts?: Sandbox.ExecOpts): WslDistro[]|nil, string|nil
 ---@field start_distro fun(name: string, on_done?: fun(ok: boolean, err: string|nil)): boolean, string|nil
 ---@field stop_distro fun(name: string, on_done?: fun(ok: boolean, err: string|nil)): boolean, string|nil
 ---@field exec_in_distro fun(name: string, command: string[]|nil): nil

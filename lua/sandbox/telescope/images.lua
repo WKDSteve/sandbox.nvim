@@ -33,7 +33,7 @@ return function()
     end
 
     ---@param img table
-    ---@return string display, string ref, string|nil name
+    ---@return string display, string ref every row has an id to fall back on, string|nil name
     local function describe(img)
       if is_podman then
         -- Same vim.NIL exposure as image_list_view_podman.lua: a null Names
@@ -54,11 +54,11 @@ return function()
           raw_id = ""
         end
         local id = raw_id:sub(1, 12)
-        local ref = image_ref(repo, tag, raw_id)
+        local ref = image_ref(repo, tag, raw_id) --[[@as string]]
         return string.format("[%s:%s] %s", repo, tag, id), ref, shown.image(repo, tag)
       end
 
-      local ref = image_ref(img.repository, img.tag, img.id)
+      local ref = image_ref(img.repository, img.tag, img.id) --[[@as string]]
       return string.format(
         "[%s:%s] %s (%s)",
         img.repository or "<none>",

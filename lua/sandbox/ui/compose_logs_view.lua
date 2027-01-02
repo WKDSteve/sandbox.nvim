@@ -4,7 +4,7 @@
 local stream_view = require("sandbox.ui.log_stream_view")
 
 --- @param engine table active ComposeEngine implementation
---- @param file string path to the compose file
+--- @param file string|string[] path to the compose file, or several
 --- @param opts { follow?: boolean, on_error: fun(err: string) } `on_error` gets what the CLI wrote to
 ---        stderr when it failed or could not start (nothing when the user closed the buffer)
 --- @return integer bufnr

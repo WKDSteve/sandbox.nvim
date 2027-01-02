@@ -19,7 +19,7 @@ function Shared.new(bin)
   --- @param on_done? fun(...) Optional: when given, runs asynchronously (with a progress indicator) and
   ---        delivers exactly the values the synchronous form returns. The user command and `<Tab>`
   ---        completion (which keeps the names in a cache) pass it.
-  --- @param opts? Sandbox.RunOpts Only meaningful with `on_done`.
+  --- @param opts? Sandbox.ExecOpts Only meaningful with `on_done`.
   --- @return table[]|nil images, string|nil err
   function M.list_images(on_done, opts)
     local function finish(ok, output)

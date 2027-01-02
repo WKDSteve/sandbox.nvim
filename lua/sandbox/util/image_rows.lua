@@ -14,11 +14,12 @@ return function(images)
       if type(name) == "string" then
         repository, tag = name:match("^(.-):([^:/]+)$")
       end
+      local bytes = tonumber(img.Size) --[[@as integer?]]
       out[#out + 1] = {
         id = type(img.Id) == "string" and img.Id:sub(1, 12) or nil,
         repository = repository or "<none>",
         tag = tag or "<none>",
-        size = tonumber(img.Size) and require("lib.lua.strings.format").format_bytes(tonumber(img.Size)) or nil,
+        size = bytes and require("lib.lua.strings.format").format_bytes(bytes) or nil,
       }
     else
       out[#out + 1] = img

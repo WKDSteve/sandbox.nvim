@@ -33,7 +33,7 @@ end
 --- With nobody to answer nothing is written.
 --- @param path string
 --- @param write fun()
---- @param opts? { force?: boolean }
+--- @param opts? Sandbox.OverwriteOpts
 function M.overwrite(path, write, opts)
   if not vim.uv.fs_stat(path) then
     write()

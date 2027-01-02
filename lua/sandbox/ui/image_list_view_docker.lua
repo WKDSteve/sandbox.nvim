@@ -36,8 +36,9 @@ return function(images)
 
   local image_cmds = require("sandbox.bindings.usrcmds.image_commands")
   ---@param img table
+  ---@return string ref every row has an id to fall back on
   local function ref(img)
-    return image_ref(img.repository, img.tag, img.id)
+    return image_ref(img.repository, img.tag, img.id) --[[@as string]]
   end
 
   list_actions.set_keymaps(

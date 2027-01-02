@@ -73,6 +73,7 @@ return function(argv, on_lines, on_exit)
     return { stop = function() end }
   end
 
+  job = job --[[@as vim.SystemObj]]
   return {
     stop = function()
       if not over then

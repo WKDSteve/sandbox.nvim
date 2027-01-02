@@ -83,14 +83,14 @@ local function quietly(fn)
   return ok
 end
 
----@alias Sandbox.ListFetch fun(on_done: fun(items: table[]|nil, err: string|nil), opts: Sandbox.RunOpts)
+---@alias Sandbox.ListFetch fun(on_done: fun(items: table[]|nil, err: string|nil), opts: Sandbox.ExecOpts)
 
 ---@internal
 --- List again in the background, unless the entry of `key` is still fresh or a
 --- listing for it is already running. Only the cache is written when it answers.
 ---@param key string
 ---@param fetch Sandbox.ListFetch
----@param to_name fun(item: table): string
+---@param to_name fun(item: table): string|nil
 ---@return nil
 local function refresh(key, fetch, to_name)
   local now = vim.uv.now()
@@ -152,7 +152,7 @@ end
 --- background and the listing follows it: there is no engine to name yet.
 ---@param kind string
 ---@param usecase string module of the list use case
----@param to_name fun(item: table): string
+---@param to_name fun(item: table): string|nil
 ---@param rows? fun(items: table[]): table[]
 ---@return string[]
 local function engine_names(kind, usecase, to_name, rows)
@@ -1090,7 +1090,7 @@ local FREE_TAIL = { ["container exec-once"] = true, ["wsl exec"] = true }
 --- `<Tab>` completion is not a route: it answers from its cache (`engine_names`)
 --- and asks in the background.
 ---@param routes table[]
----@return table[] routes, changed in place
+---@return table[] routes changed in place
 local function after_engine(routes)
   for _, route in ipairs(routes) do
     local run = route.run

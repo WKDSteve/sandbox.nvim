@@ -4,8 +4,9 @@
 
 --- `~` and `~/...` (on Windows also `~\...`) with the home directory in its place; everything else as it is --
 --- `~name`, a `~` further in, and `<container>:~/x`, which names a path inside the container.
----@param path string|nil
----@return string|nil
+---@generic T: string|nil
+---@param path T
+---@return T
 return function(path)
   if type(path) ~= "string" or not (path == "~" or path:find("^~/") or path:find("^~\\")) then
     return path

@@ -152,7 +152,7 @@ function M.project_name(path, overrides)
   end
   if not name or name == "" then
     name = nil
-    local files = type(overrides) == "table" and overrides or { overrides }
+    local files = (type(overrides) == "table" and overrides or { overrides }) --[[@as string[] ]]
     for i = #files, 1, -1 do
       name = name or first_value(files[i], "^name%s*:%s(.*)$")
     end
